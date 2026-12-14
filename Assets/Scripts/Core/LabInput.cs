@@ -1,0 +1,32 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace OopLab
+{
+    /// <summary>Terminal open/close shortcuts. QuizPanelUI exclusively owns Enter submission.</summary>
+    public sealed class LabInput : MonoBehaviour
+    {
+        [SerializeField] private StudentPlayer student;
+        [SerializeField] private QuizPanelUI quiz;
+        private void Update()
+        {
+            if (student == null || quiz == null) return;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            bool open = keyboard.eKey.wasPressedThisFrame;
+            bool close = keyboard.escapeKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            bool open = Input.GetKeyDown(KeyCode.E);
+            bool close = Input.GetKeyDown(KeyCode.Escape);
+#else
+            bool open = false, close = false;
+#endif
+            if (close) { quiz.Hide(); return; }
+            if (quiz.IsOpen) return;
+            if (open) student.UseTerminal();
+        }
+    }
+}

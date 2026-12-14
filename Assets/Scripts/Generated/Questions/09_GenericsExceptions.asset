@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6207a23996bfa84f9c89386f11f4bdf, type: 3}
+  m_Name: 09_GenericsExceptions
+  m_EditorClassIdentifier: Assembly-CSharp::OopLab.CodingQuestionSO
+  CourseLevel: 2
+  QuestionPrompt: Which catch handles an invalid List index?
+  CodeSnippet: 'var scores = new System.Collections.Generic.List<int> { 90 };
+
+    try { System.Console.WriteLine(scores[3]); }
+
+    catch (___) { System.Console.WriteLine("Bad index"); }'
+  Options:
+  - System.ArgumentOutOfRangeException
+  - System.NullReferenceException
+  - System.InvalidCastException
+  - System.FormatException
+  CorrectOptionIndex: 0
+  BaseDamage: 25
+  TimeLimit: 22
+  Explanation: List<T> preserves the element type and rejects invalid indices with ArgumentOutOfRangeException.

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6207a23996bfa84f9c89386f11f4bdf, type: 3}
+  m_Name: 08_Strategy
+  m_EditorClassIdentifier: Assembly-CSharp::OopLab.CodingQuestionSO
+  CourseLevel: 2
+  QuestionPrompt: Which pattern allows swapping grading algorithms at runtime?
+  CodeSnippet: "interface IGrading { int Grade(int score); }\nclass Exam\n{\n    public IGrading Algorithm { get; set; }\n    public int Result(int s) => Algorithm.Grade(s);\n}"
+  Options:
+  - Singleton
+  - Factory Method
+  - Observer
+  - Strategy
+  CorrectOptionIndex: 3
+  BaseDamage: 25
+  TimeLimit: 22
+  Explanation: Strategy encapsulates interchangeable algorithms behind one contract.

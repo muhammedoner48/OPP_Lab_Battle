@@ -1,0 +1,37 @@
+# Unity-generated files and local settings
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Local tools and IDE files
+/.vs/
+/.vscode/
+/.idea/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+*.userprefs
+*.log
+Thumbs.db
+.DS_Store
+
+# Local Java installation (unused by the Unity project)
+/Assets/Scripts/Combat/oracleJdk-27/
+/Assets/Scripts/Combat/oracleJdk-27.meta
+
+# Local credentials and signing keys
+.env
+.env.*
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.pem
+*.key

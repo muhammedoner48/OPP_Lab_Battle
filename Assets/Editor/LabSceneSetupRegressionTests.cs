@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using OopLab;
+using OopLab.Editor;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// <summary>Integration checks restricted to the disposable verification project.</summary>
+public static class LabSceneSetupRegressionTests
+{
+    public static void RunBatch()
+    {
+        if (!Application.isBatchMode || !Application.dataPath.Replace('\\', '/').EndsWith("/Temp/OopLabSetupVerification/Assets"))
+            throw new InvalidOperationException("Run only in the isolated verification project.");
+        try
+        {
+            CheckPixels(); CheckValidation();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var sentinel = new GameObject("Keep User Content");
+            var camera = new GameObject("Main Camera", typeof(Camera)); camera.tag = "MainCamera";
+            new GameObject("EventSystem", typeof(EventSystem));
+            var partial = new GameObject("OOP Lab (Generated)");
+            new GameObject("Incomplete Room", typeof(LabRoomLayout)).transform.SetParent(partial.transform);
+            var legacyInput = new GameObject("Lab Input", typeof(LabInput));
+            LabSceneBuilder.BuildScene();
+            Require(partial == null && legacyInput == null, "Remove partial and standalone setups.");
+            CheckScene(sentinel, camera);
+            LabSceneBuilder.BuildScene(); CheckScene(sentinel, camera);
+            Undo.PerformUndo(); CheckScene(sentinel, camera);
+            Undo.PerformRedo(); CheckScene(sentinel, camera);
+            CheckCombat();
+            LabSceneBuilder.BuildScene(); CheckUnlimitedTimeAndLoss();
+            CheckMalformedBankAndUI();
+            CheckQuestionRepair();
+            CheckLegacyTerminalMigration();
+            Debug.Log("OOP_LAB_REGRESSION_PASS: unlimited answer time, legacy timer removal, Turkish exercises, free-text UI, cleanup, tier progression, retry, loss, two-boss transition and victory.");
+            var probe = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("TerminalPlayModeProbe")).FirstOrDefault(t => t != null);
+            if (probe != null)
+            {
+                LabSceneBuilder.BuildScene();
+                MakeLegacyTerminal();
+                new GameObject("Terminal Play Mode Verification").AddComponent(probe);
+                EditorSettings.enterPlayModeOptionsEnabled = true;
+                EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
+                EditorApplication.EnterPlaymode();
+                return;
+            }
+            EditorApplication.Exit(0);
+        }
+        catch (Exception exception) { Debug.LogException(exception); EditorApplication.Exit(1); }
+    }
+    private static void CheckPixels()
+    {
+        var ragged = new[] { "W", null, "", "SSSSSSSSSSSSSSSSSSSS" };
+        Require(LabSceneSetup.ReadPixel(ragged, 0, 15) == 'W', "Pixel alignment.");
+        Require(LabSceneSetup.ReadPixel(ragged, 15, 15) == '.', "Short pixel row.");
+        for (int y = -1; y <= 16; y++) for (int x = -1; x <= 16; x++) LabSceneSetup.ReadPixel(ragged, x, y);
+    }
+    private static void CheckValidation()
+    {
+        var bank = SampleQuestionFactory.Create();
+        try
+        {
+            Require(bank.Count == 39 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 36, "36 progressive OOP 1 exercises.");
+            foreach (var q in bank) foreach (string example in q.AcceptedExamples)
+            {
+                Require(CodeValidator.Validate(q, example), q.name + " rejects its example: " + example);
+                Require(CodeValidator.Validate(q, " \n  " + example + " \t"), "Outer whitespace.");
+                Require(CodeValidator.Validate(q, example.Replace("\n", "\r\n\t  ")), "CRLF and indentation.");
+                Require(CodeValidator.TryNormalize(example, out string canonical) && CodeValidator.Validate(q, canonical), "Compact and multiline forms agree.");
+                Require(!CodeValidator.Validate(q, example + " garbage"), "Reject trailing tokens.");
+            }
+            var integer = bank.Single(q => q.name.EndsWith("_Yas"));
+            Require(CodeValidator.Validate(integer, "int   yas=20 ;"), "Integer whitespace.");
+            Require(!CodeValidator.Validate(integer, "intyas=20;"), "Preserve identifier boundaries.");
+            Require(!CodeValidator.Validate(integer, "int Yas=20;"), "C# is case sensitive.");
+            Require(!CodeValidator.Validate(integer, "int yas = ;"), "Reject broken syntax.");
+            var output = bank.Single(q => q.name.EndsWith("_Merhaba"));
+            Require(CodeValidator.Validate(output, "System.Console . WriteLine ( \"Merhaba Dünya\" ) ;"), "Qualified Console.");
+            Require(!CodeValidator.Validate(output, "Console.WriteLine(\"MerhabaDünya\");"), "Preserve string contents.");
+            var block = bank.Single(q => q.name.EndsWith("_Puan"));
+            Require(!CodeValidator.Validate(block, "if(puan>=50)"), "Require the full block.");
+            Require(!CodeValidator.Validate(block, "if(puan>50){Console.WriteLine(\"Geçti\");}"), "Reject changed condition.");
+            var balance = bank.Single(q => q.name.EndsWith("_Bakiye"));
+            Require(!CodeValidator.Validate(balance, balance.AcceptedExamples[0].Replace("+=", "+ =")), "Reject split compound operator.");
+            Require(!CodeValidator.Validate(integer, new string('a', CodeValidator.MaxCodeLength + 1)), "Bound input length.");
+            Require(!CodeValidator.Validate(output, "Console.Write(\"Merhaba\nDünya\");"), "Reject raw newline in ordinary string.");
+            Require(!CodeValidator.ArePatternsValid(new[] { "[" }), "Reject malformed authored regex.");
+        }
+        finally { foreach (var q in bank) UnityEngine.Object.DestroyImmediate(q); }
+    }
+    private static void CheckScene(GameObject sentinel, GameObject camera)
+    {
+        Require(sentinel != null && camera != null, "Preserve user content.");
+        Require(UnityEngine.Object.FindObjectsByType<LabRoomLayout>().Length == 1, "Exactly one room.");
+        Require(UnityEngine.Object.FindObjectsByType<Camera>().Length == 1, "Reuse camera.");
+        Require(UnityEngine.Object.FindObjectsByType<EventSystem>().Length == 1, "Reuse EventSystem.");
+        var room = Find<LabRoomLayout>();
+        Require(room.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Student Desk ")) == 32, "32 desks.");
+        Require(Find<ProfessorBoss>().WaypointCount == 6, "Six waypoints.");
+        var bank = (CodingQuestionSO[])Get(Find<CodingCombatController>(), "questions");
+        Require(bank.Length == 39 && bank.All(q => q.IsValid), "39 valid wired questions.");
+        for (int level = 1; level <= 12; level++)
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.DifficultyLevel == level) == 3, "Three exercises at each tier.");
+        var quiz = Find<QuizPanelUI>();
+        var input = (InputField)Get(quiz, "codeInput");
+        Require(input != null && input.textComponent != null && !input.textComponent.supportRichText, "Plain-text editor wiring.");
+        Require(((Button)Get(quiz, "runButton")).onClick.GetPersistentEventCount() == 1, "Run button binding.");
+        Require(input.caretWidth == 3 && input.customCaretColor && input.GetComponent<Outline>() != null, "Visible caret and bright border.");
+        Require(input.lineType == InputField.LineType.MultiLineNewline && input.textComponent.alignment == TextAnchor.UpperLeft &&
+            input.textComponent.rectTransform.sizeDelta.y >= 216, "Tall top-left multiline editor.");
+        Require(((Text)input.placeholder).text == TerminalEditorLayout.PlaceholderLabel, "Exact input placeholder.");
+        var terminal = (GameObject)Get(quiz, "panel");
+        Require(!terminal.GetComponentsInChildren<Button>(true).Any(b => b.name.StartsWith("Answer ")), "No option grid remains.");
+        Require(terminal.transform.Find("Deadline") == null && terminal.transform.Find("Countdown") == null, "No timer UI.");
+        Require(TurkishFontSupport.SupportsTurkish(input.textComponent.font), "Turkish glyph coverage.");
+        Require(Find<ProfessorSpeechUI>() != null, "Professor speech bubble.");
+        foreach (var text in Find<Canvas>().GetComponentsInChildren<Text>(true))
+            Require(TurkishFontSupport.SupportsTurkish(text.font), "Every UI font must cover Turkish.");
+    }
+    private static void MakeLegacyTerminal()
+    {
+        var quiz = Find<QuizPanelUI>();
+        UnityEngine.Object.DestroyImmediate(((InputField)Get(quiz, "codeInput")).gameObject);
+        UnityEngine.Object.DestroyImmediate(((Button)Get(quiz, "runButton")).gameObject);
+        Set(quiz, "codeInput", null); Set(quiz, "runButton", null);
+        var panel = (GameObject)Get(quiz, "panel");
+        new GameObject("Deadline", typeof(RectTransform), typeof(Text)).transform.SetParent(panel.transform, false);
+        new GameObject("Countdown", typeof(RectTransform), typeof(Image)).transform.SetParent(panel.transform, false);
+        var grid = new GameObject("Legacy Answer Grid", typeof(RectTransform)).transform;
+        grid.SetParent(panel.transform, false);
+        for (int i = 1; i <= 4; i++)
+            new GameObject("Answer " + i, typeof(RectTransform), typeof(Image), typeof(Button)).transform.SetParent(grid, false);
+    }
+    private static void CheckLegacyTerminalMigration()
+    {
+        LabSceneBuilder.BuildScene(); MakeLegacyTerminal();
+        var quiz = Find<QuizPanelUI>(); Invoke(quiz, "Awake");
+        var panel = (GameObject)Get(quiz, "panel");
+        Require(!panel.GetComponentsInChildren<Button>(true).Any(b => b.name.StartsWith("Answer ")), "Remove legacy scene options.");
+        Require(Get(quiz, "codeInput") != null && Get(quiz, "runButton") != null, "Repair missing saved input references.");
+        Require(panel.transform.Find("Deadline") == null && panel.transform.Find("Countdown") == null, "Remove legacy timers.");
+        Require(quiz.transform.Find("Open Terminal/Label").GetComponent<Text>().text == TerminalEditorLayout.OpenLabel, "Migrate terminal header.");
+    }
+    private static CodingCombatController PrepareCombat()
+    {
+        var combat = Find<CodingCombatController>();
+        // These checks isolate the synchronous legacy health model; HocaFeatureVerification covers real animated projectiles.
+        if (combat.Professor.VisualController != null) UnityEngine.Object.DestroyImmediate(combat.Professor.VisualController);
+        combat.Student.ResetHealth(100);
+        Invoke(combat, "Awake"); Invoke(combat, "OnDisable"); Invoke(combat, "OnEnable");
+        var quiz = Find<QuizPanelUI>(); Invoke(quiz, "OnDisable"); Invoke(quiz, "OnEnable");
+        var hud = Find<LabHud>(); Invoke(hud, "OnDisable"); Invoke(hud, "OnEnable"); Invoke(hud, "Start");
+        combat.Begin(); return combat;
+    }
+    private static void CheckCombat()
+    {
+        var combat = PrepareCombat(); var quiz = Find<QuizPanelUI>();
+        Require(combat.BossName == "Alper Gülbe (OOP 1)", "Initial boss name.");
+        int hp = combat.Student.CurrentHealth;
+        Require(combat.SubmitCode("wrong"), "Consume invalid submission.");
+        Require(combat.Student.CurrentHealth == hp - 18 && combat.DifficultyLevel == 1, "Mistake damage and same-tier retry.");
+        Require(!combat.SubmitCode("wrong") && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
+        Invoke(combat, "Tick", 3f);
+        string banner = null; combat.TransitionStarted += message => banner = message;
+        for (int level = 1; level <= 12; level++)
+        {
+            Require(combat.CurrentQuestion.DifficultyLevel == level, "Progressive tier order.");
+            var input = (InputField)Get(quiz, "codeInput");
+            input.text = combat.CurrentQuestion.AcceptedExamples[0]; quiz.Show(); quiz.SubmitCode();
+            Require(input.text.Length == 0, "Clear code after submit.");
+            if (level < 12) Invoke(combat, "Tick", 3f);
+        }
+        Require(combat.IsTransitioning && !combat.IsFinished && banner != null && banner.Contains("Alper Gülbe"), "Stage 1 transition banner.");
+        Require(!combat.AcceptingAnswers, "Lock answers during transition.");
+        Require(((GameObject)Get(Find<LabHud>(), "transitionPanel")).activeSelf, "Transition banner is visible.");
+        Invoke(combat, "Tick", 4f);
+        Require(combat.Stage == CourseLevel.OOP2 && combat.Professor.IsAlive && combat.DifficultyLevel == 1, "Reset Stage 2 boss health and difficulty.");
+        Require(combat.ComboMultiplier == 1f && quiz.IsOpen, "Reset combo and reopen editor.");
+        for (int level = 1; level <= 3; level++)
+        {
+            combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0]);
+            if (level < 3) Invoke(combat, "Tick", 3f);
+        }
+        Require(combat.IsFinished && !combat.Professor.IsAlive, "Stage 2 victory.");
+        Require(((Text)Get(Find<LabHud>(), "endTitle")).text == "DERSLER GEÇİLDİ!", "Turkish victory screen.");
+    }
+    private static void CheckUnlimitedTimeAndLoss()
+    {
+        var combat = PrepareCombat();
+        var question = combat.CurrentQuestion;
+        combat.Professor.transform.position = combat.Student.transform.position;
+        Invoke(combat, "Tick", 10000f);
+        Find<QuizPanelUI>().Hide(); Invoke(combat, "Tick", 86400f);
+        Require(combat.Student.CurrentHealth == 100 && combat.CurrentQuestion == question && combat.AcceptingAnswers &&
+            combat.DifficultyLevel == 1 && !combat.IsFinished, "Waiting and professor proximity must never expire a question or deal damage.");
+        for (int i = 0; i < 6; i++) { combat.SubmitCode("wrong"); Invoke(combat, "Tick", 3f); }
+        Require(combat.IsFinished && !combat.Student.IsAlive, "Defeat at zero motivation.");
+        Require(((Text)Get(Find<LabHud>(), "endTitle")).text == "BÜTÜNLEME ZAMANI!", "Turkish defeat screen.");
+    }
+    private static void CheckMalformedBankAndUI()
+    {
+        var combat = Find<CodingCombatController>(); var quiz = Find<QuizPanelUI>();
+        var invalid = ScriptableObject.CreateInstance<CodingQuestionSO>();
+        try
+        {
+            invalid.ValidationPatterns = new[] { "[" };
+            Set(combat, "questions", new CodingQuestionSO[] { null, invalid });
+            Invoke(combat, "EnsureValidQuestionBank");
+            var defaults = (CodingQuestionSO[])Get(combat, "questions");
+            Require(defaults.Length == 39 && defaults.All(q => q.IsValid), "Recover missing question bank.");
+            Set(quiz, "codeInput", null); Set(quiz, "runButton", null);
+            Invoke(quiz, "Display", invalid); quiz.SubmitCode(); quiz.Hide();
+            var boss = Find<ProfessorBoss>();
+            Set(boss, "patrolWaypoints", Array.Empty<Transform>()); boss.WaypointIndex = int.MinValue; boss.MoveToWaypoint(0);
+            Set(boss, "patrolWaypoints", new Transform[] { null }); boss.WaypointIndex = -1; boss.MoveToWaypoint(0);
+        }
+        finally
+        {
+            foreach (var q in (List<CodingQuestionSO>)Get(combat, "ownedQuestions")) UnityEngine.Object.DestroyImmediate(q);
+            ((List<CodingQuestionSO>)Get(combat, "ownedQuestions")).Clear();
+            UnityEngine.Object.DestroyImmediate(invalid);
+        }
+    }
+    private static void CheckQuestionRepair()
+    {
+        var bank = LabSceneSetup.GenerateQuestions(); bank[0].ValidationPatterns = new[] { "[" };
+        bank[1].QuestionPrompt = "Geçerli düzenlemeyi koru";
+        var repaired = LabSceneSetup.GenerateQuestions();
+        Require(repaired.All(q => q.IsValid) && repaired[1].QuestionPrompt == "Geçerli düzenlemeyi koru", "Repair invalid data, preserve valid edits.");
+    }
+    private static T Find<T>() where T : UnityEngine.Object => UnityEngine.Object.FindAnyObjectByType<T>();
+    private static object Get(object target, string field) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(target);
+    private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(target, value);
+    private static void Invoke(object target, string method, params object[] args) => target.GetType().GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
+        .Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
+    private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+}

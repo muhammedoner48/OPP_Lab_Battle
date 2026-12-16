@@ -13,6 +13,8 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class HocaSceneIntegration
 {
+    internal const float TeacherScale = 1.7f;
+    internal const float ContactRadius = 0.299f;
     private const string Request = "Temp/HocaIntegration.request";
     static HocaSceneIntegration() { EditorApplication.update += ProcessRequest; }
     private static void ProcessRequest()
@@ -70,7 +72,7 @@ public static class HocaSceneIntegration
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         var body = hoca.GetComponent<SpriteRenderer>(); if (body == null) body = hoca.AddComponent<SpriteRenderer>();
         body.sprite = frames[0]; body.color = Color.white; body.sortingOrder = 6;
-        hoca.transform.localScale = Vector3.one * 1.44f;
+        hoca.transform.localScale = Vector3.one * TeacherScale;
         hoca.transform.position = new Vector3(-5.5f, 8.7f, 0);
         var boss = hoca.GetComponent<ProfessorBoss>(); if (boss == null) boss = hoca.AddComponent<ProfessorBoss>();
         var old = oldBosses.FirstOrDefault(b => b != boss);
@@ -80,7 +82,7 @@ public static class HocaSceneIntegration
         Set(boss, "student", student);
         var hitbox = hoca.GetComponent<CircleCollider2D>(); if (hitbox == null) hitbox = hoca.AddComponent<CircleCollider2D>();
         // Keep the original contact radius in world space while the drawing grows.
-        hitbox.radius = 0.299f / hoca.transform.localScale.x;
+        hitbox.radius = ContactRadius / hoca.transform.lossyScale.x;
         hitbox.offset = new Vector2(0, 0.44f); hitbox.isTrigger = false;
         var mover = hoca.GetComponent<HocaVolta>(); if (mover == null) mover = hoca.AddComponent<HocaVolta>();
         mover.enabled = true; boss.enabled = true; hoca.SetActive(true);
@@ -206,13 +208,15 @@ public static class HocaSceneIntegration
     private static void ValidateRoute(GameObject hoca, Vector2[] points, Scene scene)
     {
         Physics2D.SyncTransforms();
+        var bounds = hoca.GetComponent<CircleCollider2D>().bounds;
+        Vector2 offset = bounds.center - hoca.transform.position;
         var obstacles = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<BoxCollider2D>())
             .Where(c => c.enabled && !c.isTrigger && !c.transform.IsChildOf(hoca.transform)).ToArray();
         for (int i = 0; i < 4; i++) for (int j = 0; j <= 100; j++)
         {
-            Vector2 point = Vector2.Lerp(points[i], points[(i + 1) % 4], j / 100f) + Vector2.up * 0.506f;
+            Vector2 point = Vector2.Lerp(points[i], points[(i + 1) % 4], j / 100f) + offset;
             foreach (var collider in obstacles)
-                if (Vector2.Distance(point, collider.ClosestPoint(point)) < 0.3f)
+                if (Vector2.Distance(point, collider.ClosestPoint(point)) < bounds.extents.x)
                     throw new InvalidOperationException("Hoca rotası engelle çakışıyor: " + collider.name + " @ " + point);
         }
     }

@@ -56,7 +56,10 @@ public static class HocaFeatureVerification
                     play.onClick.Invoke();
                     Require(!quiz.InMenu && !quiz.IsOpen && Time.timeScale > 0, "Başla sınıfı açmadı.");
                 }
-                Require(Mathf.Approximately(mover.transform.localScale.x, 1.44f), "Hoca ölçeği değişmiş.");
+                Require(mover.transform.localScale == Vector3.one * HocaSceneIntegration.TeacherScale, "Hoca ölçeği değişmiş.");
+                var hitbox = mover.GetComponent<CircleCollider2D>();
+                Require(hitbox != null && Mathf.Approximately(hitbox.radius * mover.transform.lossyScale.x,
+                    HocaSceneIntegration.ContactRadius), "Hocanın isabet yarıçapı değişmiş.");
                 if (Time.timeSinceLevelLoad < 0.2f) return;
                 Time.timeScale = 8;
                 SessionState.SetString(Key + "phase", "lap"); return;

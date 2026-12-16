@@ -86,15 +86,14 @@ public sealed class HocaVolta : MonoBehaviour
         var pear = Instantiate(armutPrefab, transform.TransformPoint(offset), Quaternion.identity);
         pear.Initialize(victim, attackDamage);
     }
-    public bool ReceiveCodeAttack(Vector3 origin, int damage)
+    public bool ReceiveCodeAttack(Vector3 origin, int damage, float multiplier)
     {
         if (armutPrefab == null || boss == null || !boss.IsAlive) return false;
-        Instantiate(armutPrefab, origin, Quaternion.identity).Initialize(boss, damage);
+        Instantiate(armutPrefab, origin, Quaternion.identity).Initialize(boss, damage, multiplier);
         return true;
     }
     private void ReactToDamage(int amount)
     {
-        if (!boss.IsAlive) return;
         // A hit cancels any unreleased throw. No old event may release a cancelled projectile.
         attacking = false; hurting = true; released = true; impacted = false;
         animator.speed = 1; animator.ResetTrigger("Saldir"); animator.SetTrigger("Hasar");

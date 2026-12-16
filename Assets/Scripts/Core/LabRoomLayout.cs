@@ -12,6 +12,8 @@ namespace OopLab
         public readonly List<Transform> Route = new List<Transform>();
         public const int PlayerSeatIndex = 4;
 
+        private void Start() => LabArt.Dress(transform);
+
         public void Build()
         {
             if (transform.childCount > 0) throw new System.InvalidOperationException("Build requires an empty layout root.");

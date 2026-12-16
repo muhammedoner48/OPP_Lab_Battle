@@ -3,115 +3,224 @@ using UnityEngine.UI;
 
 namespace OopLab
 {
-    /// <summary>Shared terminal controls for Editor generation and migration of saved legacy scenes.</summary>
-    public static class TerminalEditorLayout
+    /// <summary>Shared by saved scenes and the scene builder. Reuses controls and their persistent bindings.</summary>
+    public sealed class TerminalEditorLayout
     {
-        public const string OpenLabel = "TERMİNALİ AÇ [E]";
-        public const string HeaderLabel = "YAZILIM MÜHENDİSLİĞİ / LAB TERMİNALİ";
-        public const string PlaceholderLabel = "Çok satırlı C# kodunuzu buraya yazın...";
-        public const string RunLabel = "KODU ÇALIŞTIR [CTRL+ENTER]";
-        public const string HelperLabel = "Alt satıra geçmek için Enter, kodu göndermek için Ctrl+Enter veya butona basın.";
-        public const float PanelHeight = 610f;
-        private static readonly Color Green = new Color(0.3f, 1f, 0.65f, 1f);
+        public const string OpenLabel = "TERMİNALİ AÇ  [E]";
+        public const string PlaceholderLabel = "C# kodunu yaz…";
+        public const float Width = 1360, PanelHeight = 674;
+        public static readonly Color Mint = Hex(0x63E6BD), Ink = Hex(0x0C1724), Soft = Hex(0xABC0D4),
+            White = Hex(0xEDF5FD), Slate = Hex(0x263B51), Error = Hex(0xFFAC84);
+        private static readonly Color[] Accents = { Hex(0xCAB1FF), Hex(0x80CDFF), Mint, Error };
+        private static readonly string[] Formats = { "KISA KOD", "ÇIKTIYI BUL", "KODU TAMAMLA", "HATA AYIKLA" };
+        private static readonly string[] Placeholders = { PlaceholderLabel, "Ekrandaki çıktıyı tırnaksız yaz…",
+            "Sadece boşluğa gelecek kısmı yaz…", "Düzeltilmiş kodu yaz…" };
+        private readonly RectTransform panel;
+        private readonly Font font;
+        private readonly Text course, topic, level, title, badge, editorTitle, sourceTitle, source, prompt, helper;
+        private readonly Image stripe, chip, sourcePanel;
+        private readonly Image[] progress = new Image[12];
+        private string submitted, sample;
+        private bool showingSample;
+        public readonly InputField Input;
+        public readonly Text Feedback;
+        public readonly Button Run, Close, Hint, Reset;
+        public readonly Button[] Choices = new Button[3];
 
-        public static void RemoveTimedControls(Transform panel)
+        public TerminalEditorLayout(RectTransform root, Font face)
         {
-            foreach (string name in new[] { "Deadline", "Countdown" })
+            panel = root; font = face;
+            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0);
+            panel.anchoredPosition = new Vector2(0, 18);
+            panel.sizeDelta = new Vector2(Width, PanelHeight);
+            panel.GetComponent<Image>().color = Hex(0x122133);
+            foreach (var child in panel.GetComponentsInChildren<RectTransform>(true))
             {
-                var old = panel.Find(name);
-                if (old == null) continue;
-                old.gameObject.SetActive(false);
-                if (Application.isPlaying) { old.SetParent(null); Object.Destroy(old.gameObject); }
-                else Object.DestroyImmediate(old.gameObject);
+                if (child == null || child == panel || (child.name != "Deadline" && child.name != "Countdown" &&
+                    !child.name.StartsWith("Answer "))) continue;
+                child.gameObject.SetActive(false);
+                if (Application.isPlaying) { child.SetParent(null); Object.Destroy(child.gameObject); }
+                else Object.DestroyImmediate(child.gameObject);
             }
-        }
 
-        public static void RemoveLegacyAnswers(Transform panel)
-        {
-            foreach (var button in panel.GetComponentsInChildren<Button>(true))
+            Box("Title bar", 0, 0, Width, 64, Hex(0x1B3046));
+            stripe = Box("Accent", 0, 0, Width, 4, Mint);
+            Box("Terminal icon", 24, 17, 40, 32, Mint);
+            Label("Shell", ">_", 24, 16, 40, 32, 21, Ink, true, TextAnchor.MiddleCenter);
+            course = Label("IDE Title", "OOP 1", 80, 12, 108, 44, 22, White, true);
+            topic = Label("Topic", "", 185, 12, 478, 44, 20, Soft);
+            level = Label("Level", "", 682, 12, 160, 44, 17, White, true);
+            for (int i = 0; i < progress.Length; i++)
+                progress[i] = Box("Step " + i, 848 + i * 27, 30, 22, 8, Slate);
+            Close = ActionButton("Close", "Kapat   [Esc]", 1196, 14, 140, 40);
+
+            chip = Box("Type badge", 26, 86, 174, 34, Mint);
+            badge = Label("Type", "", 30, 86, 166, 34, 16, Ink, true, TextAnchor.MiddleCenter);
+            title = Label("Exercise", "", 218, 80, 442, 45, 27, White, true);
+            prompt = Label("Prompt", "", 26, 134, 640, 100, 22, White, false, TextAnchor.UpperLeft);
+            Box("Divider", 686, 85, 1, 476, Slate);
+            sourcePanel = Box("Source well", 26, 244, 640, 318, Ink);
+            sourceTitle = Label("Source title", "KAYNAK   /   C#", 44, 250, 600, 29, 15, Soft, true);
+            source = Label("Code", "", 44, 286, 604, 263, 20, White, false, TextAnchor.UpperLeft);
+            source.supportRichText = true;
+
+            editorTitle = Label("Answer title", "YANIT", 710, 84, 328, 40, 19, Mint, true);
+            Hint = ActionButton("Hint", "İpucu", 1090, 82, 112, 40);
+            Reset = ActionButton("Reset", "Temizle", 1212, 82, 122, 40);
+            for (int i = 0; i < Choices.Length; i++)
             {
-                if (button == null) continue;
-                bool legacy = button.name == "Answer 1" || button.name == "Answer 2" ||
-                    button.name == "Answer 3" || button.name == "Answer 4";
-                if (!legacy) continue;
-                var old = button.transform;
-                old.gameObject.SetActive(false);
-                if (Application.isPlaying) { old.SetParent(null); Object.Destroy(old.gameObject); }
-                else Object.DestroyImmediate(old.gameObject);
+                var choice = ActionButton("Cause " + i, "", 710, 136 + i * 48, 624, 42);
+                LabelOf(choice).alignment = TextAnchor.MiddleLeft;
+                Choices[i] = choice;
             }
+
+            var inputBox = Box("Code Input", 710, 140, 624, 380, Ink);
+            inputBox.raycastTarget = true;
+            var border = Get<Outline>(inputBox.transform);
+            border.effectDistance = new Vector2(2, -2); border.effectColor = Mint; border.useGraphicAlpha = false;
+            var text = Label("Input Text", "", 16, 14, 592, 352, 22, White, false, TextAnchor.UpperLeft, inputBox.transform);
+            text.resizeTextForBestFit = false;
+            var placeholder = Label("Placeholder", PlaceholderLabel, 16, 14, 592, 352, 21, Soft, false, TextAnchor.UpperLeft, inputBox.transform);
+            Input = Get<InputField>(inputBox.transform);
+            Input.targetGraphic = inputBox;
+            Input.textComponent = text; Input.placeholder = placeholder;
+            Input.contentType = InputField.ContentType.Standard;
+            Input.lineType = InputField.LineType.MultiLineNewline;
+            Input.characterLimit = CodeValidator.MaxCodeLength;
+            Input.caretWidth = 3; Input.caretBlinkRate = 0.85f;
+            Input.customCaretColor = true; Input.caretColor = Mint;
+            Input.selectionColor = new Color(0.22f, 0.66f, 0.7f, 0.5f);
+            Input.navigation = new Navigation { mode = Navigation.Mode.None };
+            helper = Label("Editor Help", "", 710, 531, 624, 32, 17, Soft);
+            Box("Status bar", 0, 582, Width, 92, Hex(0x0D1A29));
+            Feedback = Label("Compiler Output", "", 26, 590, 961, 76, 19, Soft);
+            Run = ActionButton("Run Code", "Gönder    Ctrl + Enter", 1010, 601, 324, 54);
+            Run.image.color = Mint; LabelOf(Run).color = Ink;
+            Fit();
         }
 
-        public static void Create(Transform panel, Font font, out InputField input, out Button run)
+        public void Fit()
         {
-            RemoveLegacyAnswers(panel);
-            RemoveTimedControls(panel);
-            var rect = Rect("Code Input", panel, new Vector2(20, -165), new Vector2(1080, 240));
-            var background = rect.gameObject.AddComponent<Image>(); background.color = new Color(0.015f, 0.035f, 0.055f, 1f);
-            var outline = rect.gameObject.AddComponent<Outline>(); outline.effectColor = Green;
-            outline.effectDistance = new Vector2(2, -2); outline.useGraphicAlpha = false;
-            var text = Text("Input Text", rect, font, "", new Vector2(14, -12), new Vector2(1052, 216));
-            text.color = new Color(0.87f, 1f, 0.91f);
-            var placeholder = Text("Placeholder", rect, font, PlaceholderLabel, new Vector2(14, -12), new Vector2(1052, 216));
-            placeholder.color = new Color(0.6f, 0.78f, 0.72f); placeholder.fontStyle = FontStyle.Italic;
-            input = rect.gameObject.AddComponent<InputField>(); input.targetGraphic = background;
-            input.textComponent = text; input.placeholder = placeholder;
-            input.contentType = InputField.ContentType.Standard; input.lineType = InputField.LineType.MultiLineNewline;
-            input.characterLimit = CodeValidator.MaxCodeLength; input.caretWidth = 3; input.caretBlinkRate = 0.85f;
-            input.customCaretColor = true; input.caretColor = Green;
-            input.selectionColor = new Color(0.2f, 0.7f, 0.5f, 0.5f);
-            input.navigation = new Navigation { mode = Navigation.Mode.None };
-
-            var runRect = Rect("Run Code", panel, new Vector2(20, -460), new Vector2(1080, 48));
-            var graphic = runRect.gameObject.AddComponent<Image>(); graphic.color = new Color(0.06f, 0.44f, 0.24f);
-            run = runRect.gameObject.AddComponent<Button>(); run.targetGraphic = graphic;
-            run.navigation = new Navigation { mode = Navigation.Mode.None };
-            var label = Text("Label", runRect, font, RunLabel, new Vector2(12, -6), new Vector2(1056, 36));
-            label.alignment = TextAnchor.MiddleCenter; label.color = Color.white;
-            Configure(input, run);
+            var area = ((RectTransform)panel.parent).rect;
+            float factor = Mathf.Clamp(Mathf.Min((area.width - 32) / Width, (area.height - 152) / PanelHeight), 0.1f, 1f);
+            panel.localScale = new Vector3(factor, factor, 1f);
         }
 
-        public static void Configure(InputField input, Button run)
+        public void Present(CodingQuestionSO q)
         {
-            input.lineType = InputField.LineType.MultiLineNewline;
-            Position(input.GetComponent<RectTransform>(), new Vector2(20, -165), new Vector2(1080, 240));
-            input.textComponent.alignment = TextAnchor.UpperLeft;
-            Position(input.textComponent.rectTransform, new Vector2(14, -12), new Vector2(1052, 216));
-            if (input.placeholder is Text placeholder)
+            int kind = (int)q.Kind;
+            var accent = Accents[kind];
+            int max = SampleQuestionFactory.MaxDifficulty(q.CourseLevel);
+            course.text = "OOP " + ((int)q.CourseLevel + 1);
+            topic.text = q.Topic;
+            level.text = $"SEVİYE   {q.DifficultyLevel:00} / {max:00}";
+            for (int i = 0; i < progress.Length; i++)
             {
-                placeholder.text = PlaceholderLabel; placeholder.alignment = TextAnchor.UpperLeft;
-                Position(placeholder.rectTransform, new Vector2(14, -12), new Vector2(1052, 216));
+                progress[i].gameObject.SetActive(i < max);
+                progress[i].color = i < q.DifficultyLevel ? accent : Hex(0x415469);
             }
-            Position(run.GetComponent<RectTransform>(), new Vector2(20, -460), new Vector2(1080, 48));
-            var label = run.GetComponentInChildren<Text>(true); if (label != null) label.text = RunLabel;
-            var parent = input.transform.parent;
-            var helper = parent.Find("Editor Help");
-            if (helper == null)
-            {
-                var help = Text("Editor Help", parent, input.textComponent.font, HelperLabel,
-                    new Vector2(20, -418), new Vector2(1080, 34));
-                help.fontSize = 17; help.color = Green;
-            }
-            else if (helper.TryGetComponent<Text>(out var help)) help.text = HelperLabel;
-        }
-        private static void Position(RectTransform rect, Vector2 at, Vector2 size)
-        {
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = at; rect.sizeDelta = size;
+            stripe.color = chip.color = editorTitle.color = Input.caretColor = accent;
+            Input.GetComponent<Outline>().effectColor = accent;
+            badge.text = Formats[kind]; title.text = q.Title;
+            bool hasSource = !string.IsNullOrWhiteSpace(q.CodeSnippet);
+            sourcePanel.gameObject.SetActive(hasSource);
+            sourceTitle.gameObject.SetActive(hasSource);
+            source.gameObject.SetActive(hasSource);
+            sourceTitle.text = q.Kind == QuestionKind.Debug ? "HATALI KOD   /   C#" :
+                q.Kind == QuestionKind.Complete ? "EKSİK KOD   /   C#" :
+                hasSource && q.Kind == QuestionKind.Write && q.CodeSnippet.StartsWith("//") ? "ÖRNEK" : "KAYNAK   /   C#";
+            prompt.rectTransform.sizeDelta = new Vector2(640, hasSource ? 100 : 410);
+            prompt.fontSize = hasSource ? 22 : 25;
+            prompt.resizeTextMaxSize = prompt.fontSize;
+            prompt.text = q.QuestionPrompt;
+            source.text = CodeSyntaxHighlighter.Format(q.CodeSnippet);
+            bool debug = q.Kind == QuestionKind.Debug;
+            editorTitle.text = debug ? "1   /   NEDENİ SEÇ" : q.Kind == QuestionKind.Output ? "KONSOL ÇIKTISI" :
+                q.Kind == QuestionKind.Complete ? "EKSİK PARÇA" : "YANIT   /   C#";
+            foreach (var choice in Choices) choice.gameObject.SetActive(debug);
+            Position((RectTransform)Input.transform, 710, debug ? 294 : 140, 624, debug ? 226 : 380);
+            Input.textComponent.rectTransform.sizeDelta = Input.placeholder.rectTransform.sizeDelta =
+                new Vector2(592, debug ? 198 : 352);
+            ((Text)Input.placeholder).text = Placeholders[kind];
+            helper.text = debug ? "2   /   Düzeltmeyi yaz ve iki yanıtı birlikte gönder." :
+                q.Kind == QuestionKind.Output ? "Boşluklara ve büyük harflere dikkat et." :
+                q.Kind == QuestionKind.Complete ? "Altı çizili boşluğa gelecek ifadeyi yaz." :
+                "Enter   Yeni satır      /      Ctrl + Enter   Gönder";
+            Hint.gameObject.SetActive(true); Reset.gameObject.SetActive(true);
+            LabelOf(Hint).text = "İpucu";
+            LabelOf(Run).text = "Gönder    Ctrl + Enter";
+            Run.interactable = true; Input.readOnly = false;
+            Feedback.color = Soft;
+            Feedback.text = "Hazır. Takılırsan ipucu alabilirsin.";
         }
 
-        private static RectTransform Rect(string name, Transform parent, Vector2 at, Vector2 size)
+        public void Review(bool correct, int damage, string message, CodingQuestionSO q)
         {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = at; rect.sizeDelta = size; return rect;
+            Feedback.text = message;
+            Feedback.color = correct ? Mint : Error;
+            editorTitle.text = correct ? $"DOĞRU    /    {damage} HASAR" : $"YANLIŞ    /    -{damage} MOTİVASYON";
+            editorTitle.color = Feedback.color;
+            Reset.gameObject.SetActive(false);
+            Input.readOnly = true;
+            submitted = Input.text;
+            sample = q.AcceptedExamples != null && q.AcceptedExamples.Length > 0 ? q.AcceptedExamples[0] : submitted;
+            showingSample = false;
+            ToggleSolution();
+            Run.interactable = false; LabelOf(Run).text = "Sonuç işleniyor…";
         }
-        private static Text Text(string name, Transform parent, Font font, string value, Vector2 at, Vector2 size)
+
+        public void ToggleSolution()
         {
-            var text = Rect(name, parent, at, size).gameObject.AddComponent<Text>();
-            text.font = font; text.fontSize = 24; text.text = value; text.supportRichText = false;
-            text.raycastTarget = false; text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.alignment = TextAnchor.UpperLeft;
-            text.verticalOverflow = VerticalWrapMode.Truncate; return text;
+            showingSample = !showingSample;
+            LabelOf(Hint).text = showingSample ? "Yanıtım" : "Örnek";
+            helper.text = showingSample ? "Örnek yanıt" : "Gönderdiğin yanıt";
+            Input.SetTextWithoutNotify(showingSample ? sample : submitted);
+            Input.caretPosition = 0;
+            Input.ForceLabelUpdate();
+        }
+
+        public static Text LabelOf(Button button) => button.transform.Find("Label").GetComponent<Text>();
+        private static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+        private static T Get<T>(Transform t) where T : Component => t.TryGetComponent<T>(out var c) ? c : t.gameObject.AddComponent<T>();
+        private static void Position(RectTransform r, float x, float y, float w, float h)
+        {
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1);
+            r.anchoredPosition = new Vector2(x, -y); r.sizeDelta = new Vector2(w, h);
+        }
+        private RectTransform Rect(string name, float x, float y, float w, float h, Transform parent = null)
+        {
+            if (parent == null) parent = panel;
+            var r = parent.Find(name) as RectTransform;
+            if (r == null)
+            {
+                r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+                r.SetParent(parent, false);
+            }
+            r.SetAsLastSibling(); Position(r, x, y, w, h); return r;
+        }
+        private Image Box(string name, float x, float y, float w, float h, Color color)
+        {
+            var img = Get<Image>(Rect(name, x, y, w, h)); img.color = color; img.raycastTarget = false;
+            return img;
+        }
+        private Text Label(string name, string value, float x, float y, float w, float h, int size, Color color,
+            bool bold = false, TextAnchor alignment = TextAnchor.MiddleLeft, Transform parent = null)
+        {
+            var text = Get<Text>(Rect(name, x, y, w, h, parent));
+            text.font = font; text.fontSize = size; text.text = value; text.color = color;
+            text.supportRichText = false; text.raycastTarget = false; text.alignment = alignment;
+            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true; text.resizeTextMinSize = 13; text.resizeTextMaxSize = size;
+            return text;
+        }
+        private Button ActionButton(string name, string value, float x, float y, float w, float h)
+        {
+            var bg = Box(name, x, y, w, h, Slate); bg.raycastTarget = true;
+            var button = Get<Button>(bg.transform); button.targetGraphic = bg;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            Label("Label", value, 12, 0, w - 24, h, 18, White, true, TextAnchor.MiddleCenter, bg.transform);
+            return button;
         }
     }
 }

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP 1 · Soru kitapçığı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#162e30;font:16px/1.55 'Segoe UI',sans-serif}main{max-width:1110px;margin:auto;padding:26px 24px 60px}header,nav,.head,.line,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:0 0 17px;border-bottom:1px solid #b9c7c2}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:13px}.brand img{width:36px;image-rendering:pixelated}button,select{font:600 14px 'Segoe UI',sans-serif;border:1px solid #bacbc5;background:white;color:#17383b;border-radius:8px;padding:10px 13px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#166955}button[aria-pressed=true]{background:#18443d;color:white;border-color:#18443d}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ce813e;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5.1vw,56px);line-height:1.1;letter-spacing:-.045em;margin:24px 0 12px}p{max-width:76ch} .muted{color:#536964}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 16px}.stats button{border:0;text-align:left;padding:15px;background:var(--t);color:#17332f;border-radius:10px}.stats button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #214d43}.stats button:hover{filter:brightness(.96)}b{font-size:23px;margin-right:10px}.c0{--t:#d5ebfb}.c1{--t:#d8efdb}.c2{--t:#ffe1c9}.c3{--t:#e7e0fa}nav,.tools{gap:7px}.tools{justify-content:flex-start}#status{margin-top:17px;font-size:14px;color:#536964}.group{margin-top:32px}.head{justify-content:flex-start;flex-wrap:nowrap;gap:14px;margin-bottom:15px}.num{font:700 23px Consolas,monospace;background:#183e39;color:#dafa92;padding:11px 12px;border-radius:10px}h2{font-size:22px;line-height:1.25;letter-spacing:-.025em}.head p{font-size:14px;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}article{display:flex;flex-direction:column;min-width:0;border:1px solid #d2dbd7;border-radius:13px;padding:20px;background:white}aside{background:#e6eee5;border-radius:9px;padding:14px 18px;margin-top:15px;font-size:14px}h3{font-size:21px;letter-spacing:-.02em;margin:12px 0 5px}article p{font-size:16px;overflow-wrap:anywhere}.badge{background:var(--t);padding:4px 9px;border-radius:5px;font-size:13px;font-weight:650}.id{font:600 14px Consolas,monospace;color:#526b65}pre{margin:14px 0 4px;overflow-wrap:anywhere;white-space:pre-wrap;background:#172d34;color:#f4f7fb;padding:15px;border-radius:8px;font:14px/1.55 Consolas,'Courier New',monospace;tab-size:4}pre em{font-style:normal;color:#b3efcb}pre strong{color:#9ad7ff}mark{background:#f8d574;padding:0 2px}.gap{flex:1;min-height:14px}details{border-top:1px solid #e1e7e4}summary{padding-top:11px;font-size:15px;font-weight:650;color:#156352;cursor:pointer}details pre{background:#e9f5ee;color:#104638;margin:10px 0}details p{font-size:15px}footer{font-size:14px;margin-top:36px;border-top:1px solid #c6d4d0;padding-top:16px;color:#526b65}#mix[hidden]{display:none}
+@media(max-width:760px){main{padding:15px}.stats{grid-template-columns:1fr 1fr;gap:6px}.stats button{padding:10px;font-size:13px}b{font-size:17px;margin-right:5px}article{padding:15px}h2{font-size:19px}.brand{font-size:11px}pre{font-size:13px}.head{gap:9px}}
+@media print{body{background:white}main{padding:0}.tools,nav,.stats,header button,#mix{display:none}article{break-inside:avoid;padding:10px}.grid{display:block}article+article{margin-top:10px}.head{break-after:avoid}pre,pre em,pre strong{color:black;background:white;font-size:11px}details:not([open]){display:none}details summary{list-style:none}h1{font-size:28px}h3{font-size:16px}article p{font-size:13px}.gap{min-height:4px}}
+</style></head>
+<body><main>
+<header><div class="brand"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAAAAAAAAPlDu38AAAAHdElNRQfqCw8TEwgl7GeKAAAA9UlEQVRYw2NgGAWjYIABIzUNawgy/s/AwMCw+PIzuNjd28/x2sE0bEKgIcj4P8znsbpSELF1Zwmaz0Kuhcqqkv9xOoYIi2FgwKOArBBQVpX8v/dYJIrY9QdXGBZHPSPZrAEPgQF3AElRAEt46MEPA/GVsgwMDAwMC9sZ/jMwEC4DBkUIEJVd8Pn8+oMrDAwMDAynL3/AkFvY/ngYlITYshyyz2EAWwjAQoGBAXd6GPAQwJkLYPE+ZZkuXt/j8jnFDsAGiLX4wtX/RJgGAYM3CrD5nFq+HlQhQFQ21PeTIcvwi5ueECyISCoJSQVDoi4YBaNgwAEABE5ei9F09ZMAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMTEtMTVUMTk6MTk6MDgrMDA6MDAl+cDKAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTExLTE1VDE5OjE5OjA4KzAwOjAwVKR4dgAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0xMS0xNVQxOToxOTowOCswMDowMAOxWakAAAAASUVORK5CYII=">OOP LAB BATTLE &nbsp; / &nbsp; BOSS 01</div><button onclick="window.print()">Yazdır / PDF</button></header>
+<h1>OOP 1 soru kitapçığı</h1>
+<p class="muted">12 seviye · 48 C# sorusu · İnceleme taslağı</p>
+<p style="margin-top:12px">Konuya göre ilerle veya bir soru türü seç. Hata sorularında önce nedeni bul, sonra kodu düzelt. Çözümünü kartın altındaki örnekle karşılaştır.</p>
+<div class="stats" id="types"></div>
+<nav><div class="tools"><button id="all">Tüm sorular</button><button id="tour">12 soruluk tur</button><select aria-label="Seviye seç" id="level"><option value="0">Tüm seviyeler</option></select></div><button id="answers">Çözümleri aç</button></nav>
+<aside id="mix" hidden>Her seviyeden bir soru var. Dört seviyelik her grupta dört farklı türle karşılaşırsın. Yeni bir tur için <strong>Yeni tur</strong> düğmesini kullan.</aside>
+<p id="status" role="status"></p><div id="list"></div>
+<footer>Sorular birbirinden bağımsızdır. Gerekli using bildirimleri hazır kabul edilir. Örnekler C# 9 ve üzeri sözdizimini kullanır. Aynı sonucu sağlayan farklı çözümler de mümkündür. Bu kitapçık kod çalıştırmaz ve puan vermez.</footer>
+</main>
+<script>
+const levels = [
+  [
+    "Konsol ve metin",
+    "Yazılan metni ve satır sonlarını takip et.",
+    [
+      [
+        "Turnike",
+        "Ali, kartını okuttu. Konsolda tam olarak ne görünür?",
+        "Console.Write(\"Lab\");\nConsole.Write(2);\nConsole.WriteLine(\" açık\");",
+        "Lab2 açık",
+        "Write satır atlamaz. Son metnin başında bir boşluk var."
+      ],
+      [
+        "İsim kartı",
+        "Öğrencinin yazdığı satırı ad değişkenine almak için boşluğa hangi metot adı gelmeli?",
+        "string ad = Console.___();\nConsole.WriteLine(\"Hoş geldin \" + ad);",
+        "ReadLine",
+        "ReadLine, Enter tuşuna kadar girilen satırı metin olarak okur."
+      ],
+      [
+        "Yoklama",
+        "Ekranda Duru yazması beklenirken ad görünüyor. Neden? İkinci satırı düzelt.",
+        "string ad = \"Duru\";\nConsole.WriteLine(\"ad\");",
+        "Console.WriteLine(ad);",
+        "Tırnaklar içindeki ad sabit bir metindir. Değişkenin değerini göstermek için tırnakları kaldır."
+      ],
+      [
+        "Laboratuvar açıldı",
+        "İlk satıra OOP 1, ikinci satıra Hazır yazdır. İki Console.WriteLine çağrısı kullan.",
+        "",
+        "Console.WriteLine(\"OOP 1\");\nConsole.WriteLine(\"Hazır\");",
+        "Her WriteLine çağrısından sonra imleç bir sonraki satıra geçer."
+      ]
+    ]
+  ],
+  [
+    "Değişkenler ve işlemler",
+    "Tür seçiminin ve işlem sırasının sonucu nasıl etkilediğini bul.",
+    [
+      [
+        "Paylaşım",
+        "Yedi armut iki gruba eşit paylaştırılıyor. Ekranda ne görünür?",
+        "int armut = 7;\nConsole.Write(armut / 2);\nConsole.Write(\" + \");\nConsole.Write(armut % 2);",
+        "3 + 1",
+        "İki int bölündüğünde bölüm 3 olur. % işleci kalan 1 armudu verir."
+      ],
+      [
+        "Kontenjan",
+        "Dolu masa sayısı kapasiteye eşitse labDoldu doğru olmalı. Boşluğa eşitlik işlecini yaz.",
+        "int dolu = 8;\nint kapasite = 8;\nbool labDoldu = dolu ___ kapasite;",
+        "==",
+        "== iki değeri karşılaştırır ve bool üretir."
+      ],
+      [
+        "Yarım puan",
+        "Ortalama 4,5 olmalı ama değişkende 4 var. Neden? Yalnızca ikinci satırı düzelt.",
+        "int toplam = 9;\ndouble ortalama = toplam / 2;",
+        "double ortalama = toplam / 2.0;",
+        "Bölme atamadan önce iki int ile yapılır. Bir tarafı double yapmak kesri korur. (double)toplam / 2 de geçerlidir."
+      ],
+      [
+        "Kalan süre",
+        "Bir oturum 125 saniye sürüyor. sure değişkeninin tam dakika kısmını dakika, artan saniyeyi saniye adlı iki int değişkene ata.",
+        "int sure = 125;",
+        "int dakika = sure / 60;\nint saniye = sure % 60;",
+        "Bölüm 2 dakikayı, kalan 5 saniyeyi verir. Sabit sonuçlar yerine sure üzerinden hesapla."
+      ]
+    ]
+  ],
+  [
+    "Koşullar ve sınırlar",
+    "Bir koşulun hangi değerlerde doğru olduğunu belirle.",
+    [
+      [
+        "Son şans",
+        "Bu iki koşulun ardından ekrana ne yazılır?",
+        "int can = 1;\nif (can > 0) can--;\nif (can == 0) Console.Write(\"Bitti\");\nConsole.Write(\"!\");",
+        "Bitti!",
+        "İlk koşul canı sıfıra indirir. İkinci if güncel değeri kontrol eder. Ünlem her durumda yazılır."
+      ],
+      [
+        "Geçiş notu",
+        "50 puan da geçer sayılıyor. Tek bir karşılaştırma işleciyle koşulu tamamla.",
+        "if (puan ___ 50)\n{\n    Console.WriteLine(\"Geçti\");\n}",
+        ">=",
+        "Eşitlik sınırını dahil etmek için büyük veya eşit kullanılır."
+      ],
+      [
+        "Boş sınıf",
+        "Hiç öğrenci yokken bile Ders başladı yazıyor. Neden? Koşul satırını düzelt.",
+        "int mevcut = 0;\nif (mevcut > 0);\n{\n    Console.WriteLine(\"Ders başladı\");\n}",
+        "if (mevcut > 0)",
+        "Koşuldan sonraki noktalı virgül boş bir komut oluşturur. Alttaki blok koşuldan bağımsız çalışır."
+      ],
+      [
+        "Bonus hakkı",
+        "int türünde seri ve puan hazır. Seri 3 veya daha fazlaysa puana 5 ekleyen bir if bloğu yaz.",
+        "",
+        "if (seri >= 3)\n{\n    puan += 5;\n}",
+        "Koşul 3 değerini de içerir. puan = puan + 5 de aynı sonucu verir."
+      ]
+    ]
+  ],
+  [
+    "Karar dalları",
+    "Birden fazla koşulun hangi sırayla değerlendirildiğini izle.",
+    [
+      [
+        "Çıkış izni",
+        "Terminal hangi mesajı gösterir?",
+        "bool kartVar = true;\nbool dersBitti = false;\nif (!kartVar) Console.Write(\"Kart yok\");\nelse if (dersBitti) Console.Write(\"Çık\");\nelse Console.Write(\"Bekle\");",
+        "Bekle",
+        "Kart olduğu için ilk koşul, ders bitmediği için ikinci koşul yanlıştır. Son dal çalışır."
+      ],
+      [
+        "Telafi grubu",
+        "Yalnızca 40 ile 49 arasındaki tam sayılar telafiye girsin. Boşluğa gereken mantıksal işleci yaz.",
+        "if (puan >= 40 ___ puan < 50)\n    Console.WriteLine(\"Telafi\");",
+        "&&",
+        "Alt ve üst sınır aynı anda sağlanmalıdır. || kullanılsaydı her tam sayı koşulu sağlardı."
+      ],
+      [
+        "Kaybolan yıldız",
+        "95 alan öğrenciye Geçti yazıyor. Neden? 90 ve üstü için Yıldız, 50–89 için Geçti yazacak şekilde dalları düzelt.",
+        "if (puan >= 50) Console.Write(\"Geçti\");\nelse if (puan >= 90) Console.Write(\"Yıldız\");",
+        "if (puan >= 90) Console.Write(\"Yıldız\");\nelse if (puan >= 50) Console.Write(\"Geçti\");",
+        "İlk doğru dal çalışınca zincir biter. 90 ve üzerini önce kontrol etmek gerekir."
+      ],
+      [
+        "Tek mi çift mi?",
+        "int türünde masa hazır. Çift numaralı masalar için Sol, diğerleri için Sağ yazdıran bir if-else bloğu yaz.",
+        "",
+        "if (masa % 2 == 0)\n    Console.Write(\"Sol\");\nelse\n    Console.Write(\"Sağ\");",
+        "İkiye bölündüğünde kalan sıfırsa sayı çifttir."
+      ]
+    ]
+  ],
+  [
+    "Döngüler",
+    "Her turda değişen değerleri ve durma koşulunu takip et.",
+    [
+      [
+        "Atlanan sıra",
+        "Döngü sona erdiğinde ekranda yan yana hangi rakamlar görünür?",
+        "for (int i = 1; i <= 5; i++)\n{\n    if (i == 3) continue;\n    Console.Write(i);\n}",
+        "1245",
+        "continue yalnızca o turdaki kalan komutları atlar. 3 yazılmaz ve döngü 4 ile devam eder."
+      ],
+      [
+        "Geri sayım",
+        "Çıktı 321 olsun ve döngü dursun. Boşluğa sayıyı bir azaltan ifadeyi yaz.",
+        "int kalan = 3;\nwhile (kalan > 0)\n{\n    Console.Write(kalan);\n    ___;\n}",
+        "kalan--",
+        "--kalan veya kalan -= 1 de burada aynı işi yapar. Sıfıra ulaşınca koşul yanlış olur."
+      ],
+      [
+        "Bitmeyen yoklama",
+        "Amaç 1, 2 ve 3 numaralı sıraları yazdırmak. Sayaç neden hedefi geçemiyor? Döngüdeki son komutu düzelt.",
+        "int sira = 1;\nwhile (sira <= 3)\n{\n    Console.WriteLine(sira);\n    sira--;\n}",
+        "sira++;",
+        "Sayaç 3 sınırına doğru artmalı. Azalınca 1, 0, -1 şeklinde sınırdan uzaklaşır."
+      ],
+      [
+        "Çift sıralar",
+        "Bir for döngüsüyle 2, 4, 6 ve 8 sayılarını ayrı satırlarda yazdır. Sayaç her turda iki artsın.",
+        "",
+        "for (int i = 2; i <= 8; i += 2)\n{\n    Console.WriteLine(i);\n}",
+        "2 ile başla ve 8 değerini de döngüye dahil et. i < 9 koşulu da uygundur."
+      ]
+    ]
+  ],
+  [
+    "Diziler ve listeler",
+    "İndeksleri, eleman sayısını ve koleksiyondaki değişimleri izle.",
+    [
+      [
+        "Bekleme listesi",
+        "İlk kayıt silinip yeni biri eklenince ekranda ne görünür?",
+        "var sira = new List<string> { \"Ece\", \"Ali\", \"Nil\" };\nsira.RemoveAt(0);\nsira.Add(\"Can\");\nConsole.Write(sira[1] + \" \" + sira.Count);",
+        "Nil 3",
+        "Ece silinince Ali ve Nil sola kayar. Can sona eklenir. 1 numaralı indekste Nil vardır."
+      ],
+      [
+        "Son masa",
+        "Dizi boş değil. Uzunluğu değişse de son elemanı seçmek için boşluğu Length kullanarak tamamla.",
+        "int[] masalar = { 4, 8, 12 };\nConsole.Write(masalar[___]);",
+        "masalar.Length - 1",
+        "İlk indeks 0 olduğu için son indeks eleman sayısından bir eksiktir."
+      ],
+      [
+        "Fazladan tur",
+        "Kod iki notu yazdırıyor, ardından hata veriyor. Neden? for satırını düzelt.",
+        "int[] notlar = { 80, 95 };\nfor (int i = 0; i <= notlar.Length; i++)\n    Console.WriteLine(notlar[i]);",
+        "for (int i = 0; i < notlar.Length; i++)",
+        "İndeks 2 olduğunda dizi sınırı aşılır. Geçerli indeksler yalnızca 0 ve 1."
+      ],
+      [
+        "Geçenleri say",
+        "Aşağıdaki dizide 50 ve üzeri kaç not olduğunu foreach ile bul. Sonucu gecen adlı int değişkende tut.",
+        "int[] notlar = { 32, 50, 81, 49, 70 };",
+        "int gecen = 0;\nforeach (int not in notlar)\n{\n    if (not >= 50) gecen++;\n}",
+        "50, 81 ve 70 koşulu sağlar. Sayaç döngüden sonra 3 olur."
+      ]
+    ]
+  ],
+  [
+    "Sınıflar ve nesneler",
+    "Bir nesnenin hangi alanına erişildiğini ve hangi değişkenlerin onu gösterdiğini izle.",
+    [
+      [
+        "İki kart, tek kayıt",
+        "Kart bir sınıftır. Son satır ne yazdırır?",
+        "var a = new Kart();\na.Puan = 10;\nvar b = a;\nb.Puan += 5;\nConsole.Write(a.Puan);\n\nclass Kart { public int Puan; }",
+        "15",
+        "a ve b aynı nesneyi gösterir. b üzerinden yapılan değişiklik a üzerinden de görülür."
+      ],
+      [
+        "Yeni kayıt",
+        "Ogrenci sınıfında parametresiz bir kurucu ve public int No alanı var. Yeni bir örnek oluşturmak için boşluğu doldur.",
+        "Ogrenci kisi = ___;\nkisi.No = 42;",
+        "new Ogrenci()",
+        "new ile bağımsız bir nesne oluşturulur. Burada parametresiz kurucunun erişilebilir olduğu varsayılır."
+      ],
+      [
+        "Sınıf mı nesne mi?",
+        "Masa sınıfında No, static olmayan public bir int alanıdır. Atama neden derlenmiyor? İkinci satırı düzelt.",
+        "Masa secilen = new Masa();\nMasa.No = 7;",
+        "secilen.No = 7;",
+        "No her masaya ait bir örnek alanıdır. Erişim için oluşturulan nesneyi kullanmak gerekir."
+      ],
+      [
+        "Etiket tasarımı",
+        "Etiket adlı bir sınıf yaz. Ad adlı public string ve Sira adlı public int otomatik özellikleri dışarıdan okunup değiştirilebilsin.",
+        "",
+        "class Etiket\n{\n    public string Ad { get; set; }\n    public int Sira { get; set; }\n}",
+        "get okumaya, set yeni değer atamaya izin verir. İki özellik de her nesnede ayrı tutulur."
+      ]
+    ]
+  ],
+  [
+    "Metotlar ve kurucular",
+    "Bir nesnenin başlangıç değerini ve metot çağrılarının etkisini bul.",
+    [
+      [
+        "Kalan hak",
+        "Arka arkaya iki çağrı yapılıyor. Ekrana hangi sayı gelir?",
+        "var kart = new Kart(5);\nkart.Kullan(2);\nkart.Kullan(1);\nConsole.Write(kart.Hak);\n\nclass Kart\n{\n    public int Hak;\n    public Kart(int adet) { Hak = adet; }\n    public void Kullan(int n) { Hak -= n; }\n}",
+        "2",
+        "Kurucu Hak değerini 5 yapar. İki çağrıdan sonra önce 3, ardından 2 hak kalır."
+      ],
+      [
+        "İlk değer",
+        "Kurucuya gelen numara değerini nesnenin No alanına kaydet. Boşluğa tek bir atama yaz.",
+        "class Masa\n{\n    public int No;\n    public Masa(int numara) { ___; }\n}",
+        "No = numara",
+        "Sol tarafta nesneye ait alan, sağ tarafta kurucunun parametresi yer alır. this.No = numara da geçerli."
+      ],
+      [
+        "Sonuç nerede?",
+        "Bu metot neden derlenmiyor? Toplamı çağırana iletmek için gövdeyi tek satırla düzelt.",
+        "int Topla(int a, int b)\n{\n    Console.WriteLine(a + b);\n}",
+        "return a + b;",
+        "Metot int döndüreceğini bildiriyor. Ekrana yazmak çağırana bir değer döndürmez."
+      ],
+      [
+        "İndirim hesabı",
+        "Bir sınıfın içine public int Kalan(int ucret, int indirim) metodunu yaz. İndirimi ücretten çıkar ve negatif sonuç yerine sıfır döndür.",
+        "",
+        "public int Kalan(int ucret, int indirim)\n{\n    int fark = ucret - indirim;\n    return fark < 0 ? 0 : fark;\n}",
+        "Örneğin Kalan(30, 40) sıfır verir. if veya Math.Max(0, ucret - indirim) kullanan çözümler de uygundur."
+      ]
+    ]
+  ],
+  [
+    "Kapsülleme ve kalıtım",
+    "Bir değeri hangi kodun değiştirebildiğini ve alt sınıfın neleri devraldığını bul.",
+    [
+      [
+        "Geçersiz yükleme",
+        "İki işlemden sonra kaç kredi görünür?",
+        "var kart = new Kart();\nkart.Yukle(8);\nkart.Yukle(-3);\nConsole.Write(kart.Kredi);\n\nclass Kart\n{\n    public int Kredi { get; private set; }\n    public void Yukle(int n)\n    {\n        if (n > 0) Kredi += n;\n    }\n}",
+        "8",
+        "Kredi sıfırdan başlar. Metot yalnızca pozitif yüklemeleri kabul ettiği için ikinci çağrı değeri değiştirmez."
+      ],
+      [
+        "Asistan kartı",
+        "Asistan sınıfı Personel sınıfındaki Ad özelliğini devralsın. Boşluğu kalıtım bildirimiyle tamamla.",
+        "class Personel\n{\n    public string Ad { get; set; }\n}\nclass Asistan ___ { }",
+        ": Personel",
+        "C# sınıf bildiriminde iki noktadan sonra taban sınıfın adı gelir."
+      ],
+      [
+        "Kilitli puan",
+        "İkinci satır neden derlenmez? Sınıfı değiştirmeden puanı 10 artıran çağrıyı yaz.",
+        "var k = new Karne();\nk.Puan += 10;\n\nclass Karne\n{\n    public int Puan { get; private set; }\n    public void Ekle(int n) { Puan += n; }\n}",
+        "k.Ekle(10);",
+        "Puan dışarıdan okunabilir. private set yüzünden dışarıdan atanamaz. Ekle metodu sınıfın içinden atama yapabilir."
+      ],
+      [
+        "Kontrollü harcama",
+        "Kart sınıfında private int bakiye alanı hazır. public bool Harca(int tutar) metodunu yaz. Tutar pozitifse ve bakiye yetiyorsa düşüp true döndür. Diğer durumlarda bakiyeyi koruyup false döndür.",
+        "",
+        "public bool Harca(int tutar)\n{\n    if (tutar <= 0 || tutar > bakiye)\n        return false;\n    bakiye -= tutar;\n    return true;\n}",
+        "Bakiyenin tamamını harcamak geçerli. Sıfır ve negatif tutarlar bakiyeyi değiştirmeden reddedilmeli."
+      ]
+    ]
+  ],
+  [
+    "Çok biçimlilik ve arayüzler",
+    "Bir metodun hangi sürümünün çağrıldığını ve sınıfın hangi üyeleri sağlaması gerektiğini bul.",
+    [
+      [
+        "Kimin sesi?",
+        "Değişkenin türü Hoca. Çağrı ekrana ne yazdırır?",
+        "Hoca kisi = new Asistan();\nConsole.Write(kisi.Rol());\n\nclass Hoca\n{\n    public virtual string Rol() => \"Hoca\";\n}\nclass Asistan : Hoca\n{\n    public override string Rol() => \"Asistan\";\n}",
+        "Asistan",
+        "Rol sanal bir metottur. Çalışma anındaki nesne Asistan olduğu için onun override ettiği sürüm çalışır."
+      ],
+      [
+        "Alan hesabı",
+        "Kare sınıfı soyut Alan metodunu gerçekleştiriyor. Eksik anahtar sözcüğü yaz.",
+        "abstract class Sekil\n{\n    public abstract int Alan();\n}\nclass Kare : Sekil\n{\n    public ___ int Alan() => 16;\n}",
+        "override",
+        "Türetilmiş sınıf, taban sınıftaki soyut metodu override ederek uygular."
+      ],
+      [
+        "Görünmeyen metot",
+        "Yazici sınıfı IYaz arayüzünü neden karşılamıyor? Metodu dışarıdan da çağrılabilecek şekilde düzelt.",
+        "interface IYaz { void Yaz(); }\nclass Yazici : IYaz\n{\n    void Yaz() { Console.Write(\"OK\"); }\n}",
+        "public void Yaz() { Console.Write(\"OK\"); }",
+        "Sınıftaki metot erişim belirleyicisi olmadan private olur. Arayüzü bu biçimde uygulayan metot public olmalıdır."
+      ],
+      [
+        "Kapı sensörü",
+        "Verilen arayüzü uygulayan Kapi adlı bir sınıf yaz. AcikMi metodu her çağrıda true döndürsün.",
+        "interface ISensor\n{\n    bool AcikMi();\n}",
+        "class Kapi : ISensor\n{\n    public bool AcikMi() => true;\n}",
+        "Metot adı, parametreleri ve dönüş türü arayüzle uyuşur. Gövde içinde return true kullanan çözüm de geçerlidir."
+      ]
+    ]
+  ],
+  [
+    "Hata yönetimi",
+    "Bir hata oluştuğunda programın hangi adımları çalıştırdığını takip et.",
+    [
+      [
+        "Hatalı giriş",
+        "Ekrana gelen harfleri sırasıyla yaz.",
+        "try\n{\n    Console.Write(\"A\");\n    int.Parse(\"iki\");\n    Console.Write(\"B\");\n}\ncatch (FormatException) { Console.Write(\"C\"); }\nfinally { Console.Write(\"D\"); }",
+        "ACD",
+        "A yazıldıktan sonra dönüşüm başarısız olur. B atlanır, catch C yazar ve finally D ile tamamlar."
+      ],
+      [
+        "Boş grup",
+        "kisiSayisi bir int ve değeri sıfır. Yalnızca sıfıra bölme hatasını yakalayan tür adını yaz.",
+        "try\n{\n    int pay = 10 / kisiSayisi;\n}\ncatch (___)\n{\n    Console.Write(\"Grup boş\");\n}",
+        "DivideByZeroException",
+        "Tam sayı sıfıra bölündüğünde DivideByZeroException oluşur."
+      ],
+      [
+        "Yanlış yakalama",
+        "abc girişi neden bu catch bloğuna düşmüyor? Yalnızca biçim hatasını yakalayacak şekilde catch satırını düzelt.",
+        "try { int.Parse(\"abc\"); }\ncatch (OverflowException)\n{\n    Console.Write(\"Geçersiz sayı\");\n}",
+        "catch (FormatException)",
+        "abc bir tam sayı biçiminde değildir. OverflowException ise sayı biçimi geçerli olup değer int aralığını aştığında oluşur."
+      ],
+      [
+        "Oturumu kapat",
+        "Kaydet() çağrısını try içine al. InvalidOperationException oluşursa Hata yazdır. Her iki durumda da sonunda Kapat() çağrılsın. İki metot da hazır.",
+        "",
+        "try\n{\n    Kaydet();\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"Hata\");\n}\nfinally\n{\n    Kapat();\n}",
+        "Kapat çağrısının finally içinde olması hem başarı hem de hata yolunda çalışmasını sağlar."
+      ]
+    ]
+  ],
+  [
+    "Enum, record ve struct",
+    "Tür seçiminin kopyalama ve değer değiştirme davranışını nasıl etkilediğini çöz.",
+    [
+      [
+        "İkinci koordinat",
+        "Bu kez Nokta bir struct. Çıktı ne olur?",
+        "var a = new Nokta { X = 4 };\nvar b = a;\nb.X++;\nConsole.Write(a.X + \" \" + b.X);\n\nstruct Nokta { public int X; }",
+        "4 5",
+        "struct değer türüdür. Atamada kopya oluşur. b.X artar, a.X aynı kalır. Bunu 7. seviyedeki Kart örneğiyle karşılaştır."
+      ],
+      [
+        "Teslim durumu",
+        "Durum enum türünün Bekliyor ve TeslimEdildi üyeleri var. Boşluğa teslim edilen durumu gösteren tam ifadeyi yaz.",
+        "Durum durum = ___;\nif (durum == Durum.TeslimEdildi)\n    Console.Write(\"Kaydedildi\");",
+        "Durum.TeslimEdildi",
+        "Üyeye enum türünün adı üzerinden erişilir. Metin olarak yazılan bir değer bu türe doğrudan atanamaz."
+      ],
+      [
+        "Kopya kimlik",
+        "İkinci satır neden derlenmiyor? ilk değişmeden kalsın. Ad değeri Bora olan ikinci adlı yeni bir kayıt oluştur.",
+        "var ilk = new Kisi(\"Ada\");\nilk.Ad = \"Bora\";\n\nrecord Kisi(string Ad);",
+        "var ikinci = ilk with { Ad = \"Bora\" };",
+        "Bu record sınıfının Ad özelliği init erişimcisine sahiptir. with, kopya oluştururken yeni değeri atar. Yeni bir Kisi örneği oluşturmak da burada geçerlidir."
+      ],
+      [
+        "Son teslim",
+        "TeslimDurumu adlı bir enum tanımla. Üyeler Bekliyor ve Tamam olsun. Ardından string Ad ve TeslimDurumu Durum değerlerini konumsal parametre olarak alan Odev adlı bir record bildir.",
+        "",
+        "enum TeslimDurumu { Bekliyor, Tamam }\n\nrecord Odev(string Ad, TeslimDurumu Durum);",
+        "Konumsal record bildirimi kurucuyu ve özellikleri üretir. Durum parametresinin enum türünde olması beklenen değerleri açıkça gösterir."
+      ]
+    ]
+  ]
+];
+const labels=['Çıktıyı bul','Kodu tamamla','Hatayı bul ve düzelt','Kısa kod yaz'];
+const el=id=>document.getElementById(id);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const num=i=>String(i+1).padStart(2,'0');
+function color(code){
+ return code.split(/("[^"]*"|___|\b(?:if|else|int|bool|var|class|abstract|override|public|try|catch|finally|private|struct|record|new|interface|for|while|return|true|false|void|string|double|continue|virtual)\b)/g).map((s,i)=>i%2===0?esc(s):s==='___'?'<mark>___</mark>':s.startsWith('"')?'<em>'+esc(s)+'</em>':'<strong>'+esc(s)+'</strong>').join('');
+}
+let filter=-1,route=null;
+levels.forEach(([title],i)=>el('level').add(new Option(num(i)+' · '+title,i+1)));
+labels.forEach((label,t)=>{
+ const btn=document.createElement('button');
+ btn.className='c'+t;btn.innerHTML='<b>12</b>'+label;
+ btn.onclick=()=>{route=null;filter=filter===t?-1:t;render()};
+ el('types').append(btn);
+});
+function render(){
+ const lvl=Number(el('level').value);
+ let count=0,html='';
+ levels.forEach(([title,goal,questions],i)=>{
+  if(lvl && lvl!==i+1)return;
+  let cards='';
+  questions.forEach(([name,task,code,answer,why],t)=>{
+   if(route?route[i]!==t:filter!==-1&&filter!==t)return;
+   count++;
+   const id=num(i)+'-'+('ABCD'[t]);
+   cards+='<article class="c'+t+'"><div class="line"><span class="badge">'+labels[t]+'</span><span class="id">'+id+'</span></div><h3>'+esc(name)+'</h3><p>'+esc(task)+'</p>'+(code?'<pre>'+color(code)+'</pre>':'')+'<div class="gap"></div><details><summary>'+(t===0?'Çıktı ve açıklama':t===2?'Neden ve düzeltme':'Örnek çözüm')+'</summary><pre>'+esc(answer)+'</pre><p>'+esc(why)+'</p></details></article>';
+  });
+  html+='<section class="group"><div class="head"><span class="num">'+num(i)+'</span><div><h2>'+esc(title)+'</h2><p class="muted">'+esc(goal)+'</p></div></div><div class="grid">'+cards+'</div></section>';
+ });
+ el('list').innerHTML=html;
+ el('status').textContent=route?'12 soru · Her türden 3 soru':count+' soru · '+(filter<0?'Tüm türler':labels[filter])+' · '+(lvl?'Seviye '+lvl:'Tüm seviyeler');
+ el('mix').hidden=!route;
+ el('tour').textContent=route?'Yeni tur':'12 soruluk tur';
+ el('tour').setAttribute('aria-pressed',!!route);
+ el('all').setAttribute('aria-pressed',!route&&filter<0&&!lvl);
+ Array.from(el('types').children).forEach((button,t)=>button.setAttribute('aria-pressed',t===filter));
+ document.querySelectorAll('details').forEach(d=>d.ontoggle=sync);
+ sync();
+}
+function sync(){el('answers').textContent=document.querySelector('details:not([open])')?'Çözümleri aç':'Çözümleri kapat'}
+el('answers').onclick=()=>{const open=!!document.querySelector('details:not([open])');document.querySelectorAll('details').forEach(d=>d.open=open);sync()};
+el('all').onclick=()=>{filter=-1;route=null;el('level').value=0;render()};
+el('level').onchange=()=>{route=null;render()};
+el('tour').onclick=()=>{
+ const next=[];
+ for(let b=0;b<3;b++){
+  const pool=[0,1,2,3];
+  for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  if(pool[0]===next[next.length-1])[pool[0],pool[1]]=[pool[1],pool[0]];
+  next.push(...pool);
+ }
+ if(route&&route.join()===next.join())[next[1],next[2]]=[next[2],next[1]];
+ route=next;filter=-1;el('level').value=0;render();
+};
+render();
+</script></body></html>

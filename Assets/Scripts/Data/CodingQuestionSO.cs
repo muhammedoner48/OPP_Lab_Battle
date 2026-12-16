@@ -5,10 +5,17 @@ namespace OopLab
     // OOP3 retains its serialized value for old assets; gameplay now uses two bosses.
     public enum CourseLevel { OOP1, OOP2, OOP3 }
 
+    public enum QuestionKind { Write, Output, Complete, Debug }
+
     [CreateAssetMenu(menuName = "OOP Lab/Kodlama Sorusu", fileName = "KodSorusu")]
     public sealed class CodingQuestionSO : ScriptableObject
     {
         public CourseLevel CourseLevel;
+        public QuestionKind Kind;
+        public string Title;
+        public string Topic;
+        [Tooltip("Hata sorularında ilk neden doğrudur. Terminal seçenekleri karıştırır.")]
+        public string[] Causes;
         [Range(1, 12)] public int DifficultyLevel = 1;
         [TextArea(2, 5)] public string QuestionPrompt;
         [TextArea(2, 6)] public string CodeSnippet;
@@ -20,6 +27,9 @@ namespace OopLab
         public bool IsValid => !string.IsNullOrWhiteSpace(QuestionPrompt) && DifficultyLevel >= 1 &&
             DifficultyLevel <= 12 && (CourseLevel == CourseLevel.OOP1 || CourseLevel == CourseLevel.OOP2) &&
             BaseDamage > 0 &&
-            CodeValidator.ArePatternsValid(ValidationPatterns);
+            (Kind != QuestionKind.Debug || (Causes != null && Causes.Length == 3)) &&
+            (Kind == QuestionKind.Output
+                ? AcceptedExamples != null && AcceptedExamples.Length > 0 && !string.IsNullOrWhiteSpace(AcceptedExamples[0])
+                : CodeValidator.ArePatternsValid(ValidationPatterns));
     }
 }

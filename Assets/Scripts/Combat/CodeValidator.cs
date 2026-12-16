@@ -11,7 +11,7 @@ namespace OopLab
         public const int MaxCodeLength = 2000;
         private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(50);
         private static readonly Regex Lexer = new Regex(
-            @"""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%\-]",
+            @"""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%&\-]",
             RegexOptions.CultureInvariant, Timeout);
         private static readonly Dictionary<string, Regex> Cache = new Dictionary<string, Regex>();
         public static bool TryNormalize(string code, out string normalized)
@@ -56,7 +56,22 @@ namespace OopLab
         }
         public static bool Validate(CodingQuestionSO question, string code)
         {
-            if (question == null || !question.IsValid || !TryNormalize(code, out string normalized)) return false;
+            if (question == null || !question.IsValid || string.IsNullOrWhiteSpace(code) || code.Length > MaxCodeLength)
+                return false;
+            if (question.Kind == QuestionKind.Output)
+            {
+                string actual = code.Trim().Replace("\r\n", "\n");
+                foreach (string output in question.AcceptedExamples)
+                    if (string.Equals(actual, output, StringComparison.Ordinal)) return true;
+                return false;
+            }
+            if (question.Kind == QuestionKind.Complete)
+            {
+                code = code.Trim();
+                if (code.EndsWith(";") && question.CodeSnippet?.Contains("___;") == true)
+                    code = code.Substring(0, code.Length - 1);
+            }
+            if (!TryNormalize(code, out string normalized)) return false;
             foreach (string pattern in question.ValidationPatterns)
             {
                 var regex = Compile(pattern);

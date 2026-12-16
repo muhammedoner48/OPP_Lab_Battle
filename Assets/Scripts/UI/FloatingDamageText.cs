@@ -4,24 +4,48 @@ namespace OopLab
 {
     public sealed class FloatingDamageText : MonoBehaviour
     {
-        private TextMesh label;
+        private static readonly Vector2[] Border =
+            { Vector2.up, Vector2.down, Vector2.left, Vector2.right, Vector2.down * 1.7f };
+        private readonly TextMesh[] labels = new TextMesh[Border.Length + 1];
         private float age;
-        private Color color;
+
         public void Initialize(string text, Color tint, Font font)
         {
-            label = gameObject.AddComponent<TextMesh>(); label.text = text;
             if (font == null) font = TurkishFontSupport.DefaultFont();
-            if (font.dynamic) font.RequestCharactersInTexture(text, 48, FontStyle.Normal);
-            label.font = font; label.fontSize = 48; label.characterSize = 0.11f;
-            label.anchor = TextAnchor.MiddleCenter; label.color = color = tint;
-            var renderer = GetComponent<MeshRenderer>(); renderer.sharedMaterial = font.material;
-            renderer.sortingOrder = 200;
+            if (font.dynamic) font.RequestCharactersInTexture(text, 80, FontStyle.Bold);
+            // A dark pixel edge keeps the numbers legible even over a glowing monitor.
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var layer = i == 0 ? gameObject : new GameObject("Stroke");
+                if (i > 0)
+                {
+                    layer.transform.SetParent(transform, false);
+                    layer.transform.localPosition = Border[i - 1] * .028f;
+                }
+                var label = labels[i] = layer.AddComponent<TextMesh>();
+                label.text = text; label.font = font; label.fontStyle = FontStyle.Bold;
+                label.fontSize = 80; label.characterSize = .069f;
+                label.anchor = TextAnchor.MiddleCenter;
+                label.color = i == 0 ? tint : TerminalEditorLayout.Ink;
+                var renderer = layer.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = font.material;
+                renderer.sortingOrder = i == 0 ? 201 : 200;
+            }
         }
+
         private void Update()
         {
-            age += Time.deltaTime; transform.position += Vector3.up * (0.9f * Time.deltaTime);
-            if (label != null) label.color = new Color(color.r, color.g, color.b, Mathf.Clamp01(2f - age * 1.5f));
-            if (age >= 1.6f) Destroy(gameObject);
+            age += Time.deltaTime;
+            transform.position += Vector3.up * (.82f * Time.deltaTime);
+            if (age < .68f) return;
+            if (age >= 1.04f) { Destroy(gameObject); return; }
+            float alpha = Mathf.Clamp01((1.04f - age) / .36f);
+            foreach (var label in labels)
+            {
+                var tint = label.color;
+                tint.a = alpha;
+                label.color = tint;
+            }
         }
     }
 }

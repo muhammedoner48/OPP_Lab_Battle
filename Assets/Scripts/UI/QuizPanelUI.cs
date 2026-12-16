@@ -7,24 +7,95 @@ using UnityEngine.InputSystem;
 
 namespace OopLab
 {
-    /// <summary>Free-text editor. Focus is deferred until the EventSystem has processed the current key.</summary>
     public sealed class QuizPanelUI : MonoBehaviour
     {
         [SerializeField] private CodingCombatController combat;
         [SerializeField] private GameObject panel;
-        [SerializeField] private Text prompt;
-        [SerializeField] private Text code;
-        [SerializeField] private Text feedback;
         [SerializeField] private InputField codeInput;
         [SerializeField] private Button runButton;
+        private TerminalEditorLayout editor;
+        private ProfessorSpeechUI dialogue;
+        private Transform openButton;
+        private CanvasGroup visibility;
+        private RectTransform window;
+        private float reveal = 1;
         private Coroutine focus;
+        private readonly int[] causeOrder = { 0, 1, 2 };
+        private int selection = -1;
+        private bool hintVisible, reviewing;
+        private string draft;
+        private CodingQuestionSO shown;
         public bool IsOpen => panel != null && panel.activeSelf;
+        public bool InMenu => dialogue != null && dialogue.InMenu;
         public bool IsTyping => IsOpen && codeInput != null && codeInput.isFocused;
-        private void Awake() { EnsureEditor(); }
 
+        private void Awake()
+        {
+            EnsureEditor();
+            if (!Application.isPlaying || combat == null || panel == null) return;
+            // Older saved classrooms have the terminal, but no dialogue component.
+            if (!TryGetComponent(out dialogue)) dialogue = gameObject.AddComponent<ProfessorSpeechUI>();
+            dialogue.Initialize(combat, this, window);
+        }
+        private void OnRectTransformDimensionsChange() => editor?.Fit();
+
+        private void EnsureEditor()
+        {
+            if (panel == null || editor != null) return;
+            editor = new TerminalEditorLayout((RectTransform)panel.transform, TurkishFontSupport.DefaultFont());
+            window = (RectTransform)panel.transform;
+            visibility = panel.GetComponent<CanvasGroup>();
+            if (visibility == null) visibility = panel.AddComponent<CanvasGroup>();
+            codeInput = editor.Input; runButton = editor.Run;
+            if (runButton.onClick.GetPersistentEventCount() == 0) runButton.onClick.AddListener(SubmitCode);
+            if (editor.Close.onClick.GetPersistentEventCount() == 0) editor.Close.onClick.AddListener(Hide);
+            editor.Hint.onClick.AddListener(ToggleHint);
+            editor.Reset.onClick.AddListener(ClearAnswer);
+            for (int i = 0; i < editor.Choices.Length; i++)
+            {
+                int index = i;
+                editor.Choices[i].onClick.AddListener(() => SelectCause(index));
+            }
+            openButton = transform.Find("Open Terminal");
+            var open = openButton != null ? openButton.Find("Label") : null;
+            if (open != null && open.TryGetComponent<Text>(out var label))
+            {
+                label.text = TerminalEditorLayout.OpenLabel;
+                label.alignment = TextAnchor.MiddleCenter;
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (combat == null) return;
+            combat.QuestionChanged += Display; combat.AnswerResolved += Resolved;
+            combat.GameEnded += Ended; combat.TransitionStarted += Transition;
+            combat.StageChanged += StageChanged;
+        }
+        private void OnDisable()
+        {
+            CancelFocus();
+            if (combat == null) return;
+            combat.QuestionChanged -= Display; combat.AnswerResolved -= Resolved;
+            combat.GameEnded -= Ended; combat.TransitionStarted -= Transition;
+            combat.StageChanged -= StageChanged;
+        }
         private void Update()
         {
-            if (!IsOpen || combat == null || !combat.AcceptingAnswers) return;
+            if (!IsOpen || combat == null) return;
+            if (combat.IsShowingAttack || reveal < 1)
+            {
+                reveal = Mathf.MoveTowards(reveal, combat.IsShowingAttack ? 0 : 1,
+                    Time.deltaTime * (combat.IsShowingAttack ? 10 : 5));
+                SetVisibility(reveal);
+                if (combat.IsShowingAttack || reveal < 1) return;
+            }
+            if (reviewing && combat.CanContinue && !runButton.interactable)
+            {
+                runButton.interactable = true;
+                TerminalEditorLayout.LabelOf(runButton).text = "Devam et    Ctrl + Enter";
+            }
+            if (!combat.AcceptingAnswers && !combat.CanContinue) return;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = Keyboard.current;
             if (keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) &&
@@ -35,115 +106,153 @@ namespace OopLab
 #endif
         }
 
-        private void EnsureEditor()
+        private void SetVisibility(float fraction)
         {
-            if (panel == null) return;
-            TerminalEditorLayout.RemoveLegacyAnswers(panel.transform);
-            TerminalEditorLayout.RemoveTimedControls(panel.transform);
-            if (codeInput == null || runButton == null)
-            {
-                // Migrate scenes saved before the free-text editor fields existed.
-                foreach (string name in new[] { "Code Input", "Run Code" })
-                {
-                    var old = panel.transform.Find(name);
-                    if (old == null) continue;
-                    old.gameObject.SetActive(false);
-                    if (Application.isPlaying) { old.SetParent(null); Destroy(old.gameObject); }
-                    else DestroyImmediate(old.gameObject);
-                }
-                TerminalEditorLayout.Create(panel.transform, TurkishFontSupport.DefaultFont(), out codeInput, out runButton);
-                runButton.onClick.AddListener(SubmitCode);
-            }
-            var panelRect = panel.GetComponent<RectTransform>();
-            TerminalEditorLayout.Configure(codeInput, runButton);
-            panelRect.sizeDelta = new Vector2(1120, TerminalEditorLayout.PanelHeight);
-            if (prompt != null) Layout(prompt.rectTransform, new Vector2(20, -55), new Vector2(1080, 65));
-            if (code != null) Layout(code.rectTransform, new Vector2(25, -125), new Vector2(1070, 30));
-            if (feedback != null) Layout(feedback.rectTransform, new Vector2(20, -520), new Vector2(1080, 70));
-            SetLabel(transform.Find("Open Terminal/Label"), TerminalEditorLayout.OpenLabel);
-            SetLabel(panel.transform.Find("IDE Title"), TerminalEditorLayout.HeaderLabel);
-            SetLabel(panel.transform.Find("Close/Label"), "KAPAT [ESC]");
+            float opacity = Mathf.SmoothStep(0, 1, fraction);
+            visibility.alpha = opacity;
+            visibility.interactable = visibility.blocksRaycasts = fraction >= 1;
+            window.anchoredPosition = new Vector2(0, Mathf.Lerp(-110, 18, opacity));
         }
-        private static void Layout(RectTransform rect, Vector2 at, Vector2 size)
-        {
-            if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = at; rect.sizeDelta = size;
-        }
-        private static void SetLabel(Transform target, string value)
-        { if (target != null && target.TryGetComponent<Text>(out var label)) label.text = value; }
-        private void OnEnable()
-        {
-            if (combat == null) return;
-            combat.QuestionChanged += Display;
-            combat.AnswerResolved += Resolved; combat.GameEnded += Ended; combat.TransitionStarted += Transition;
-            combat.StageChanged += StageChanged;
-        }
-        private void OnDisable()
-        {
-            if (focus != null) { StopCoroutine(focus); focus = null; }
-            if (combat == null) return;
-            combat.QuestionChanged -= Display;
-            combat.AnswerResolved -= Resolved; combat.GameEnded -= Ended; combat.TransitionStarted -= Transition;
-            combat.StageChanged -= StageChanged;
-        }
+
         public void Show()
         {
-            if (combat == null || panel == null || combat.IsFinished || combat.IsTransitioning) return;
+            if (InMenu || combat == null || panel == null || combat.IsFinished || combat.IsTransitioning || combat.IsShowingAttack) return;
             EnsureEditor();
+            reveal = 1; SetVisibility(1);
+            if (openButton != null) openButton.gameObject.SetActive(false);
             panel.SetActive(true);
-            if (combat.CurrentQuestion != null) Display(combat.CurrentQuestion, false);
+            editor.Fit();
+            if (combat.CurrentQuestion != null && combat.CurrentQuestion != shown) Display(combat.CurrentQuestion);
+            else if (!reviewing)
+            {
+                if (draft != null) codeInput.SetTextWithoutNotify(draft);
+                draft = null;
+                RequestFocus();
+            }
         }
         public void Hide()
         {
-            if (focus != null) { StopCoroutine(focus); focus = null; }
-            if (codeInput != null) codeInput.DeactivateInputField();
-            if (panel != null) panel.SetActive(false);
-        }
-        public void SubmitCode()
-        {
-            if (!IsOpen || codeInput == null || combat == null || !combat.AcceptingAnswers) return;
-            string submission = codeInput.text;
-            if (combat.SubmitCode(submission)) codeInput.SetTextWithoutNotify("");
-        }
-        private void Display(CodingQuestionSO question) { Display(question, true); }
-        private void Display(CodingQuestionSO question, bool clear)
-        {
-            if (prompt != null) prompt.text = question != null ? combat.ProfessorPrompt : "Soru hazırlanıyor...";
-            if (code != null) code.text = CodeSyntaxHighlighter.Format(question != null ? question.CodeSnippet : "");
-            bool ready = combat != null && combat.AcceptingAnswers && question != null && question.IsValid;
-            if (codeInput != null)
-            { if (clear) codeInput.SetTextWithoutNotify(""); codeInput.interactable = true; codeInput.readOnly = !ready; }
-            if (runButton != null) runButton.interactable = ready;
-            if (ready)
+            if (InMenu || (combat != null && combat.IsShowingAttack)) return;
+            CancelFocus();
+            if (codeInput != null && IsOpen)
             {
-                if (feedback != null) { feedback.text = "Kodunuz hazır olduğunda Ctrl+Enter ile çalıştırın."; feedback.color = Color.white; }
+                if (!reviewing) draft = codeInput.text;
+                codeInput.DeactivateInputField();
+            }
+            if (panel != null) panel.SetActive(false);
+            if (openButton != null) openButton.gameObject.SetActive(combat != null && !combat.IsFinished && !combat.IsTransitioning);
+        }
+        private void Display(CodingQuestionSO q)
+        {
+            if (q == null || !q.IsValid) return;
+            if (dialogue != null) dialogue.NewQuestion();
+            EnsureEditor();
+            shown = q; reviewing = false; hintVisible = false; draft = null; selection = -1;
+            codeInput.SetTextWithoutNotify("");
+            editor.Present(q);
+            if (q.Kind == QuestionKind.Debug)
+            {
+                for (int i = 2; i > 0; i--)
+                {
+                    int j = Random.Range(0, i + 1);
+                    (causeOrder[i], causeOrder[j]) = (causeOrder[j], causeOrder[i]);
+                }
+                PaintCauses();
             }
             RequestFocus();
         }
+        private void SelectCause(int i)
+        {
+            if (reviewing || shown == null || shown.Kind != QuestionKind.Debug) return;
+            selection = causeOrder[i];
+            PaintCauses(); ShowGuide(); RequestFocus();
+        }
+        private void PaintCauses()
+        {
+            for (int i = 0; i < causeOrder.Length; i++)
+            {
+                var button = editor.Choices[i];
+                var text = TerminalEditorLayout.LabelOf(button);
+                bool selected = selection == causeOrder[i];
+                bool correct = reviewing && causeOrder[i] == 0;
+                text.text = (char)('A' + i) + "    " + shown.Causes[causeOrder[i]];
+                button.image.color = correct || (selected && !reviewing) ? TerminalEditorLayout.Mint :
+                    selected ? TerminalEditorLayout.Error : TerminalEditorLayout.Slate;
+                text.color = selected || correct ? TerminalEditorLayout.Ink : TerminalEditorLayout.White;
+                button.image.raycastTarget = !reviewing;
+            }
+        }
+        private void ClearAnswer()
+        {
+            if (!combat.AcceptingAnswers) return;
+            codeInput.SetTextWithoutNotify(""); selection = -1;
+            if (shown.Kind == QuestionKind.Debug) PaintCauses();
+            ShowGuide(); RequestFocus();
+        }
+        private void ToggleHint()
+        {
+            if (reviewing) { editor.ToggleSolution(); return; }
+            if (!combat.AcceptingAnswers) return;
+            hintVisible = !hintVisible; ShowGuide(); RequestFocus();
+        }
+        private void ShowGuide()
+        {
+            TerminalEditorLayout.LabelOf(editor.Hint).text = hintVisible ? "Gizle" : "İpucu";
+            editor.Feedback.color = hintVisible ? TerminalEditorLayout.Mint : TerminalEditorLayout.Soft;
+            editor.Feedback.text = hintVisible ? shown.CompilerHint : "Hazır. Takılırsan ipucu alabilirsin.";
+        }
+        public void SubmitCode()
+        {
+            if (!IsOpen || codeInput == null || combat == null || shown == null || combat.IsShowingAttack || reveal < 1) return;
+            if (reviewing) { combat.ContinueAfterAnswer(); return; }
+            if (!combat.AcceptingAnswers) return;
+            if (shown.Kind == QuestionKind.Debug && selection < 0)
+            {
+                editor.Feedback.color = TerminalEditorLayout.Error;
+                editor.Feedback.text = "Önce hatanın nedenini seç.";
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(codeInput.text))
+            {
+                editor.Feedback.color = TerminalEditorLayout.Error;
+                editor.Feedback.text = "Yanıt alanı boş. Göndermeden önce yanıtını yaz.";
+                RequestFocus(); return;
+            }
+            combat.SubmitCode(codeInput.text, selection, true);
+        }
+        private void Resolved(bool correct, int damage, string message)
+        {
+            CancelFocus();
+            reviewing = true; draft = null;
+            codeInput.DeactivateInputField();
+            if (combat.IsShowingAttack)
+            {
+                visibility.interactable = visibility.blocksRaycasts = false;
+            }
+            editor.Review(correct, damage, message, shown);
+            if (shown.Kind == QuestionKind.Debug) PaintCauses();
+        }
+        private void CancelFocus()
+        {
+            if (focus == null) return;
+            StopCoroutine(focus); focus = null;
+        }
         private void RequestFocus()
         {
-            if (!IsOpen || codeInput == null || !Application.isPlaying || !isActiveAndEnabled) return;
-            if (focus != null) StopCoroutine(focus);
-            focus = StartCoroutine(FocusNextFrame());
+            if (!IsOpen || reviewing || !Application.isPlaying || !isActiveAndEnabled) return;
+            CancelFocus(); focus = StartCoroutine(FocusNextFrame());
         }
         private IEnumerator FocusNextFrame()
         {
             yield return null;
-            if (IsOpen && codeInput != null && codeInput.interactable)
-            { codeInput.Select(); codeInput.ActivateInputField(); }
+            if (IsOpen && !reviewing && codeInput != null && !codeInput.isFocused)
+            {
+                codeInput.Select(); codeInput.ActivateInputField();
+            }
             focus = null;
         }
-        private void Resolved(bool correct, int damage, string message)
-        {
-            if (feedback != null)
-            { feedback.text = message; feedback.color = correct ? new Color(0.4f, 1f, 0.7f) : new Color(1f, 0.5f, 0.4f); }
-            if (codeInput != null) { codeInput.SetTextWithoutNotify(""); codeInput.interactable = true; codeInput.readOnly = true; }
-            if (runButton != null) runButton.interactable = false;
-            RequestFocus();
-        }
-        private void Transition(string message) { Hide(); }
-        private void StageChanged(CourseLevel stage) { Show(); }
-        private void Ended(bool won) { Hide(); }
+        private void Transition(string message) => Hide();
+        private void StageChanged(CourseLevel stage) => Show();
+        private void Ended(bool won) => Hide();
     }
 }

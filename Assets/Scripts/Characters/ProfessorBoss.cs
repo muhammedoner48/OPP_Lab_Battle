@@ -68,9 +68,9 @@ namespace OopLab
             if (VisualController != null) { VisualController.RequestAttack(student, damage); return; }
             if (student != null) student.TakeDamage(damage);
         }
-        public void ReceiveCodeDamage(Vector3 origin, int damage)
+        public void ReceiveCodeDamage(Vector3 origin, int damage, float multiplier)
         {
-            if (VisualController != null && VisualController.ReceiveCodeAttack(origin, damage)) return;
+            if (VisualController != null && VisualController.ReceiveCodeAttack(origin, damage, multiplier)) return;
             TakeDamage(damage);
         }
         public override void TakeDamage(int amount)
@@ -78,7 +78,13 @@ namespace OopLab
             base.TakeDamage(amount);
             if (VisualController == null && active && IsAlive && amount > 0) ChangeState(new StunnedByCodeState(this));
         }
-        protected override void Die() { StopPatrol(); base.Die(); }
+        protected override void Die()
+        {
+            // A defeated teacher cannot move, but can finish the final reaction clip.
+            if (VisualController == null) StopPatrol();
+            else active = false;
+            base.Die();
+        }
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow; Gizmos.DrawWireSphere(transform.position, detectionRadius);

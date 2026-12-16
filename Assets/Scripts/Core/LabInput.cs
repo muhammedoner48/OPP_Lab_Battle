@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 namespace OopLab
 {
     /// <summary>Terminal open/close shortcuts. QuizPanelUI exclusively owns Enter submission.</summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class LabInput : MonoBehaviour
     {
         [SerializeField] private StudentPlayer student;

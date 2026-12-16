@@ -66,31 +66,32 @@ public static class LabSceneSetupRegressionTests
         var bank = SampleQuestionFactory.Create();
         try
         {
-            Require(bank.Count == 39 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
-            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 36, "36 progressive OOP 1 exercises.");
+            Require(bank.Count == 51 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 48, "48 progressive OOP 1 exercises.");
             foreach (var q in bank) foreach (string example in q.AcceptedExamples)
             {
                 Require(CodeValidator.Validate(q, example), q.name + " rejects its example: " + example);
                 Require(CodeValidator.Validate(q, " \n  " + example + " \t"), "Outer whitespace.");
                 Require(CodeValidator.Validate(q, example.Replace("\n", "\r\n\t  ")), "CRLF and indentation.");
-                Require(CodeValidator.TryNormalize(example, out string canonical) && CodeValidator.Validate(q, canonical), "Compact and multiline forms agree.");
+                if (q.Kind != QuestionKind.Output)
+                    Require(CodeValidator.TryNormalize(example, out string canonical) && CodeValidator.Validate(q, canonical), "Compact and multiline forms agree.");
                 Require(!CodeValidator.Validate(q, example + " garbage"), "Reject trailing tokens.");
             }
-            var integer = bank.Single(q => q.name.EndsWith("_Yas"));
-            Require(CodeValidator.Validate(integer, "int   yas=20 ;"), "Integer whitespace.");
-            Require(!CodeValidator.Validate(integer, "intyas=20;"), "Preserve identifier boundaries.");
-            Require(!CodeValidator.Validate(integer, "int Yas=20;"), "C# is case sensitive.");
-            Require(!CodeValidator.Validate(integer, "int yas = ;"), "Reject broken syntax.");
-            var output = bank.Single(q => q.name.EndsWith("_Merhaba"));
-            Require(CodeValidator.Validate(output, "System.Console . WriteLine ( \"Merhaba Dünya\" ) ;"), "Qualified Console.");
-            Require(!CodeValidator.Validate(output, "Console.WriteLine(\"MerhabaDünya\");"), "Preserve string contents.");
-            var block = bank.Single(q => q.name.EndsWith("_Puan"));
-            Require(!CodeValidator.Validate(block, "if(puan>=50)"), "Require the full block.");
-            Require(!CodeValidator.Validate(block, "if(puan>50){Console.WriteLine(\"Geçti\");}"), "Reject changed condition.");
-            var balance = bank.Single(q => q.name.EndsWith("_Bakiye"));
-            Require(!CodeValidator.Validate(balance, balance.AcceptedExamples[0].Replace("+=", "+ =")), "Reject split compound operator.");
+            var integer = bank.Single(q => q.name == "Lab_OOP1_02_Write");
+            Require(CodeValidator.Validate(integer, "int dakika=sure/60; int saniye=sure%60;"), "Integer whitespace.");
+            Require(!CodeValidator.Validate(integer, "intdakika=sure/60; int saniye=sure%60;"), "Identifier boundaries.");
+            Require(!CodeValidator.Validate(integer, "int Dakika=sure/60; int saniye=sure%60;"), "Case sensitivity.");
+            var output = bank.Single(q => q.name == "Lab_OOP1_01_Output");
+            Require(!CodeValidator.Validate(output, "Lab2açık"), "Preserve spaces in output.");
+            var write = bank.Single(q => q.name == "Lab_OOP1_01_Write");
+            Require(CodeValidator.Validate(write, "System.Console.WriteLine(\"OOP 1\"); Console.WriteLine(\"Hazır\");"), "Qualified Console.");
+            Require(!CodeValidator.Validate(write, "Console.WriteLine(\"OOP1\"); Console.WriteLine(\"Hazır\");"), "Preserve string contents.");
+            var block = bank.Single(q => q.name == "Lab_OOP1_03_Write");
+            Require(!CodeValidator.Validate(block, "if(seri>=3)"), "Require the full block.");
+            Require(!CodeValidator.Validate(block, "if(seri>3){puan+=5;}"), "Reject changed condition.");
+            Require(!CodeValidator.Validate(block, block.AcceptedExamples[0].Replace("+=", "+ =")), "Reject split operator.");
             Require(!CodeValidator.Validate(integer, new string('a', CodeValidator.MaxCodeLength + 1)), "Bound input length.");
-            Require(!CodeValidator.Validate(output, "Console.Write(\"Merhaba\nDünya\");"), "Reject raw newline in ordinary string.");
+            Require(!CodeValidator.Validate(write, "Console.WriteLine(\"OOP\n1\"); Console.WriteLine(\"Hazır\");"), "Reject raw newline.");
             Require(!CodeValidator.ArePatternsValid(new[] { "[" }), "Reject malformed authored regex.");
         }
         finally { foreach (var q in bank) UnityEngine.Object.DestroyImmediate(q); }
@@ -105,9 +106,9 @@ public static class LabSceneSetupRegressionTests
         Require(room.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Student Desk ")) == 32, "32 desks.");
         Require(Find<ProfessorBoss>().WaypointCount == 6, "Six waypoints.");
         var bank = (CodingQuestionSO[])Get(Find<CodingCombatController>(), "questions");
-        Require(bank.Length == 39 && bank.All(q => q.IsValid), "39 valid wired questions.");
+        Require(bank.Length == 51 && bank.All(q => q.IsValid), "51 valid wired questions.");
         for (int level = 1; level <= 12; level++)
-            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.DifficultyLevel == level) == 3, "Three exercises at each tier.");
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.DifficultyLevel == level) == 4, "Four exercises at each tier.");
         var quiz = Find<QuizPanelUI>();
         var input = (InputField)Get(quiz, "codeInput");
         Require(input != null && input.textComponent != null && !input.textComponent.supportRichText, "Plain-text editor wiring.");
@@ -164,18 +165,33 @@ public static class LabSceneSetupRegressionTests
         var combat = PrepareCombat(); var quiz = Find<QuizPanelUI>();
         Require(combat.BossName == "Alper Gülbe (OOP 1)", "Initial boss name.");
         int hp = combat.Student.CurrentHealth;
-        Require(combat.SubmitCode("wrong"), "Consume invalid submission.");
+        Require(combat.SubmitCode("wrong", 0), "Consume invalid submission.");
         Require(combat.Student.CurrentHealth == hp - 18 && combat.DifficultyLevel == 1, "Mistake damage and same-tier retry.");
-        Require(!combat.SubmitCode("wrong") && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
+        Require(!combat.SubmitCode("wrong", 0) && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
         Invoke(combat, "Tick", 3f);
         string banner = null; combat.TransitionStarted += message => banner = message;
         for (int level = 1; level <= 12; level++)
         {
             Require(combat.CurrentQuestion.DifficultyLevel == level, "Progressive tier order.");
             var input = (InputField)Get(quiz, "codeInput");
-            input.text = combat.CurrentQuestion.AcceptedExamples[0]; quiz.Show(); quiz.SubmitCode();
-            Require(input.text.Length == 0, "Clear code after submit.");
-            if (level < 12) Invoke(combat, "Tick", 3f);
+            quiz.Show();
+            if (combat.CurrentQuestion.Kind == QuestionKind.Debug)
+                Invoke(quiz, "SelectCause", Array.IndexOf((int[])Get(quiz, "causeOrder"), 0));
+            int before = combat.Professor.CurrentHealth;
+            float multiplier = Mathf.Min(3f, 1f + (level - 1) * .25f);
+            int damage = Mathf.RoundToInt(combat.CurrentQuestion.BaseDamage * multiplier);
+            input.text = combat.CurrentQuestion.AcceptedExamples[0]; quiz.SubmitCode();
+            Require(combat.AttackMultiplier == multiplier && combat.LastHitCritical == (multiplier >= 2f),
+                "Keep this attack's multiplier until impact, even when the combo increases.");
+            Require(combat.Professor.CurrentHealth == Mathf.Max(0, before - damage), "Scale damage once per correct answer.");
+            Require(input.readOnly && !combat.AcceptingAnswers, "Lock the answer during review.");
+            if (level < 12)
+            {
+                Invoke(combat, "Tick", 3f);
+                Require(combat.CanContinue, "Keep feedback until the player continues.");
+                quiz.SubmitCode();
+                Require(input.text.Length == 0, "Clear code on next question.");
+            }
         }
         Require(combat.IsTransitioning && !combat.IsFinished && banner != null && banner.Contains("Alper Gülbe"), "Stage 1 transition banner.");
         Require(!combat.AcceptingAnswers, "Lock answers during transition.");
@@ -200,7 +216,15 @@ public static class LabSceneSetupRegressionTests
         Find<QuizPanelUI>().Hide(); Invoke(combat, "Tick", 86400f);
         Require(combat.Student.CurrentHealth == 100 && combat.CurrentQuestion == question && combat.AcceptingAnswers &&
             combat.DifficultyLevel == 1 && !combat.IsFinished, "Waiting and professor proximity must never expire a question or deal damage.");
-        for (int i = 0; i < 6; i++) { combat.SubmitCode("wrong"); Invoke(combat, "Tick", 3f); }
+        combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0], 0);
+        Invoke(combat, "Tick", 3f);
+        Require(combat.ComboMultiplier == 1.25f, "A correct answer charges the next throw.");
+        for (int i = 0; i < 6; i++)
+        {
+            combat.SubmitCode("wrong", 0);
+            Require(combat.ComboMultiplier == 1f && combat.AttackMultiplier == 1f, "A miss resets the pear and damage.");
+            Invoke(combat, "Tick", 3f);
+        }
         Require(combat.IsFinished && !combat.Student.IsAlive, "Defeat at zero motivation.");
         Require(((Text)Get(Find<LabHud>(), "endTitle")).text == "BÜTÜNLEME ZAMANI!", "Turkish defeat screen.");
     }
@@ -214,7 +238,7 @@ public static class LabSceneSetupRegressionTests
             Set(combat, "questions", new CodingQuestionSO[] { null, invalid });
             Invoke(combat, "EnsureValidQuestionBank");
             var defaults = (CodingQuestionSO[])Get(combat, "questions");
-            Require(defaults.Length == 39 && defaults.All(q => q.IsValid), "Recover missing question bank.");
+            Require(defaults.Length == 51 && defaults.All(q => q.IsValid), "Recover missing question bank.");
             Set(quiz, "codeInput", null); Set(quiz, "runButton", null);
             Invoke(quiz, "Display", invalid); quiz.SubmitCode(); quiz.Hide();
             var boss = Find<ProfessorBoss>();
@@ -230,7 +254,7 @@ public static class LabSceneSetupRegressionTests
     }
     private static void CheckQuestionRepair()
     {
-        var bank = LabSceneSetup.GenerateQuestions(); bank[0].ValidationPatterns = new[] { "[" };
+        var bank = LabSceneSetup.GenerateQuestions(); bank[0].AcceptedExamples = Array.Empty<string>();
         bank[1].QuestionPrompt = "Geçerli düzenlemeyi koru";
         var repaired = LabSceneSetup.GenerateQuestions();
         Require(repaired.All(q => q.IsValid) && repaired[1].QuestionPrompt == "Geçerli düzenlemeyi koru", "Repair invalid data, preserve valid edits.");

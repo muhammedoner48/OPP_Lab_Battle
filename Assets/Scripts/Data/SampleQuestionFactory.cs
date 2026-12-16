@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace OopLab
 {
-    /// <summary>Three exercises per OOP 1 tier, escalating from statements to complete type definitions.</summary>
+    /// <summary>One exercise per format and tier in OOP 1, plus the OOP 2 preview.</summary>
     public static class SampleQuestionFactory
     {
         public static int MaxDifficulty(CourseLevel stage) => stage == CourseLevel.OOP1 ? 12 : 3;
@@ -19,87 +19,442 @@ namespace OopLab
         public static List<CodingQuestionSO> Create()
         {
             var bank = new List<CodingQuestionSO>();
-            Q(bank, 1, "Merhaba", "ekrana Merhaba Dünya yazdıran komutu yazın.",
-                "Console.WriteLine(\"Merhaba Dünya\");", "Çift tırnak ve noktalı virgül kullanın.");
-            Q(bank, 1, "Oku", "konsoldan bir satır metin okuyan komutu yazın.",
-                "Console.ReadLine();", "ReadLine metodunun parametre listesi boştur.");
-            Q(bank, 1, "AdOku", "konsoldan okunan metni 'ad' isimli string değişkenine atayın.",
-                "string ad = Console.ReadLine();", "string ad değişkenine Console.ReadLine() sonucunu atayın.");
-            Q(bank, 2, "Yas", "'yas' adında int değişkenini 20 değeriyle tanımlayın.",
-                "int yas = 20;", "Tür, isim, atama ve noktalı virgül sırasını izleyin.");
-            Q(bank, 2, "Ortalama", "'ortalama' adında double değişkenini 3.45 değeriyle tanımlayın.",
-                "double ortalama = 3.45;", "C# ondalık sabitlerinde nokta kullanılır.");
-            Q(bank, 2, "GectiMi", "'gectiMi' adında bool değişkenine true atayın.",
-                "bool gectiMi = true;", "Mantıksal değer true tırnak içine alınmaz.");
-            Q(bank, 3, "Puan", "'puan' 50 ve üzeriyse ekrana 'Geçti' yazdıran tam bir if bloğu yazın (süslü parantezlerle).",
-                "if (puan >= 50)\n{\n    Console.WriteLine(\"Geçti\");\n}", "Koşul puan >= 50 olmalı; gövdeyi süslü paranteze alın.");
-            Q(bank, 3, "Pozitif", "'x' sıfırdan büyükse 'Pozitif' yazdıran tam if bloğunu yazın.",
-                "if (x > 0)\n{\n    Console.WriteLine(\"Pozitif\");\n}", "x > 0 koşulunun gövdesine yazdırma komutunu ekleyin.");
-            Q(bank, 3, "Tebrik", "'gectiMi' doğruysa 'Tebrikler' yazdıran tam if bloğunu yazın.",
-                "if (gectiMi)\n{\n    Console.WriteLine(\"Tebrikler\");\n}", "Mantıksal değişken doğrudan koşul olabilir.",
-                "if (gectiMi == true) { Console.WriteLine(\"Tebrikler\"); }");
-            Q(bank, 4, "CiftTek", "'sayi' çift ise 'Çift', değilse 'Tek' yazdıran tam if-else bloğunu yazın.",
-                "if (sayi % 2 == 0)\n{\n    Console.WriteLine(\"Çift\");\n}\nelse\n{\n    Console.WriteLine(\"Tek\");\n}", "Çiftlik için sayi % 2 == 0 kullanın; else gövdesini de yazın.");
-            Q(bank, 4, "GectiKaldi", "'puan' 50 ve üzeriyse 'Geçti', değilse 'Kaldı' yazdıran tam if-else bloğunu yazın.",
-                "if (puan >= 50)\n{\n    Console.WriteLine(\"Geçti\");\n}\nelse\n{\n    Console.WriteLine(\"Kaldı\");\n}", "Her iki dalın da süslü parantezlerini tamamlayın.");
-            Q(bank, 4, "Isaret", "'x' pozitifse 'Pozitif', sıfırsa 'Sıfır', değilse 'Negatif' yazdıran if / else if / else yapısını yazın.",
-                "if (x > 0) { Console.WriteLine(\"Pozitif\"); }\nelse if (x == 0) { Console.WriteLine(\"Sıfır\"); }\nelse { Console.WriteLine(\"Negatif\"); }", "İkinci kontrol else if (x == 0) olmalıdır.");
-            Q(bank, 5, "For", "1'den 5'e kadar (5 dahil) sayıları yazdıran tam for döngüsünü int i değişkeniyle yazın.",
-                "for (int i = 1; i <= 5; i++)\n{\n    Console.WriteLine(i);\n}", "i = 1 ile başlayın, i <= 5 koşulunu ve i++ artışını kullanın.");
-            Q(bank, 5, "While", "'sayac' 3'ten küçükken değerini yazdırıp 1 artıran tam while döngüsünü yazın.",
-                "while (sayac < 3)\n{\n    Console.WriteLine(sayac);\n    sayac++;\n}", "Yazdırmadan sonra sayac++ eklemeyi unutmayın.");
-            Q(bank, 5, "Foreach", "'notlar' dizisindeki her 'not' elemanını var kullanarak yazdıran tam foreach döngüsünü yazın.",
-                "foreach (var not in notlar)\n{\n    Console.WriteLine(not);\n}", "foreach (var not in notlar) başlığını kullanın.",
-                "foreach (int not in notlar) { Console.WriteLine(not); }");
-            Q(bank, 6, "Dizi", "int[] notlar dizisini 50, 75, 100 değerleriyle oluşturup foreach (int not in notlar) ile yazdırın.",
-                "int[] notlar = { 50, 75, 100 };\nforeach (int not in notlar)\n{\n    Console.WriteLine(not);\n}", "Dizi bildirimi ve tam döngü aynı çözümde bulunmalıdır.",
-                "int[] notlar = new int[] { 50, 75, 100 }; foreach (int not in notlar) { Console.WriteLine(not); }");
-            Q(bank, 6, "Liste", "List<int> sayilar listesini 1, 2, 3 ile oluşturup foreach (int sayi in sayilar) ile yazdırın. Gerekli using hazır.",
-                "List<int> sayilar = new List<int> { 1, 2, 3 };\nforeach (int sayi in sayilar)\n{\n    Console.WriteLine(sayi);\n}", "Listeyi new List<int> ile oluşturun; tüm elemanları döngüde yazdırın.",
-                "List<int> sayilar = new List<int>() { 1, 2, 3 }; foreach (int sayi in sayilar) { Console.WriteLine(sayi); }");
-            Q(bank, 6, "Toplam", "int toplam = 0 ile başlayıp foreach (int not in notlar) içinde notları toplama ekleyin; döngüden sonra toplamı yazdırın.",
-                "int toplam = 0;\nforeach (int not in notlar)\n{\n    toplam += not;\n}\nConsole.WriteLine(toplam);", "Yazdırma komutu döngünün dışında olmalıdır.",
-                "int toplam = 0; foreach (int not in notlar) { toplam = toplam + not; } Console.WriteLine(toplam);");
-            Q(bank, 7, "Ogrenci", "public string Ad ve public int Yas otomatik property'leri bulunan tam Ogrenci sınıfını yazın.",
-                "class Ogrenci\n{\n    public string Ad { get; set; }\n    public int Yas { get; set; }\n}", "Her iki özellikte get; set; olmalıdır.",
-                "class Ogrenci { public int Yas { get; set; } public string Ad { get; set; } }");
-            Q(bank, 7, "Kitap", "public string Baslik alanı ve string baslik parametresini Baslik alanına atayan public kurucusu bulunan tam Kitap sınıfını yazın.",
-                "class Kitap\n{\n    public string Baslik;\n    public Kitap(string baslik)\n    {\n        Baslik = baslik;\n    }\n}", "Kurucunun adı Kitap olmalı ve dönüş türü bulunmamalıdır.",
-                "class Kitap { public string Baslik; public Kitap(string baslik) { this.Baslik = baslik; } }");
-            Q(bank, 7, "Sayac", "public int Deger alanı ve Deger'i 1 artıran public void Artir() metodu olan tam Sayac sınıfını yazın.",
-                "class Sayac\n{\n    public int Deger;\n    public void Artir()\n    {\n        Deger++;\n    }\n}", "Metot gövdesinde Deger++ kullanın.");
-            Q(bank, 8, "Topla", "iki int parametre (a ve b) alıp toplamını döndüren public int Topla metodunu içeren Hesap sınıfını yazın.",
-                "class Hesap\n{\n    public int Topla(int a, int b)\n    {\n        return a + b;\n    }\n}", "Topla metodu return a + b; ile sonuç döndürmelidir.");
-            Q(bank, 8, "Kurucu", "Ogrenci sınıfına public string Ad ve public int Yas özelliklerini ekleyin; public kurucuda string ad ve int yas parametrelerini atayın.",
-                "class Ogrenci\n{\n    public string Ad { get; set; }\n    public int Yas { get; set; }\n    public Ogrenci(string ad, int yas)\n    {\n        Ad = ad;\n        Yas = yas;\n    }\n}", "Önce özellikleri tanımlayıp kurucuda Ad = ad; Yas = yas; yazın.");
-            Q(bank, 8, "KareAl", "public int KareAl(int sayi) metodu sayinin kendisiyle çarpımını döndüren tam Matematik sınıfını yazın.",
-                "class Matematik\n{\n    public int KareAl(int sayi)\n    {\n        return sayi * sayi;\n    }\n}", "Metot sonucunu return sayi * sayi; ile döndürün.");
-            Q(bank, 9, "Bakiye", "private double bakiye alanı ve bakiyeye miktar ekleyen public void ParaYatir(double miktar) metodu olan Hesap sınıfını yazın.",
-                "class Hesap\n{\n    private double bakiye;\n    public void ParaYatir(double miktar)\n    {\n        bakiye += miktar;\n    }\n}", "Alan private olmalı, public metot bakiyeye miktar eklemelidir.",
-                "class Hesap { private double bakiye; public void ParaYatir(double miktar) { bakiye = bakiye + miktar; } }");
-            Q(bank, 9, "Kapsulleme", "Hesap sınıfında private double bakiye alanı, sadece get ile bakiyeyi döndüren public double Bakiye özelliği ve ParaYatir(double miktar) metodu yazın.",
-                "class Hesap\n{\n    private double bakiye;\n    public double Bakiye { get { return bakiye; } }\n    public void ParaYatir(double miktar)\n    {\n        bakiye += miktar;\n    }\n}", "Bakiye özelliğinde set kullanmayın; değişiklik yalnızca ParaYatir üzerinden yapılsın.");
-            Q(bank, 9, "Kalitim", "Arac sınıfından türeyen Araba sınıfını yazın; public string Marka özelliği ve Markayı yazdıran public void Tanit() metodu olsun.",
-                "class Araba : Arac\n{\n    public string Marka { get; set; }\n    public void Tanit()\n    {\n        Console.WriteLine(Marka);\n    }\n}", "Kalıtımda iki nokta, metotta Console.WriteLine(Marka) kullanın.");
-            Q(bank, 10, "Kedi", "Hayvan sınıfından türeyen ve virtual SesCikar() metodunu override ederek 'Miyav' yazdıran tam Kedi sınıfını yazın.",
-                "class Kedi : Hayvan\n{\n    public override void SesCikar()\n    {\n        Console.WriteLine(\"Miyav\");\n    }\n}", "İmza public override void SesCikar() olmalıdır.");
-            Q(bank, 10, "Arayuz", "ICizilebilir arayüzünü (void Ciz();) ve bu arayüzü uygulayıp Ciz metodunda 'Daire' yazdıran Daire sınıfını yazın.",
-                "interface ICizilebilir\n{\n    void Ciz();\n}\nclass Daire : ICizilebilir\n{\n    public void Ciz() { Console.WriteLine(\"Daire\"); }\n}", "Arayüz bildirimi ve public Ciz uygulaması birlikte bulunmalıdır.");
-            Q(bank, 10, "Soyut", "public abstract int Alan() bildirimi olan abstract Sekil sınıfını ve Alan metodunu override edip 4 döndüren Kare sınıfını yazın.",
-                "abstract class Sekil\n{\n    public abstract int Alan();\n}\nclass Kare : Sekil\n{\n    public override int Alan() { return 4; }\n}", "Soyut bildirimde noktalı virgül, override gövdesinde return 4; kullanın.");
-            Q(bank, 11, "TryFinally", "try içinde int x = int.Parse(girdi); çalıştıran, catch içinde 'Hata', finally içinde 'Bitti' yazdıran tam yapıyı yazın.",
-                "try\n{\n    int x = int.Parse(girdi);\n}\ncatch\n{\n    Console.WriteLine(\"Hata\");\n}\nfinally { Console.WriteLine(\"Bitti\"); }", "try, catch ve finally gövdelerini tam yazın.",
-                "try { int x = int.Parse(girdi); } catch (Exception ex) { Console.WriteLine(\"Hata\"); } finally { Console.WriteLine(\"Bitti\"); }");
-            Q(bank, 11, "FormatHatasi", "try içinde int sayi = int.Parse(metin); yazın. catch (FormatException ex) içinde 'Geçersiz sayı', finally içinde 'Tamam' yazdırın.",
-                "try\n{\n    int sayi = int.Parse(metin);\n}\ncatch (FormatException ex)\n{\n    Console.WriteLine(\"Geçersiz sayı\");\n}\nfinally { Console.WriteLine(\"Tamam\"); }", "FormatException türünü ve her iki mesajı doğru yazın.");
-            Q(bank, 11, "BolmeHatasi", "try içinde int sonuc = a / b; çalıştırın. catch (DivideByZeroException ex) içinde 'Sıfıra bölme', finally içinde 'İşlem bitti' yazdırın.",
-                "try\n{\n    int sonuc = a / b;\n}\ncatch (DivideByZeroException ex)\n{\n    Console.WriteLine(\"Sıfıra bölme\");\n}\nfinally { Console.WriteLine(\"İşlem bitti\"); }", "İstisna türü DivideByZeroException olmalıdır.");
-            Q(bank, 12, "DersSonucu", "DersDurumu (Gecti, Kaldi) enum'ını ve public string Ad ile public DersDurumu Durum otomatik özellikleri olan DersSonucu sınıfını yazın.",
-                "enum DersDurumu\n{\n    Gecti, Kaldi\n}\nclass DersSonucu\n{\n    public string Ad { get; set; }\n    public DersDurumu Durum { get; set; }\n}", "Enum elemanlarını virgülle ayırın ve Durum özelliğinin türünü DersDurumu yapın.");
-            Q(bank, 12, "Kayit", "public string Ad ve public int Yas özelliklerini get; init; erişimcileriyle içeren tam Kisi record'unu yazın.",
-                "record Kisi\n{\n    public string Ad\n    {\n        get; init;\n    }\n    public int Yas { get; init; }\n}", "record Kisi ve her özellik için get; init; kullanın.");
-            Q(bank, 12, "Yapi", "public int X ve public int Y otomatik özellikleri olan Nokta struct'ını ve x,y parametrelerini bu özelliklere atayan public kurucusunu yazın.",
-                "struct Nokta\n{\n    public int X { get; set; }\n    public int Y { get; set; }\n    public Nokta(int x, int y)\n    {\n        X = x;\n        Y = y;\n    }\n}", "Kurucuda her iki özelliğe de değer atayın.");
+            string topic = "";
+            void Add(int level, QuestionKind kind, string title, string prompt, string snippet,
+                string hint, string explanation, string[] causes, params string[] answers)
+            {
+                var question = ScriptableObject.CreateInstance<CodingQuestionSO>();
+                question.name = "Lab_OOP1_" + level.ToString("00") + "_" + kind;
+                question.CourseLevel = CourseLevel.OOP1;
+                question.DifficultyLevel = level;
+                question.Kind = kind;
+                question.Title = title;
+                question.Topic = topic;
+                question.QuestionPrompt = prompt;
+                question.CodeSnippet = snippet;
+                question.CompilerHint = hint;
+                question.Explanation = explanation;
+                question.Causes = causes;
+                question.AcceptedExamples = answers;
+                if (kind != QuestionKind.Output)
+                    question.ValidationPatterns = System.Array.ConvertAll(answers, Pattern);
+                question.BaseDamage = DamageAt(level);
+                bank.Add(question);
+            }
+
+            // 1. Konsol ve metin
+            topic = "Konsol ve metin";
+            Add(1, QuestionKind.Output, "Turnike",
+                "Ali, kartını okuttu. Konsolda tam olarak ne görünür?",
+                "Console.Write(\"Lab\");\nConsole.Write(2);\nConsole.WriteLine(\" açık\");",
+                "Write ile WriteLine arasındaki satır sonu farkına dikkat et.",
+                "Write satır atlamaz. Son metnin başında bir boşluk var.", null,
+                "Lab2 açık");
+            Add(1, QuestionKind.Complete, "İsim kartı",
+                "Öğrencinin yazdığı satırı ad değişkenine almak için boşluğa hangi metot adı gelmeli?",
+                "string ad = Console.___();\nConsole.WriteLine(\"Hoş geldin \" + ad);",
+                "Tek karakter yerine satırın tamamını oku.",
+                "ReadLine, Enter tuşuna kadar girilen satırı metin olarak okur.", null,
+                "ReadLine");
+            Add(1, QuestionKind.Debug, "Yoklama",
+                "Ekranda Duru yazması beklenirken ad görünüyor. Neden? İkinci satırı düzelt.",
+                "string ad = \"Duru\";\nConsole.WriteLine(\"ad\");",
+                "Tırnak içinde yazılan şeyin değerini düşün.",
+                "Tırnaklar içindeki ad sabit bir metindir. Değişkenin değerini göstermek için tırnakları kaldır.",
+                new[] { "Değişken adı metin olarak yazılmış.", "İlk satırda değer atanmamış.", "WriteLine metin kabul etmiyor." },
+                "Console.WriteLine(ad);");
+            Add(1, QuestionKind.Write, "Laboratuvar açıldı",
+                "İlk satıra OOP 1, ikinci satıra Hazır yazdır. İki Console.WriteLine çağrısı kullan.",
+                "// Beklenen çıktı\nOOP 1\nHazır",
+                "Her satır için ayrı bir çağrı kullan.",
+                "Her WriteLine çağrısından sonra imleç bir sonraki satıra geçer.", null,
+                "Console.WriteLine(\"OOP 1\");\nConsole.WriteLine(\"Hazır\");");
+
+            // 2. Değişkenler ve işlemler
+            topic = "Değişkenler ve işlemler";
+            Add(2, QuestionKind.Output, "Paylaşım",
+                "Yedi armut iki gruba eşit paylaştırılıyor. Ekranda ne görünür?",
+                "int armut = 7;\nConsole.Write(armut / 2);\nConsole.Write(\" + \");\nConsole.Write(armut % 2);",
+                "Bölüm ile kalanı sırayla hesapla.",
+                "İki int bölündüğünde bölüm 3 olur. % işleci kalan 1 armudu verir.", null,
+                "3 + 1");
+            Add(2, QuestionKind.Complete, "Kontenjan",
+                "Dolu masa sayısı kapasiteye eşitse labDoldu doğru olmalı. Boşluğa eşitlik işlecini yaz.",
+                "int dolu = 8;\nint kapasite = 8;\nbool labDoldu = dolu ___ kapasite;",
+                "Atama ve karşılaştırma işleçlerini ayır.",
+                "== iki değeri karşılaştırır ve bool üretir.", null,
+                "==");
+            Add(2, QuestionKind.Debug, "Yarım puan",
+                "Ortalama 4,5 olmalı ama değişkende 4 var. Neden? Yalnızca ikinci satırı düzelt.",
+                "int toplam = 9;\ndouble ortalama = toplam / 2;",
+                "İşlemin sonucu hangi anda double oluyor?",
+                "Bölme atamadan önce iki int ile yapılır. Bir tarafı double yapmak kesri korur. (double)toplam / 2 de geçerlidir.",
+                new[] { "Bölme iki tam sayıyla yapılıyor.", "double kesir saklayamıyor.", "Atama sonucu yukarı yuvarlıyor." },
+                "double ortalama = toplam / 2.0;",
+                "double ortalama = (double)toplam / 2;",
+                "double ortalama = toplam / 2d;",
+                "double ortalama = toplam / (double)2;",
+                "double ortalama = toplam / 2.0d;");
+            Add(2, QuestionKind.Write, "Kalan süre",
+                "Bir oturum 125 saniye sürüyor. sure değişkeninin tam dakika kısmını dakika, artan saniyeyi saniye adlı iki int değişkene ata.",
+                "int sure = 125;",
+                "Bir dakika 60 saniyedir. Bölümü ve kalanı ayrı hesapla.",
+                "Bölüm 2 dakikayı, kalan 5 saniyeyi verir. Sabit sonuçlar yerine sure üzerinden hesapla.", null,
+                "int dakika = sure / 60;\nint saniye = sure % 60;",
+                "int dakika = sure / 60, saniye = sure % 60;",
+                "int dakika = sure / 60; int saniye = sure - dakika * 60;");
+
+            // 3. Koşullar ve sınırlar
+            topic = "Koşullar ve sınırlar";
+            Add(3, QuestionKind.Output, "Son şans",
+                "Bu iki koşulun ardından ekrana ne yazılır?",
+                "int can = 1;\nif (can > 0) can--;\nif (can == 0) Console.Write(\"Bitti\");\nConsole.Write(\"!\");",
+                "İki if de sırayla çalışıyor.",
+                "İlk koşul canı sıfıra indirir. İkinci if güncel değeri kontrol eder. Ünlem her durumda yazılır.", null,
+                "Bitti!");
+            Add(3, QuestionKind.Complete, "Geçiş notu",
+                "50 puan da geçer sayılıyor. Tek bir karşılaştırma işleciyle koşulu tamamla.",
+                "if (puan ___ 50)\n{\n    Console.WriteLine(\"Geçti\");\n}",
+                "Geçme sınırının kendisi de kabul edilmeli.",
+                "Eşitlik sınırını dahil etmek için büyük veya eşit kullanılır.", null,
+                ">=");
+            Add(3, QuestionKind.Debug, "Boş sınıf",
+                "Hiç öğrenci yokken bile Ders başladı yazıyor. Neden? Koşul satırını düzelt.",
+                "int mevcut = 0;\nif (mevcut > 0);\n{\n    Console.WriteLine(\"Ders başladı\");\n}",
+                "Koşulun hemen sonrasına bak.",
+                "Koşuldan sonraki noktalı virgül boş bir komut oluşturur. Alttaki blok koşuldan bağımsız çalışır.",
+                new[] { "Noktalı virgül if gövdesini bitiriyor.", "Koşul sıfır için doğru oluyor.", "Süslü parantezler koşulu tersine çeviriyor." },
+                "if (mevcut > 0)");
+            Add(3, QuestionKind.Write, "Bonus hakkı",
+                "int türünde seri ve puan hazır. Seri 3 veya daha fazlaysa puana 5 ekleyen bir if bloğu yaz.",
+                "// Başlangıç puanı 20 ise\n// seri = 2     puan = 20\n// seri = 3     puan = 25",
+                "Önce seri için alt sınırı kontrol et.",
+                "Koşul 3 değerini de içerir. puan = puan + 5 de aynı sonucu verir.", null,
+                "if (seri >= 3)\n{\n    puan += 5;\n}",
+                "if (seri >= 3) puan += 5;",
+                "if(seri >= 3){puan = puan + 5;}",
+                "if(seri >= 3) puan = puan + 5;",
+                "if(seri > 2) puan += 5;",
+                "if(seri > 2){puan += 5;}");
+
+            // 4. Karar dalları
+            topic = "Karar dalları";
+            Add(4, QuestionKind.Output, "Çıkış izni",
+                "Terminal hangi mesajı gösterir?",
+                "bool kartVar = true;\nbool dersBitti = false;\nif (!kartVar) Console.Write(\"Kart yok\");\nelse if (dersBitti) Console.Write(\"Çık\");\nelse Console.Write(\"Bekle\");",
+                "İlk koşul kartVar değerini tersine çeviriyor.",
+                "Kart olduğu için ilk koşul, ders bitmediği için ikinci koşul yanlıştır. Son dal çalışır.", null,
+                "Bekle");
+            Add(4, QuestionKind.Complete, "Telafi grubu",
+                "Yalnızca 40 ile 49 arasındaki tam sayılar telafiye girsin. Boşluğa gereken mantıksal işleci yaz.",
+                "if (puan >= 40 ___ puan < 50)\n    Console.WriteLine(\"Telafi\");",
+                "İki sınır da aynı anda sağlanmalı.",
+                "Alt ve üst sınır aynı anda sağlanmalıdır. || kullanılsaydı her tam sayı koşulu sağlardı.", null,
+                "&&",
+                "&");
+            Add(4, QuestionKind.Debug, "Kaybolan yıldız",
+                "95 alan öğrenciye Geçti yazıyor. Neden? 90 ve üstü için Yıldız, 50–89 için Geçti yazacak şekilde dalları düzelt.",
+                "if (puan >= 50) Console.Write(\"Geçti\");\nelse if (puan >= 90) Console.Write(\"Yıldız\");",
+                "95 için hangi dal önce doğru oluyor?",
+                "İlk doğru dal çalışınca zincir biter. 90 ve üzerini önce kontrol etmek gerekir.",
+                new[] { "İlk dal yüksek puanları da kapsıyor.", "İki dal da her zaman çalışıyor.", "Karşılaştırma 95 değerini değiştiriyor." },
+                "if (puan >= 90) Console.Write(\"Yıldız\");\nelse if (puan >= 50) Console.Write(\"Geçti\");",
+                "if(puan>=90){Console.Write(\"Yıldız\");}else if(puan>=50){Console.Write(\"Geçti\");}",
+                "if(puan>=90){Console.WriteLine(\"Yıldız\");}else if(puan>=50){Console.WriteLine(\"Geçti\");}",
+                "if(puan>=90)Console.Write(\"Yıldız\");else if(puan>=50)Console.Write(\"Geçti\");",
+                "if(puan>=90)Console.WriteLine(\"Yıldız\");else if(puan>=50)Console.WriteLine(\"Geçti\");");
+            Add(4, QuestionKind.Write, "Tek mi çift mi?",
+                "int türünde masa hazır. Çift numaralı masalar için Sol, diğerleri için Sağ yazdıran bir if-else bloğu yaz.",
+                "// Örnek ekran çıktıları\n// masa = 2     Sol\n// masa = 7     Sağ",
+                "İkiye bölümden kalanı kontrol et.",
+                "İkiye bölündüğünde kalan sıfırsa sayı çifttir.", null,
+                "if (masa % 2 == 0)\n    Console.Write(\"Sol\");\nelse\n    Console.Write(\"Sağ\");",
+                "if(masa%2==0){Console.Write(\"Sol\");}else {Console.Write(\"Sağ\");}",
+                "if(masa%2==0){Console.WriteLine(\"Sol\");}else {Console.WriteLine(\"Sağ\");}",
+                "if(masa%2==0)Console.Write(\"Sol\");else Console.Write(\"Sağ\");",
+                "if(masa%2==0)Console.WriteLine(\"Sol\");else Console.WriteLine(\"Sağ\");");
+
+            // 5. Döngüler
+            topic = "Döngüler";
+            Add(5, QuestionKind.Output, "Atlanan sıra",
+                "Döngü sona erdiğinde ekranda yan yana hangi rakamlar görünür?",
+                "for (int i = 1; i <= 5; i++)\n{\n    if (i == 3) continue;\n    Console.Write(i);\n}",
+                "continue o turdaki yazdırmayı atlar.",
+                "continue yalnızca o turdaki kalan komutları atlar. 3 yazılmaz ve döngü 4 ile devam eder.", null,
+                "1245");
+            Add(5, QuestionKind.Complete, "Geri sayım",
+                "Çıktı 321 olsun ve döngü dursun. Boşluğa sayıyı bir azaltan ifadeyi yaz.",
+                "int kalan = 3;\nwhile (kalan > 0)\n{\n    Console.Write(kalan);\n    ___;\n}",
+                "Her turda sıfıra biraz daha yaklaş.",
+                "--kalan veya kalan -= 1 de burada aynı işi yapar. Sıfıra ulaşınca koşul yanlış olur.", null,
+                "kalan--",
+                "--kalan",
+                "kalan -= 1",
+                "kalan = kalan - 1");
+            Add(5, QuestionKind.Debug, "Bitmeyen yoklama",
+                "Amaç 1, 2 ve 3 numaralı sıraları yazdırmak. Sayaç neden hedefi geçemiyor? Döngüdeki son komutu düzelt.",
+                "int sira = 1;\nwhile (sira <= 3)\n{\n    Console.WriteLine(sira);\n    sira--;\n}",
+                "İkinci turda sira kaç olur?",
+                "Sayaç 3 sınırına doğru artmalı. Azalınca 1, 0, -1 şeklinde sınırdan uzaklaşır.",
+                new[] { "Sayaç yanlış yönde değişiyor.", "Döngü koşulu bir kez kontrol ediliyor.", "WriteLine sayacı sıfırlıyor." },
+                "sira++;",
+                "++sira;",
+                "sira += 1;",
+                "sira = sira + 1;");
+            Add(5, QuestionKind.Write, "Çift sıralar",
+                "Bir for döngüsüyle 2, 4, 6 ve 8 sayılarını ayrı satırlarda yazdır. Sayaç her turda iki artsın. Sayaç için int i kullan.",
+                "// Beklenen çıktı\n2\n4\n6\n8",
+                "Sayaç 2 ile başlayıp ikişer artmalı.",
+                "2 ile başla ve 8 değerini de döngüye dahil et. i < 9 koşulu da uygundur.", null,
+                "for (int i = 2; i <= 8; i += 2)\n{\n    Console.WriteLine(i);\n}",
+                "for(int i=2;i<=8;i+=2){Console.WriteLine(i);}",
+                "for(int i=2;i<=8;i+=2)Console.WriteLine(i);",
+                "for(int i=2;i<=8;i=i+2){Console.WriteLine(i);}",
+                "for(int i=2;i<=8;i=i+2)Console.WriteLine(i);",
+                "for(int i=2;i<9;i+=2){Console.WriteLine(i);}",
+                "for(int i=2;i<9;i+=2)Console.WriteLine(i);",
+                "for(int i=2;i<9;i=i+2){Console.WriteLine(i);}",
+                "for(int i=2;i<9;i=i+2)Console.WriteLine(i);",
+                "for(int i=2;i<10;i+=2){Console.WriteLine(i);}",
+                "for(int i=2;i<10;i+=2)Console.WriteLine(i);",
+                "for(int i=2;i<10;i=i+2){Console.WriteLine(i);}",
+                "for(int i=2;i<10;i=i+2)Console.WriteLine(i);");
+
+            // 6. Diziler ve listeler
+            topic = "Diziler ve listeler";
+            Add(6, QuestionKind.Output, "Bekleme listesi",
+                "İlk kayıt silinip yeni biri eklenince ekranda ne görünür?",
+                "var sira = new List<string> { \"Ece\", \"Ali\", \"Nil\" };\nsira.RemoveAt(0);\nsira.Add(\"Can\");\nConsole.Write(sira[1] + \" \" + sira.Count);",
+                "Silmeden sonra indeksleri yeniden yaz.",
+                "Ece silinince Ali ve Nil sola kayar. Can sona eklenir. 1 numaralı indekste Nil vardır.", null,
+                "Nil 3");
+            Add(6, QuestionKind.Complete, "Son masa",
+                "Dizi boş değil. Uzunluğu değişse de son elemanı seçmek için boşluğu Length kullanarak tamamla.",
+                "int[] masalar = { 4, 8, 12 };\nConsole.Write(masalar[___]);",
+                "İlk indeks sıfır.",
+                "İlk indeks 0 olduğu için son indeks eleman sayısından bir eksiktir.", null,
+                "masalar.Length - 1");
+            Add(6, QuestionKind.Debug, "Fazladan tur",
+                "Kod iki notu yazdırıyor, ardından hata veriyor. Neden? for satırını düzelt.",
+                "int[] notlar = { 80, 95 };\nfor (int i = 0; i <= notlar.Length; i++)\n    Console.WriteLine(notlar[i]);",
+                "Son turdaki i değerini eleman sayısıyla karşılaştır.",
+                "İndeks 2 olduğunda dizi sınırı aşılır. Geçerli indeksler yalnızca 0 ve 1.",
+                new[] { "Döngü bir indeks fazla ilerliyor.", "Dizinin ilk indeksi 1 olmalı.", "Length son geçerli indeksi veriyor." },
+                "for (int i = 0; i < notlar.Length; i++)");
+            Add(6, QuestionKind.Write, "Geçenleri say",
+                "Aşağıdaki dizide 50 ve üzeri kaç not olduğunu foreach ile bul. Sonucu gecen adlı int değişkende tut. Döngüdeki elemanın adı not olsun.",
+                "int[] notlar = { 32, 50, 81, 49, 70 };",
+                "Sayacı döngüden önce sıfırla. Eleman adı olarak not kullanabilirsin.",
+                "50, 81 ve 70 koşulu sağlar. Sayaç döngüden sonra 3 olur.", null,
+                "int gecen = 0;\nforeach (int not in notlar)\n{\n    if (not >= 50) gecen++;\n}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50)gecen++;}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50){gecen++;}}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50)gecen+=1;}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50){gecen+=1;}}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50)++gecen;}",
+                "int gecen=0; foreach(int not in notlar){if(not>=50){++gecen;}}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50)gecen++;}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50){gecen++;}}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50)gecen+=1;}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50){gecen+=1;}}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50)++gecen;}",
+                "int gecen=0; foreach(var not in notlar){if(not>=50){++gecen;}}");
+
+            // 7. Sınıflar ve nesneler
+            topic = "Sınıflar ve nesneler";
+            Add(7, QuestionKind.Output, "İki kart, tek kayıt",
+                "Kart bir sınıftır. Son satır ne yazdırır?",
+                "var a = new Kart();\na.Puan = 10;\nvar b = a;\nb.Puan += 5;\nConsole.Write(a.Puan);\n\nclass Kart { public int Puan; }",
+                "Yeni bir Kart nesnesi kaç kez oluşturulmuş?",
+                "a ve b aynı nesneyi gösterir. b üzerinden yapılan değişiklik a üzerinden de görülür.", null,
+                "15");
+            Add(7, QuestionKind.Complete, "Yeni kayıt",
+                "Ogrenci sınıfında parametresiz bir kurucu ve public int No alanı var. Yeni bir örnek oluşturmak için boşluğu doldur.",
+                "Ogrenci kisi = ___;\nkisi.No = 42;",
+                "Nesne oluşturma anahtar sözcüğünü hatırla.",
+                "new ile bağımsız bir nesne oluşturulur. Burada parametresiz kurucunun erişilebilir olduğu varsayılır.", null,
+                "new Ogrenci()",
+                "new Ogrenci {}",
+                "new Ogrenci() {}",
+                "new()");
+            Add(7, QuestionKind.Debug, "Sınıf mı nesne mi?",
+                "Masa sınıfında No, static olmayan public bir int alanıdır. Atama neden derlenmiyor? İkinci satırı düzelt.",
+                "Masa secilen = new Masa();\nMasa.No = 7;",
+                "No değeri hangi masaya ait?",
+                "No her masaya ait bir örnek alanıdır. Erişim için oluşturulan nesneyi kullanmak gerekir.",
+                new[] { "Örnek alanına sınıf adıyla erişiliyor.", "No alanı dışarıya kapalı.", "Kurucuya 7 vermek zorunlu." },
+                "secilen.No = 7;");
+            Add(7, QuestionKind.Write, "Etiket tasarımı",
+                "Etiket adlı bir sınıf yaz. Ad adlı public string ve Sira adlı public int otomatik özellikleri dışarıdan okunup değiştirilebilsin.",
+                "// Sınıfın örnek kullanımı\nvar kart = new Etiket();\nkart.Ad = \"Deniz\";\nkart.Sira = 4;",
+                "Her özellik hem get hem set içermeli.",
+                "get okumaya, set yeni değer atamaya izin verir. İki özellik de her nesnede ayrı tutulur.", null,
+                "class Etiket\n{\n    public string Ad { get; set; }\n    public int Sira { get; set; }\n}",
+                "class Etiket { public int Sira { get; set; } public string Ad { get; set; } }");
+
+            // 8. Metotlar ve kurucular
+            topic = "Metotlar ve kurucular";
+            Add(8, QuestionKind.Output, "Kalan hak",
+                "Arka arkaya iki çağrı yapılıyor. Ekrana hangi sayı gelir?",
+                "var kart = new Kart(5);\nkart.Kullan(2);\nkart.Kullan(1);\nConsole.Write(kart.Hak);\n\nclass Kart\n{\n    public int Hak;\n    public Kart(int adet) { Hak = adet; }\n    public void Kullan(int n) { Hak -= n; }\n}",
+                "İlk değer kurucudan gelir. Sonra iki çıkarma işlemi var.",
+                "Kurucu Hak değerini 5 yapar. İki çağrıdan sonra önce 3, ardından 2 hak kalır.", null,
+                "2");
+            Add(8, QuestionKind.Complete, "İlk değer",
+                "Kurucuya gelen numara değerini nesnenin No alanına kaydet. Boşluğa tek bir atama yaz.",
+                "class Masa\n{\n    public int No;\n    public Masa(int numara) { ___; }\n}",
+                "Atamanın soluna saklanacak alanı koy.",
+                "Sol tarafta nesneye ait alan, sağ tarafta kurucunun parametresi yer alır. this.No = numara da geçerli.", null,
+                "No = numara",
+                "this.No = numara");
+            Add(8, QuestionKind.Debug, "Sonuç nerede?",
+                "Bu metot neden derlenmiyor? Toplamı çağırana iletmek için gövdeyi tek satırla düzelt.",
+                "int Topla(int a, int b)\n{\n    Console.WriteLine(a + b);\n}",
+                "Metodun dönüş türünü kontrol et.",
+                "Metot int döndüreceğini bildiriyor. Ekrana yazmak çağırana bir değer döndürmez.",
+                new[] { "Metot bir değer döndürmüyor.", "İki parametrenin türü aynı.", "int değerler toplanamıyor." },
+                "return a + b;",
+                "return b + a;");
+            Add(8, QuestionKind.Write, "İndirim hesabı",
+                "Bir sınıfın içine public int Kalan(int ucret, int indirim) metodunu yaz. İndirimi ücretten çıkar ve negatif sonuç yerine sıfır döndür. Ara değişken kullanırsan adını fark koy.",
+                "// Beklenen sonuçlar\nKalan(50, 20);   // 30\nKalan(30, 30);   // 0\nKalan(30, 40);   // 0",
+                "Ücret ile indirimin farkını sıfırla karşılaştır.",
+                "Örneğin Kalan(30, 40) sıfır verir. if veya Math.Max(0, ucret - indirim) kullanan çözümler de uygundur.", null,
+                "public int Kalan(int ucret, int indirim)\n{\n    int fark = ucret - indirim;\n    return fark < 0 ? 0 : fark;\n}",
+                "public int Kalan(int ucret, int indirim) { return Math.Max(0,ucret-indirim); }",
+                "public int Kalan(int ucret, int indirim) { return System.Math.Max(0,ucret-indirim); }",
+                "public int Kalan(int ucret, int indirim) { return ucret < indirim ? 0 : ucret - indirim; }",
+                "public int Kalan(int ucret, int indirim) { return ucret > indirim ? ucret - indirim : 0; }",
+                "public int Kalan(int ucret, int indirim) { if (ucret < indirim) return 0; return ucret-indirim; }",
+                "public int Kalan(int ucret, int indirim) { if(ucret<indirim){return 0;}return ucret-indirim; }",
+                "public int Kalan(int ucret, int indirim) { int fark = ucret-indirim; if(fark<0) return 0; return fark; }",
+                "public int Kalan(int ucret, int indirim) { return Math.Max(ucret-indirim,0); }",
+                "public int Kalan(int ucret, int indirim) => Math.Max(0,ucret-indirim);");
+
+            // 9. Kapsülleme ve kalıtım
+            topic = "Kapsülleme ve kalıtım";
+            Add(9, QuestionKind.Output, "Geçersiz yükleme",
+                "İki işlemden sonra kaç kredi görünür?",
+                "var kart = new Kart();\nkart.Yukle(8);\nkart.Yukle(-3);\nConsole.Write(kart.Kredi);\n\nclass Kart\n{\n    public int Kredi { get; private set; }\n    public void Yukle(int n)\n    {\n        if (n > 0) Kredi += n;\n    }\n}",
+                "İkinci yükleme koşulu sağlıyor mu?",
+                "Kredi sıfırdan başlar. Metot yalnızca pozitif yüklemeleri kabul ettiği için ikinci çağrı değeri değiştirmez.", null,
+                "8");
+            Add(9, QuestionKind.Complete, "Asistan kartı",
+                "Asistan sınıfı Personel sınıfındaki Ad özelliğini devralsın. Boşluğu kalıtım bildirimiyle tamamla.",
+                "class Personel\n{\n    public string Ad { get; set; }\n}\nclass Asistan ___ { }",
+                "Taban sınıfın adından önce bir noktalama işareti gerekiyor.",
+                "C# sınıf bildiriminde iki noktadan sonra taban sınıfın adı gelir.", null,
+                ": Personel");
+            Add(9, QuestionKind.Debug, "Kilitli puan",
+                "İkinci satır neden derlenmez? Sınıfı değiştirmeden puanı 10 artıran çağrıyı yaz.",
+                "var k = new Karne();\nk.Puan += 10;\n\nclass Karne\n{\n    public int Puan { get; private set; }\n    public void Ekle(int n) { Puan += n; }\n}",
+                "Puan özelliğinin yazma iznini incele.",
+                "Puan dışarıdan okunabilir. private set yüzünden dışarıdan atanamaz. Ekle metodu sınıfın içinden atama yapabilir.",
+                new[] { "Puan dışarıdan yazmaya kapalı.", "Puan dışarıdan okunamıyor.", "Ekle metodu değer döndürmüyor." },
+                "k.Ekle(10);");
+            Add(9, QuestionKind.Write, "Kontrollü harcama",
+                "Kart sınıfında private int bakiye alanı hazır. public bool Harca(int tutar) metodunu yaz. Tutar pozitifse ve bakiye yetiyorsa düşüp true döndür. Diğer durumlarda bakiyeyi koruyup false döndür.",
+                "// Her örnekte başlangıç bakiyesi 10\nHarca(4);    // true, kalan 6\nHarca(10);   // true, kalan 0\nHarca(12);   // false, kalan 10\nHarca(-2);   // false, kalan 10",
+                "Geçersiz tutarları bakiyeyi değiştirmeden önce ele.",
+                "Bakiyenin tamamını harcamak geçerli. Sıfır ve negatif tutarlar bakiyeyi değiştirmeden reddedilmeli.", null,
+                "public bool Harca(int tutar)\n{\n    if (tutar <= 0 || tutar > bakiye)\n        return false;\n    bakiye -= tutar;\n    return true;\n}",
+                "public bool Harca(int tutar) { if(tutar<=0 || tutar>bakiye){return false;} bakiye-=tutar; return true; }",
+                "public bool Harca(int tutar) { if(tutar>0 && tutar<=bakiye){bakiye-=tutar; return true;} return false; }",
+                "public bool Harca(int tutar) { if(tutar>0 && bakiye>=tutar){bakiye-=tutar; return true;}return false; }");
+
+            // 10. Çok biçimlilik ve arayüzler
+            topic = "Çok biçimlilik ve arayüzler";
+            Add(10, QuestionKind.Output, "Kimin sesi?",
+                "Değişkenin türü Hoca. Çağrı ekrana ne yazdırır?",
+                "Hoca kisi = new Asistan();\nConsole.Write(kisi.Rol());\n\nclass Hoca\n{\n    public virtual string Rol() => \"Hoca\";\n}\nclass Asistan : Hoca\n{\n    public override string Rol() => \"Asistan\";\n}",
+                "Sanal metotlarda oluşturulan nesnenin türüne bak.",
+                "Rol sanal bir metottur. Çalışma anındaki nesne Asistan olduğu için onun override ettiği sürüm çalışır.", null,
+                "Asistan");
+            Add(10, QuestionKind.Complete, "Alan hesabı",
+                "Kare sınıfı soyut Alan metodunu gerçekleştiriyor. Eksik anahtar sözcüğü yaz.",
+                "abstract class Sekil\n{\n    public abstract int Alan();\n}\nclass Kare : Sekil\n{\n    public ___ int Alan() => 16;\n}",
+                "Soyut metodu alt sınıfta yeniden tanımlıyorsun.",
+                "Türetilmiş sınıf, taban sınıftaki soyut metodu override ederek uygular.", null,
+                "override");
+            Add(10, QuestionKind.Debug, "Görünmeyen metot",
+                "Yazici sınıfı IYaz arayüzünü neden karşılamıyor? Metodu dışarıdan da çağrılabilecek şekilde düzelt.",
+                "interface IYaz { void Yaz(); }\nclass Yazici : IYaz\n{\n    void Yaz() { Console.Write(\"OK\"); }\n}",
+                "Sınıf üyelerinin varsayılan erişim düzeyini düşün.",
+                "Sınıftaki metot erişim belirleyicisi olmadan private olur. Arayüzü bu biçimde uygulayan metot public olmalıdır.",
+                new[] { "Yaz metodu herkese açık değil.", "Arayüzde gövde bulunmuyor.", "Metot bir metin döndürmeli." },
+                "public void Yaz() { Console.Write(\"OK\"); }");
+            Add(10, QuestionKind.Write, "Kapı sensörü",
+                "Verilen arayüzü uygulayan Kapi adlı bir sınıf yaz. AcikMi metodu her çağrıda true döndürsün.",
+                "interface ISensor\n{\n    bool AcikMi();\n}",
+                "Arayüzdeki imzayı koru ve metodu herkese açık yap.",
+                "Metot adı, parametreleri ve dönüş türü arayüzle uyuşur. Gövde içinde return true kullanan çözüm de geçerlidir.", null,
+                "class Kapi : ISensor\n{\n    public bool AcikMi() => true;\n}",
+                "class Kapi : ISensor {public bool AcikMi(){return true;}}");
+
+            // 11. Hata yönetimi
+            topic = "Hata yönetimi";
+            Add(11, QuestionKind.Output, "Hatalı giriş",
+                "Ekrana gelen harfleri sırasıyla yaz.",
+                "try\n{\n    Console.Write(\"A\");\n    int.Parse(\"iki\");\n    Console.Write(\"B\");\n}\ncatch (FormatException) { Console.Write(\"C\"); }\nfinally { Console.Write(\"D\"); }",
+                "Dönüşüm başarısız olduğunda try içindeki kalan komutlar atlanır.",
+                "A yazıldıktan sonra dönüşüm başarısız olur. B atlanır, catch C yazar ve finally D ile tamamlar.", null,
+                "ACD");
+            Add(11, QuestionKind.Complete, "Boş grup",
+                "kisiSayisi bir int ve değeri sıfır. Yalnızca sıfıra bölme hatasını yakalayan tür adını yaz.",
+                "try\n{\n    int pay = 10 / kisiSayisi;\n}\ncatch (___)\n{\n    Console.Write(\"Grup boş\");\n}",
+                "İşlemin iki tarafı da tam sayı.",
+                "Tam sayı sıfıra bölündüğünde DivideByZeroException oluşur.", null,
+                "DivideByZeroException",
+                "System.DivideByZeroException");
+            Add(11, QuestionKind.Debug, "Yanlış yakalama",
+                "abc girişi neden bu catch bloğuna düşmüyor? Yalnızca biçim hatasını yakalayacak şekilde catch satırını düzelt.",
+                "try { int.Parse(\"abc\"); }\ncatch (OverflowException)\n{\n    Console.Write(\"Geçersiz sayı\");\n}",
+                "Sayı çok büyük mü, yoksa metin sayı biçiminde mi?",
+                "abc bir tam sayı biçiminde değildir. OverflowException ise sayı biçimi geçerli olup değer int aralığını aştığında oluşur.",
+                new[] { "Yakalanan istisna türü yanlış.", "Parse hata yerine sıfır döndürüyor.", "catch için finally de zorunlu." },
+                "catch (FormatException)",
+                "catch (FormatException ex)",
+                "catch (System.FormatException)");
+            Add(11, QuestionKind.Write, "Oturumu kapat",
+                "Kaydet() çağrısını try içine al. InvalidOperationException oluşursa Hata yazdır. Her iki durumda da sonunda Kapat() çağrılsın. İki metot da hazır.",
+                "// Başarılı akış\n// Kaydet, sonra Kapat\n\n// InvalidOperationException oluşursa\n// Hata yazdır, sonra Kapat",
+                "Kapat çağrısını her iki yolda da çalışan bloğa koy.",
+                "Kapat çağrısının finally içinde olması hem başarı hem de hata yolunda çalışmasını sağlar.", null,
+                "try\n{\n    Kaydet();\n}\ncatch (InvalidOperationException)\n{\n    Console.WriteLine(\"Hata\");\n}\nfinally\n{\n    Kapat();\n}",
+                "try { Kaydet(); } catch (InvalidOperationException ex) { Console.WriteLine(\"Hata\"); } finally { Kapat(); }");
+
+            // 12. Enum, record ve struct
+            topic = "Enum, record ve struct";
+            Add(12, QuestionKind.Output, "İkinci koordinat",
+                "Bu kez Nokta bir struct. Çıktı ne olur?",
+                "var a = new Nokta { X = 4 };\nvar b = a;\nb.X++;\nConsole.Write(a.X + \" \" + b.X);\n\nstruct Nokta { public int X; }",
+                "Bir struct atandığında değeri kopyalanır.",
+                "struct değer türüdür. Atamada kopya oluşur. b.X artar, a.X aynı kalır.", null,
+                "4 5");
+            Add(12, QuestionKind.Complete, "Teslim durumu",
+                "Durum enum türünün Bekliyor ve TeslimEdildi üyeleri var. Boşluğa teslim edilen durumu gösteren tam ifadeyi yaz.",
+                "Durum durum = ___;\nif (durum == Durum.TeslimEdildi)\n    Console.Write(\"Kaydedildi\");",
+                "Üyeyi türün adı üzerinden seç.",
+                "Üyeye enum türünün adı üzerinden erişilir. Metin olarak yazılan bir değer bu türe doğrudan atanamaz.", null,
+                "Durum.TeslimEdildi");
+            Add(12, QuestionKind.Debug, "Kopya kimlik",
+                "İkinci satır neden derlenmiyor? ilk değişmeden kalsın. Ad değeri Bora olan ikinci adlı yeni bir kayıt oluştur.",
+                "var ilk = new Kisi(\"Ada\");\nilk.Ad = \"Bora\";\n\nrecord Kisi(string Ad);",
+                "Bu özellik nesne oluşturulurken atanabilir.",
+                "Ad özelliği init erişimcisine sahiptir. with, kopya oluştururken yeni değeri atar. Yeni bir Kisi örneği oluşturmak da burada geçerlidir.",
+                new[] { "Ad yalnızca oluşturma sırasında atanabilir.", "Record içinde metin saklanamaz.", "ilk değişkeni bir sayıya dönüştürülmeli." },
+                "var ikinci = ilk with { Ad = \"Bora\" };",
+                "var ikinci = new Kisi(\"Bora\");",
+                "Kisi ikinci = new Kisi(\"Bora\");",
+                "Kisi ikinci = ilk with {Ad=\"Bora\"};");
+            Add(12, QuestionKind.Write, "Son teslim",
+                "TeslimDurumu adlı bir enum tanımla. Üyeler Bekliyor ve Tamam olsun. Ardından string Ad ve TeslimDurumu Durum değerlerini konumsal parametre olarak alan Odev adlı bir record bildir.",
+                "// Örnek kullanım\nvar odev = new Odev(\"Lab\", TeslimDurumu.Tamam);\nConsole.Write(odev.Ad);   // Lab",
+                "Önce enum üyelerini, ardından record parametrelerini bildir.",
+                "Konumsal record bildirimi kurucuyu ve özellikleri üretir. Durum parametresinin enum türünde olması beklenen değerleri açıkça gösterir.", null,
+                "enum TeslimDurumu { Bekliyor, Tamam }\n\nrecord Odev(string Ad, TeslimDurumu Durum);",
+                "enum TeslimDurumu {Bekliyor,Tamam} record class Odev(string Ad,TeslimDurumu Durum);");
+
             Q2(bank, 1, "Kalitim", "Asistan sınıfını OgretimUyesi sınıfından türeten tam boş sınıfı yazın.", "class Asistan : OgretimUyesi { }");
             Q2(bank, 2, "Soyut", "abstract Ders sınıfı içine public abstract void Degerlendir(); bildirimini yazın.", "abstract class Ders { public abstract void Degerlendir(); }");
             Q2(bank, 3, "Override", "Ders sınıfından türeyen OopDersi sınıfında Degerlendir metodunu override edip 'Tamamlandı' yazdırın.",
@@ -118,23 +473,20 @@ namespace OopLab
                 .Replace("abstract\\ (?:public )?class", "(?:public )?abstract\\ class")
                 .Replace("Console", @"(?:System \. )?Console");
         }
-        private static void Q(List<CodingQuestionSO> bank, int tier, string id, string prompt,
-            string code, string hint, params string[] alternatives)
-        { Add(bank, CourseLevel.OOP1, tier, id, prompt, code, hint, alternatives); }
         private static void Q2(List<CodingQuestionSO> bank, int tier, string id, string prompt, string code)
-        { Add(bank, CourseLevel.OOP2, tier, id, prompt, code, "Sınıf bildirimini ve metot gövdesini eksiksiz yazın.", new string[0]); }
-        private static void Add(List<CodingQuestionSO> bank, CourseLevel stage, int tier, string id,
-            string prompt, string code, string hint, string[] alternatives)
         {
             var q = ScriptableObject.CreateInstance<CodingQuestionSO>();
-            q.name = "ML_" + stage + "_" + tier.ToString("00") + "_" + id;
-            q.CourseLevel = stage; q.DifficultyLevel = tier; q.QuestionPrompt = "Arkadaşlar, " + prompt;
-            q.CodeSnippet = "// " + (tier <= 2 ? "Tek satırlık C# komutunu yazın." : "Başlık yeterli değil; istenen kod bloğunu eksiksiz yazın.");
-            q.CompilerHint = hint; q.Explanation = "Güzel! Sıradaki uygulamaya geçiyoruz.";
-            var examples = new List<string> { code }; examples.AddRange(alternatives);
-            q.AcceptedExamples = examples.ToArray();
-            var patterns = new List<string>(); foreach (string example in examples) patterns.Add(Pattern(example));
-            q.ValidationPatterns = patterns.ToArray(); q.BaseDamage = DamageAt(tier); bank.Add(q);
+            q.name = "ML_OOP2_" + tier.ToString("00") + "_" + id;
+            q.CourseLevel = CourseLevel.OOP2;
+            q.Title = "OOP 2";
+            q.DifficultyLevel = tier;
+            q.QuestionPrompt = prompt;
+            q.CompilerHint = "Sınıf bildirimini ve metot gövdesini eksiksiz yaz.";
+            q.Explanation = "Doğru, sıradaki uygulamaya geçebiliriz.";
+            q.AcceptedExamples = new[] { code };
+            q.ValidationPatterns = new[] { Pattern(code) };
+            q.BaseDamage = DamageAt(tier);
+            bank.Add(q);
         }
     }
 }

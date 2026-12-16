@@ -130,7 +130,7 @@ namespace OopLab.Editor
                 var scaler = canvas.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1600, 1000); scaler.matchWidthOrHeight = 0.5f;
                 var quiz = canvas.AddComponent<QuizPanelUI>(); Ref(quiz, "combat", combat); Ref(terminal, "quiz", quiz);
-                BuildHud(canvas.transform, combat, quiz, camera);
+                BuildHud(canvas.transform, combat, quiz);
 
                 var input = new GameObject("Lab Input").AddComponent<LabInput>(); Ref(input, "student", student); Ref(input, "quiz", quiz);
                 input.transform.SetParent(labRoot.transform, false);
@@ -258,7 +258,7 @@ namespace OopLab.Editor
             return character;
         }
 
-        private static void BuildHud(Transform root, CodingCombatController combat, QuizPanelUI quiz, Camera worldCamera)
+        private static void BuildHud(Transform root, CodingCombatController combat, QuizPanelUI quiz)
         {
             var hud = root.gameObject.AddComponent<LabHud>(); Ref(hud, "combat", combat);
             var left = Panel("Student HUD", root, new Vector2(0, 1), new Vector2(20, -20), new Vector2(520, 100));
@@ -276,18 +276,14 @@ namespace OopLab.Editor
             var open = Button("Open Terminal", root, new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(280, 55), TerminalEditorLayout.OpenLabel, out _);
             UnityEventTools.AddPersistentListener(open.onClick, combat.Student.UseTerminal);
 
-            var panel = Panel("Retro IDE", root, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(1120, TerminalEditorLayout.PanelHeight));
+            var panel = Panel("Retro IDE", root, new Vector2(0.5f, 0), new Vector2(0, 18),
+                new Vector2(TerminalEditorLayout.Width, TerminalEditorLayout.PanelHeight));
+            var editor = new TerminalEditorLayout(panel, font);
             Ref(quiz, "panel", panel.gameObject);
-            Label("IDE Title", panel, new Vector2(20, -12), new Vector2(850, 28), TerminalEditorLayout.HeaderLabel, 21).color = Mint;
-            var close = Button("Close", panel, new Vector2(1, 1), new Vector2(-12, -10), new Vector2(160, 30), "KAPAT [ESC]", out _);
-            UnityEventTools.AddPersistentListener(close.onClick, quiz.Hide);
-            Ref(quiz, "prompt", Label("Prompt", panel, new Vector2(20, -55), new Vector2(1080, 65), "Alper Hoca: Arkadaşlar, derse başlayalım!", 21));
-            var code = Label("Code", panel, new Vector2(25, -125), new Vector2(1070, 30), "", 19);
-            code.supportRichText = true; Ref(quiz, "code", code);
-            TerminalEditorLayout.Create(panel, font, out var codeInput, out var run);
-            Ref(quiz, "codeInput", codeInput);
-            UnityEventTools.AddPersistentListener(run.onClick, quiz.SubmitCode); Ref(quiz, "runButton", run);
-            Ref(quiz, "feedback", Label("Compiler Output", panel, new Vector2(20, -520), new Vector2(1080, 70), "Kodunuz hazır olduğunda Ctrl+Enter ile çalıştırın.", 18));
+            Ref(quiz, "codeInput", editor.Input);
+            Ref(quiz, "runButton", editor.Run);
+            UnityEventTools.AddPersistentListener(editor.Close.onClick, quiz.Hide);
+            UnityEventTools.AddPersistentListener(editor.Run.onClick, quiz.SubmitCode);
             panel.gameObject.SetActive(false);
 
             var end = Panel("Result", root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 330));
@@ -301,12 +297,7 @@ namespace OopLab.Editor
             Ref(hud, "transitionPanel", transition.gameObject);
             Ref(hud, "transitionLabel", Label("Transition Message", transition, new Vector2(30, -40), new Vector2(990, 110), "", 30));
             transition.gameObject.SetActive(false);
-            var bubble = Panel("Professor Speech", root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(450, 115));
-            bubble.SetAsFirstSibling(); bubble.GetComponent<Image>().raycastTarget = false;
-            var speech = Label("Speech", bubble, new Vector2(12, -10), new Vector2(426, 95), "Alper Hoca: Arkadaşlar, hoş geldiniz!", 17);
-            var speaker = root.gameObject.AddComponent<ProfessorSpeechUI>();
-            Ref(speaker, "combat", combat); Ref(speaker, "worldCamera", worldCamera);
-            Ref(speaker, "bubble", bubble); Ref(speaker, "speech", speech);
+            root.gameObject.AddComponent<ProfessorSpeechUI>();
         }
 
         private static RectTransform Box(string name, Transform parent, Vector2 anchor, Vector2 offset, Vector2 size)

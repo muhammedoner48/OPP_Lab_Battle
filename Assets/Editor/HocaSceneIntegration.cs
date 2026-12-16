@@ -70,7 +70,7 @@ public static class HocaSceneIntegration
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         var body = hoca.GetComponent<SpriteRenderer>(); if (body == null) body = hoca.AddComponent<SpriteRenderer>();
         body.sprite = frames[0]; body.color = Color.white; body.sortingOrder = 6;
-        hoca.transform.localScale = Vector3.one * 1.15f;
+        hoca.transform.localScale = Vector3.one * 1.44f;
         hoca.transform.position = new Vector3(-5.5f, 8.7f, 0);
         var boss = hoca.GetComponent<ProfessorBoss>(); if (boss == null) boss = hoca.AddComponent<ProfessorBoss>();
         var old = oldBosses.FirstOrDefault(b => b != boss);
@@ -79,7 +79,9 @@ public static class HocaSceneIntegration
         if (student == null) throw new InvalidOperationException("Sahnede StudentPlayer bulunamadı.");
         Set(boss, "student", student);
         var hitbox = hoca.GetComponent<CircleCollider2D>(); if (hitbox == null) hitbox = hoca.AddComponent<CircleCollider2D>();
-        hitbox.radius = 0.26f; hitbox.offset = new Vector2(0, 0.44f); hitbox.isTrigger = false;
+        // Keep the original contact radius in world space while the drawing grows.
+        hitbox.radius = 0.299f / hoca.transform.localScale.x;
+        hitbox.offset = new Vector2(0, 0.44f); hitbox.isTrigger = false;
         var mover = hoca.GetComponent<HocaVolta>(); if (mover == null) mover = hoca.AddComponent<HocaVolta>();
         mover.enabled = true; boss.enabled = true; hoca.SetActive(true);
         var hand = hoca.transform.Find("Armut Eli");

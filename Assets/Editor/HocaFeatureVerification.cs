@@ -4,6 +4,7 @@ using System.Linq;
 using OopLab;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>Runs a full lap and real animation/physics hits in the saved classroom, then exits Play Mode.</summary>
 [InitializeOnLoad]
@@ -43,6 +44,19 @@ public static class HocaFeatureVerification
             {
                 Require(UnityEngine.Object.FindObjectsByType<ProfessorBoss>().Length == 1, "Sahnede birden fazla hoca var.");
                 Require(boss.gameObject.name == "Hoca" && boss.VisualController == mover, "Hoca referansı yanlış.");
+                var quiz = UnityEngine.Object.FindAnyObjectByType<QuizPanelUI>();
+                if (quiz != null && quiz.InMenu)
+                {
+                    var welcome = quiz.transform.Find("Start menu/Welcome");
+                    if (welcome == null) return;
+                    var play = welcome.Find("Start").GetComponent<Button>();
+                    if (!play.gameObject.activeSelf) return;
+                    student.UseTerminal();
+                    Require(!quiz.IsOpen && Time.timeScale == 0, "Menü oyun girişini durdurmadı.");
+                    play.onClick.Invoke();
+                    Require(!quiz.InMenu && !quiz.IsOpen && Time.timeScale > 0, "Başla sınıfı açmadı.");
+                }
+                Require(Mathf.Approximately(mover.transform.localScale.x, 1.44f), "Hoca ölçeği değişmiş.");
                 if (Time.timeSinceLevelLoad < 0.2f) return;
                 Time.timeScale = 8;
                 SessionState.SetString(Key + "phase", "lap"); return;
@@ -56,7 +70,7 @@ public static class HocaFeatureVerification
                 SessionState.SetInt(Key + "studentHP", student.CurrentHealth);
                 SessionState.SetInt(Key + "throws", mover.PearsThrown);
                 SessionState.SetVector3(Key + "position", mover.transform.position);
-                Require(combat.SubmitCode("gecersiz_kod"), "Yanlış kod saldırısı başlatılamadı.");
+                Require(combat.SubmitCode("gecersiz_kod", 0), "Yanlış kod saldırısı başlatılamadı.");
                 SessionState.SetString(Key + "phase", "attack"); return;
             }
             if (phase == "attack")
@@ -71,7 +85,7 @@ public static class HocaFeatureVerification
                 SessionState.SetInt(Key + "bossHP", boss.CurrentHealth);
                 SessionState.SetInt(Key + "impacts", mover.HeadImpacts);
                 SessionState.SetInt(Key + "codeDamage", Mathf.RoundToInt(combat.CurrentQuestion.BaseDamage * combat.ComboMultiplier));
-                Require(combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0]), "Doğru kod armudu başlatılamadı.");
+                Require(combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0], 0), "Doğru kod armudu başlatılamadı.");
                 SessionState.SetString(Key + "phase", "hurt"); return;
             }
             if (phase == "hurt")

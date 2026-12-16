@@ -19,6 +19,30 @@ namespace OopLab
         [SerializeField] private Text endMessage;
         [SerializeField] private GameObject transitionPanel;
         [SerializeField] private Text transitionLabel;
+        private BattleBar bar;
+        private bool showingAttack;
+        private void Awake()
+        {
+            if (combat == null) return;
+            transform.Find("Student HUD")?.gameObject.SetActive(false);
+            transform.Find("Professor HUD")?.gameObject.SetActive(false);
+            if (transitionPanel != null) transitionPanel.SetActive(false);
+            bar = gameObject.AddComponent<BattleBar>();
+            bar.Build((RectTransform)transform, combat, transform.Find("Open Terminal"),
+                out studentFill, out bossFill, out studentLabel, out bossLabel, out comboLabel, out stageLabel);
+            bar.StyleResult(endPanel, endTitle, endMessage);
+            transitionPanel = bar.Transition; transitionLabel = bar.TransitionText;
+        }
+        private void LateUpdate()
+        {
+            if (bar == null || combat == null) return;
+            bar.Step(Time.deltaTime);
+            if (showingAttack == combat.IsShowingAttack) return;
+            showingAttack = combat.IsShowingAttack;
+            bar.Action(showingAttack, combat.LastAnswerCorrect, combat.LastHitCritical, Multiplier(combat.AttackMultiplier));
+            Combo(combat.ComboMultiplier);
+            Difficulty(combat.DifficultyLevel);
+        }
         private void OnEnable()
         {
             if (combat == null) return;
@@ -45,15 +69,21 @@ namespace OopLab
         private void StudentHealth(int hp, int max)
         {
             if (studentFill != null) studentFill.fillAmount = max > 0 ? (float)hp / max : 0;
-            if (studentLabel != null) studentLabel.text = "ÖĞRENCİ MOTİVASYONU / GNO   " + hp + "/" + max;
+            if (studentLabel != null) studentLabel.text = "MOTİVASYON     " + hp + " / " + max;
         }
         private void BossHealth(int hp, int max)
         {
             if (bossFill != null) bossFill.fillAmount = max > 0 ? (float)hp / max : 0;
-            if (bossLabel != null) bossLabel.text = combat.BossName + "   " + hp + "/" + max;
+            if (bossLabel != null) bossLabel.text = (combat.Stage == CourseLevel.OOP1 ? "Alper Gülbe" : "OOP 2 Hocası") +
+                "     " + hp + " / " + max;
         }
+        private static string Multiplier(float value) => "x" + value.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR"));
         private void Combo(float value)
-        { if (comboLabel != null) comboLabel.text = "KOMBO x" + value.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR")); }
+        {
+            if (combat.IsShowingAttack) value = combat.AttackMultiplier;
+            if (comboLabel != null) comboLabel.text = "KOMBO  " + Multiplier(value);
+            bar?.Combo(value);
+        }
         private void Stage(CourseLevel stage)
         {
             if (transitionPanel != null) transitionPanel.SetActive(false);
@@ -61,8 +91,9 @@ namespace OopLab
         }
         private void Difficulty(int level)
         {
-            if (stageLabel != null) stageLabel.text = "AŞAMA " + ((int)combat.Stage + 1) + " / ZORLUK " + level +
-                "/" + SampleQuestionFactory.MaxDifficulty(combat.Stage);
+            if (combat.IsShowingAttack && combat.CurrentQuestion != null) level = combat.CurrentQuestion.DifficultyLevel;
+            if (stageLabel != null) stageLabel.text = "OOP " + ((int)combat.Stage + 1) + "    •    " +
+                level.ToString("00") + " / " + SampleQuestionFactory.MaxDifficulty(combat.Stage).ToString("00");
         }
         private void Transition(string message)
         { if (transitionLabel != null) transitionLabel.text = message; if (transitionPanel != null) transitionPanel.SetActive(true); }
@@ -70,7 +101,11 @@ namespace OopLab
         {
             if (transitionPanel != null) transitionPanel.SetActive(false);
             if (endPanel != null) endPanel.SetActive(true);
-            if (endTitle != null) endTitle.text = won ? "DERSLER GEÇİLDİ!" : "BÜTÜNLEME ZAMANI!";
+            if (endTitle != null)
+            {
+                endTitle.color = won ? TerminalEditorLayout.Mint : TerminalEditorLayout.Error;
+                endTitle.text = won ? "DERSLER GEÇİLDİ!" : "BÜTÜNLEME ZAMANI!";
+            }
             if (endMessage != null) endMessage.text = won ? "OOP 2 ön izlemesi tamamlandı. Yeni dersler yakında!" :
                 "Motivasyonun tükendi. Biraz çalışıp yeniden dene.";
         }

@@ -12,7 +12,7 @@ namespace OopLab
         public Transform Muzzle => muzzle != null ? muzzle : transform;
         public void Interact(StudentPlayer student)
         {
-            if (student != owner || !student.IsAlive || combat.IsFinished) return;
+            if (student != owner || !student.IsAlive || combat.IsFinished || quiz.InMenu) return;
             combat.Begin();
             quiz.Show();
         }

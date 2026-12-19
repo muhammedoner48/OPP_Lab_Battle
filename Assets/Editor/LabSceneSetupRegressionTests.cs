@@ -34,6 +34,7 @@ public static class LabSceneSetupRegressionTests
             Undo.PerformUndo(); CheckScene(sentinel, camera);
             Undo.PerformRedo(); CheckScene(sentinel, camera);
             CheckCombat();
+            LabSceneBuilder.BuildScene(); CheckFinalTierRotation();
             LabSceneBuilder.BuildScene(); CheckUnlimitedTimeAndLoss();
             CheckMalformedBankAndUI();
             CheckQuestionRepair();
@@ -67,6 +68,27 @@ public static class LabSceneSetupRegressionTests
         try
         {
             Require(bank.Count == 51 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            void Test(string title, string answer, bool expected = true)
+            {
+                var question = bank.Single(q => q.Title == title);
+                Require(CodeValidator.Validate(question, answer) == expected, title + " / " + answer);
+            }
+            Test("Fazladan tur","for (int i = 0; i < notlar.Length; i++)\nConsole.WriteLine(notlar[i]);");
+            Test("Bonus hakkı","if (seri > 2) { puan = puan + 5; }");
+            Test("Geçenleri say","int gecen = 0; foreach (int not in notlar) { if (not > 49) { gecen++; } }");
+            Test("Tek mi çift mi?","if (masa % 2 != 0) { Console.WriteLine(\"Sağ\"); } else { Console.WriteLine(\"Sol\"); }");
+            Test("Asistan kartı",": Personel /* temel sinif */");
+            Test("Kilitli puan","k.Ekle(n: 10);");
+            Test("Görünmeyen metot","public void Yaz() => Console.Write(\"OK\");");
+            Test("Son teslim","enum TeslimDurumu { Bekliyor = 0, Tamam = 1 }\nrecord Odev(string Ad, TeslimDurumu Durum);");
+            Test("Fazladan tur","for(int i=0;i<=notlar.Length;i++)Console.WriteLine(notlar[i]);",false);
+            Test("Bonus hakkı","if(seri > 3){puan=puan+5;}",false);
+            Test("Geçenleri say","int gecen=0;foreach(int not in notlar){if(not>50){gecen++;}}",false);
+            Test("Tek mi çift mi?","if(masa%2!=0){Console.WriteLine(\"Sol\");}else{Console.WriteLine(\"Sağ\");}",false);
+            Test("Asistan kartı",": Personel /*",false);
+            Test("Kilitli puan","k.Ekle(x:10);",false);
+            Test("Görünmeyen metot","void Yaz() => Console.Write(\"OK\");",false);
+            Test("Son teslim","enum TeslimDurumu { Bekliyor=1,Tamam=0 } record Odev(string Ad,TeslimDurumu Durum);",false);
             Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 48, "48 progressive OOP 1 exercises.");
             foreach (var q in bank) foreach (string example in q.AcceptedExamples)
             {
@@ -159,6 +181,25 @@ public static class LabSceneSetupRegressionTests
         var quiz = Find<QuizPanelUI>(); Invoke(quiz, "OnDisable"); Invoke(quiz, "OnEnable");
         var hud = Find<LabHud>(); Invoke(hud, "OnDisable"); Invoke(hud, "OnEnable"); Invoke(hud, "Start");
         combat.Begin(); return combat;
+    }
+    private static void CheckFinalTierRotation()
+    {
+        var combat = PrepareCombat();
+        typeof(CodingCombatController).GetProperty("DifficultyLevel").SetValue(combat, 12);
+        CodingQuestionSO previous = null;
+        var seen = new HashSet<CodingQuestionSO>();
+        for (int round = 0; round < 100; round++)
+        {
+            seen.Clear();
+            for (int i = 0; i < 4; i++)
+            {
+                Invoke(combat, "NextQuestion");
+                var question = combat.CurrentQuestion;
+                Require(question.DifficultyLevel == 12 && question != previous && seen.Add(question),
+                    "Exhaust the final tier before repeating and avoid consecutive duplicates.");
+                previous = question;
+            }
+        }
     }
     private static void CheckCombat()
     {

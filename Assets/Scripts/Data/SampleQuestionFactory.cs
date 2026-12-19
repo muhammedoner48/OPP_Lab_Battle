@@ -130,12 +130,11 @@ namespace OopLab
                 "// Başlangıç puanı 20 ise\n// seri = 2     puan = 20\n// seri = 3     puan = 25",
                 "Önce seri için alt sınırı kontrol et.",
                 "Koşul 3 değerini de içerir. puan = puan + 5 de aynı sonucu verir.", null,
-                "if (seri >= 3)\n{\n    puan += 5;\n}",
-                "if (seri >= 3) puan += 5;",
-                "if(seri >= 3){puan = puan + 5;}",
-                "if(seri >= 3) puan = puan + 5;",
-                "if(seri > 2) puan += 5;",
-                "if(seri > 2){puan += 5;}");
+                WithAlternative("seri >= 3", "seri > 2",
+                    "if (seri >= 3)\n{\n    puan += 5;\n}",
+                    "if (seri >= 3) puan += 5;",
+                    "if (seri >= 3) { puan = puan + 5; }",
+                    "if (seri >= 3) puan = puan + 5;"));
 
             // 4. Karar dalları
             topic = "Karar dalları";
@@ -172,7 +171,11 @@ namespace OopLab
                 "if(masa%2==0){Console.Write(\"Sol\");}else {Console.Write(\"Sağ\");}",
                 "if(masa%2==0){Console.WriteLine(\"Sol\");}else {Console.WriteLine(\"Sağ\");}",
                 "if(masa%2==0)Console.Write(\"Sol\");else Console.Write(\"Sağ\");",
-                "if(masa%2==0)Console.WriteLine(\"Sol\");else Console.WriteLine(\"Sağ\");");
+                "if(masa%2==0)Console.WriteLine(\"Sol\");else Console.WriteLine(\"Sağ\");",
+                "if(masa%2!=0){Console.Write(\"Sağ\");}else{Console.Write(\"Sol\");}",
+                "if(masa%2!=0){Console.WriteLine(\"Sağ\");}else{Console.WriteLine(\"Sol\");}",
+                "if(masa%2!=0)Console.Write(\"Sağ\");else Console.Write(\"Sol\");",
+                "if(masa%2!=0)Console.WriteLine(\"Sağ\");else Console.WriteLine(\"Sol\");");
 
             // 5. Döngüler
             topic = "Döngüler";
@@ -240,25 +243,28 @@ namespace OopLab
                 "Son turdaki i değerini eleman sayısıyla karşılaştır.",
                 "İndeks 2 olduğunda dizi sınırı aşılır. Geçerli indeksler yalnızca 0 ve 1.",
                 new[] { "Döngü bir indeks fazla ilerliyor.", "Dizinin ilk indeksi 1 olmalı.", "Length son geçerli indeksi veriyor." },
-                "for (int i = 0; i < notlar.Length; i++)");
+                "for (int i = 0; i < notlar.Length; i++)",
+                "for (int i = 0; i < notlar.Length; i++) Console.WriteLine(notlar[i]);",
+                "for (int i = 0; i < notlar.Length; i++) { Console.WriteLine(notlar[i]); }");
             Add(6, QuestionKind.Write, "Geçenleri say",
                 "Aşağıdaki dizide 50 ve üzeri kaç not olduğunu foreach ile bul. Sonucu gecen adlı int değişkende tut. Döngüdeki elemanın adı not olsun.",
                 "int[] notlar = { 32, 50, 81, 49, 70 };",
                 "Sayacı döngüden önce sıfırla. Eleman adı olarak not kullanabilirsin.",
                 "50, 81 ve 70 koşulu sağlar. Sayaç döngüden sonra 3 olur.", null,
-                "int gecen = 0;\nforeach (int not in notlar)\n{\n    if (not >= 50) gecen++;\n}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50)gecen++;}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50){gecen++;}}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50)gecen+=1;}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50){gecen+=1;}}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50)++gecen;}",
-                "int gecen=0; foreach(int not in notlar){if(not>=50){++gecen;}}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50)gecen++;}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50){gecen++;}}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50)gecen+=1;}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50){gecen+=1;}}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50)++gecen;}",
-                "int gecen=0; foreach(var not in notlar){if(not>=50){++gecen;}}");
+                WithAlternative("not >= 50", "not > 49",
+                    "int gecen = 0;\nforeach (int not in notlar)\n{\n    if (not >= 50) gecen++;\n}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50)gecen++;}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50){gecen++;}}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50)gecen+=1;}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50){gecen+=1;}}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50)++gecen;}",
+                    "int gecen=0; foreach(int not in notlar){if(not >= 50){++gecen;}}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50)gecen++;}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50){gecen++;}}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50)gecen+=1;}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50){gecen+=1;}}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50)++gecen;}",
+                    "int gecen=0; foreach(var not in notlar){if(not >= 50){++gecen;}}"));
 
             // 7. Sınıflar ve nesneler
             topic = "Sınıflar ve nesneler";
@@ -351,7 +357,7 @@ namespace OopLab
                 "Puan özelliğinin yazma iznini incele.",
                 "Puan dışarıdan okunabilir. private set yüzünden dışarıdan atanamaz. Ekle metodu sınıfın içinden atama yapabilir.",
                 new[] { "Puan dışarıdan yazmaya kapalı.", "Puan dışarıdan okunamıyor.", "Ekle metodu değer döndürmüyor." },
-                "k.Ekle(10);");
+                "k.Ekle(10);", "k.Ekle(n: 10);");
             Add(9, QuestionKind.Write, "Kontrollü harcama",
                 "Kart sınıfında private int bakiye alanı hazır. public bool Harca(int tutar) metodunu yaz. Tutar pozitifse ve bakiye yetiyorsa düşüp true döndür. Diğer durumlarda bakiyeyi koruyup false döndür.",
                 "// Her örnekte başlangıç bakiyesi 10\nHarca(4);    // true, kalan 6\nHarca(10);   // true, kalan 0\nHarca(12);   // false, kalan 10\nHarca(-2);   // false, kalan 10",
@@ -382,7 +388,8 @@ namespace OopLab
                 "Sınıf üyelerinin varsayılan erişim düzeyini düşün.",
                 "Sınıftaki metot erişim belirleyicisi olmadan private olur. Arayüzü bu biçimde uygulayan metot public olmalıdır.",
                 new[] { "Yaz metodu herkese açık değil.", "Arayüzde gövde bulunmuyor.", "Metot bir metin döndürmeli." },
-                "public void Yaz() { Console.Write(\"OK\"); }");
+                "public void Yaz() { Console.Write(\"OK\"); }",
+                "public void Yaz() => Console.Write(\"OK\");");
             Add(10, QuestionKind.Write, "Kapı sensörü",
                 "Verilen arayüzü uygulayan Kapi adlı bir sınıf yaz. AcikMi metodu her çağrıda true döndürsün.",
                 "interface ISensor\n{\n    bool AcikMi();\n}",
@@ -452,14 +459,22 @@ namespace OopLab
                 "// Örnek kullanım\nvar odev = new Odev(\"Lab\", TeslimDurumu.Tamam);\nConsole.Write(odev.Ad);   // Lab",
                 "Önce enum üyelerini, ardından record parametrelerini bildir.",
                 "Konumsal record bildirimi kurucuyu ve özellikleri üretir. Durum parametresinin enum türünde olması beklenen değerleri açıkça gösterir.", null,
-                "enum TeslimDurumu { Bekliyor, Tamam }\n\nrecord Odev(string Ad, TeslimDurumu Durum);",
-                "enum TeslimDurumu {Bekliyor,Tamam} record class Odev(string Ad,TeslimDurumu Durum);");
+                WithAlternative("Bekliyor, Tamam", "Bekliyor = 0, Tamam = 1",
+                    "enum TeslimDurumu { Bekliyor, Tamam }\n\nrecord Odev(string Ad, TeslimDurumu Durum);",
+                    "enum TeslimDurumu { Bekliyor, Tamam } record class Odev(string Ad,TeslimDurumu Durum);"));
 
             Q2(bank, 1, "Kalitim", "Asistan sınıfını OgretimUyesi sınıfından türeten tam boş sınıfı yazın.", "class Asistan : OgretimUyesi { }");
             Q2(bank, 2, "Soyut", "abstract Ders sınıfı içine public abstract void Degerlendir(); bildirimini yazın.", "abstract class Ders { public abstract void Degerlendir(); }");
             Q2(bank, 3, "Override", "Ders sınıfından türeyen OopDersi sınıfında Degerlendir metodunu override edip 'Tamamlandı' yazdırın.",
                 "class OopDersi : Ders\n{\n    public override void Degerlendir()\n    {\n        Console.WriteLine(\"Tamamlandı\");\n    }\n}");
             return bank;
+        }
+
+        private static string[] WithAlternative(string original, string alternative, params string[] examples)
+        {
+            var result = new List<string>(examples);
+            foreach (string example in examples) result.Add(example.Replace(original, alternative));
+            return result.ToArray();
         }
 
         private static string Pattern(string code)

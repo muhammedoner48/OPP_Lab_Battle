@@ -11,7 +11,7 @@ namespace OopLab
         public const int MaxCodeLength = 2000;
         private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(50);
         private static readonly Regex Lexer = new Regex(
-            @"""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%&\-]",
+            @"/\*[\s\S]*?\*/|""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%&\-]",
             RegexOptions.CultureInvariant, Timeout);
         private static readonly Dictionary<string, Regex> Cache = new Dictionary<string, Regex>();
         public static bool TryNormalize(string code, out string normalized)
@@ -26,7 +26,8 @@ namespace OopLab
                 {
                     if (match.Value.StartsWith("\"") && (match.Value.IndexOf('\r') >= 0 || match.Value.IndexOf('\n') >= 0)) return false;
                     for (int i = end; i < match.Index; i++) if (!char.IsWhiteSpace(code[i])) return false;
-                    tokens.Add(match.Value); end = match.Index + match.Length;
+                    end = match.Index + match.Length;
+                    if (!match.Value.StartsWith("/*", StringComparison.Ordinal)) tokens.Add(match.Value);
                 }
                 for (int i = end; i < code.Length; i++) if (!char.IsWhiteSpace(code[i])) return false;
             }

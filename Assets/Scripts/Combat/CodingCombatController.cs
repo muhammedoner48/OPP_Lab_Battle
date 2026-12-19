@@ -15,6 +15,7 @@ namespace OopLab
         [SerializeField, Min(1)] private float transitionDelay = 3.5f;
         private readonly List<CodingQuestionSO> ownedQuestions = new List<CodingQuestionSO>();
         private readonly List<CodingQuestionSO> candidates = new List<CodingQuestionSO>();
+        private readonly HashSet<CodingQuestionSO> seenAtLevel = new HashSet<CodingQuestionSO>();
         private CodingQuestionSO lastQuestion;
         private float nextQuestionDelay;
         private bool reviewing;
@@ -202,13 +203,19 @@ namespace OopLab
                 if (q != null && q.IsValid && q.CourseLevel == Stage && q.DifficultyLevel == DifficultyLevel) candidates.Add(q);
             if (candidates.Count == 0)
             { Debug.LogError("Bu aşama ve zorluk için geçerli soru bulunamadı.", this); enabled = false; return; }
-            if (Stage == CourseLevel.OOP1 && (lastQuestion == null || lastQuestion.DifficultyLevel != DifficultyLevel))
+            bool enteringLevel = lastQuestion == null || lastQuestion.DifficultyLevel != DifficultyLevel;
+            if (enteringLevel) seenAtLevel.Clear();
+            if (Stage == CourseLevel.OOP1 && enteringLevel)
             {
                 QuestionKind target = route[DifficultyLevel - 1];
                 if (candidates.Exists(q => q.Kind == target)) candidates.RemoveAll(q => q.Kind != target);
             }
+            // Keep the scheduled first format, then exhaust the level before recycling.
+            if (candidates.TrueForAll(seenAtLevel.Contains)) seenAtLevel.Clear();
+            candidates.RemoveAll(seenAtLevel.Contains);
             if (candidates.Count > 1) candidates.Remove(lastQuestion);
             CurrentQuestion = candidates[UnityEngine.Random.Range(0, candidates.Count)]; lastQuestion = CurrentQuestion;
+            seenAtLevel.Add(CurrentQuestion);
             accepting = true;
             QuestionChanged?.Invoke(CurrentQuestion);
         }

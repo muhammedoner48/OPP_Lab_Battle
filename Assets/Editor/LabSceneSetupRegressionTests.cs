@@ -34,6 +34,7 @@ public static class LabSceneSetupRegressionTests
             Undo.PerformUndo(); CheckScene(sentinel, camera);
             Undo.PerformRedo(); CheckScene(sentinel, camera);
             CheckCombat();
+            LabSceneBuilder.BuildScene(); CheckDesktop();
             LabSceneBuilder.BuildScene(); CheckFinalTierRotation();
             LabSceneBuilder.BuildScene(); CheckUnlimitedTimeAndLoss();
             CheckMalformedBankAndUI();
@@ -71,7 +72,9 @@ public static class LabSceneSetupRegressionTests
                 "Campus must stay aligned with the room at " + level);
             UnityEngine.Object.DestroyImmediate(background);
         }
-        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss", "Chalk" })
+        Require(Resources.Load<Texture2D>("Lab/Desktop") != null && Resources.Load<Texture2D>("Lab/DesktopIcons") != null,
+            "Missing desktop wallpaper or app icons.");
+        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss", "Chalk", "Click" })
         {
             var clip = Resources.Load<AudioClip>("Lab/Sounds/" + name);
             Require(clip != null && clip.length > 0 && clip.length < 2, "Missing or invalid sound " + name);
@@ -199,6 +202,39 @@ public static class LabSceneSetupRegressionTests
         var quiz = Find<QuizPanelUI>(); Invoke(quiz, "OnDisable"); Invoke(quiz, "OnEnable");
         var hud = Find<LabHud>(); Invoke(hud, "OnDisable"); Invoke(hud, "OnEnable"); Invoke(hud, "Start");
         combat.Begin(); return combat;
+    }
+    private static void CheckDesktop()
+    {
+        var combat = PrepareCombat();
+        var quiz = Find<QuizPanelUI>();
+        quiz.Show();
+        Invoke(quiz, "EnsureDesktop");
+        var panel = ((GameObject)Get(quiz, "panel")).transform;
+        var input = (InputField)Get(quiz, "codeInput");
+        void Click(string path)
+        {
+            var item = panel.Find(path);
+            Require(item != null && item.gameObject.activeInHierarchy, "Missing desktop control " + path);
+            item.GetComponent<Button>().onClick.Invoke();
+        }
+        var question = combat.CurrentQuestion;
+        Require(!quiz.IsSolving && quiz.IsOpen, "Start at desktop.");
+        Click("Desktop/Terminal");
+        input.text = "taslak";
+        float originalWidth = ((RectTransform)input.transform).rect.width;
+        Click("Taskbar/Notes");
+        quiz.SubmitCode();
+        Require(combat.AcceptingAnswers && !quiz.IsSolving, "Do not submit from lesson notes.");
+        Click("Taskbar/Trash");
+        Click("Trash/Restore");
+        Require(panel.Find("Notes/Recovered file").gameObject.activeInHierarchy, "Recover file into notes.");
+        Click("Taskbar/Editor");
+        Require(quiz.IsSolving && input.text == "taslak" && combat.CurrentQuestion == question &&
+            ((RectTransform)input.transform).rect.width > originalWidth, "Preserve the draft in the wide editor.");
+        Click("Taskbar/Minimize");
+        Require(!quiz.IsOpen, "Minimize computer.");
+        quiz.Show();
+        Require(quiz.IsSolving && input.text == "taslak", "Restore the active workspace.");
     }
     private static void CheckFinalTierRotation()
     {

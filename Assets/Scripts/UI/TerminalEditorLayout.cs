@@ -6,9 +6,9 @@ namespace OopLab
     /// <summary>Shared by saved scenes and the scene builder. Reuses controls and their persistent bindings.</summary>
     public sealed class TerminalEditorLayout
     {
-        public const string OpenLabel = "TERMİNALİ AÇ  [E]";
+        public const string OpenLabel = "BİLGİSAYARI AÇ  [E]";
         public const string PlaceholderLabel = "C# kodunu yaz…";
-        public const float Width = 1360, PanelHeight = 674;
+        public const float Width = 1360, PanelHeight = 736;
         public static readonly Color Mint = Hex(0x63E6BD), Ink = Hex(0x0C1724), Soft = Hex(0xABC0D4),
             White = Hex(0xEDF5FD), Slate = Hex(0x263B51), Error = Hex(0xFFAC84);
         private static readonly Color[] Accents = { Hex(0xCAB1FF), Hex(0x80CDFF), Mint, Error };
@@ -54,7 +54,7 @@ namespace OopLab
             level = Label("Level", "", 682, 12, 160, 44, 17, White, true);
             for (int i = 0; i < progress.Length; i++)
                 progress[i] = Box("Step " + i, 848 + i * 27, 30, 22, 8, Slate);
-            Close = ActionButton("Close", "Kapat   [Esc]", 1196, 14, 140, 40);
+            Close = ActionButton("Close", "Sınıf   [Esc]", 1196, 14, 140, 40);
 
             chip = Box("Type badge", 26, 86, 174, 34, Mint);
             badge = Label("Type", "", 30, 86, 166, 34, 16, Ink, true, TextAnchor.MiddleCenter);
@@ -84,7 +84,10 @@ namespace OopLab
             text.resizeTextForBestFit = false;
             var placeholder = Label("Placeholder", PlaceholderLabel, 16, 14, 592, 352, 21, Soft, false, TextAnchor.UpperLeft, inputBox.transform);
             Input = Get<InputField>(inputBox.transform);
+            // Fading the input exposes the opaque question-coloured outline behind it.
+            Input.transition = Selectable.Transition.None;
             Input.targetGraphic = inputBox;
+            inputBox.canvasRenderer.SetColor(Color.white);
             Input.textComponent = text; Input.placeholder = placeholder;
             Input.contentType = InputField.ContentType.Standard;
             Input.lineType = InputField.LineType.MultiLineNewline;
@@ -120,6 +123,33 @@ namespace OopLab
             var area = ((RectTransform)panel.parent).rect;
             float factor = Mathf.Clamp(Mathf.Min((area.width - 32) / Width, (area.height - 152) / PanelHeight), 0.1f, 1f);
             panel.localScale = new Vector3(factor, factor, 1f);
+        }
+
+        public void SetEditorMode(bool wide)
+        {
+            // Both workspaces use the same input, choices and submission button.
+            float split = wide ? 520 : 686;
+            float x = split + 24, width = 1334 - x;
+            ((RectTransform)panel.Find("Divider")).anchoredPosition = new Vector2(split, -85);
+            title.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 236);
+            prompt.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 46);
+            sourcePanel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 46);
+            sourceTitle.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 82);
+            source.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 82);
+            Position(editorTitle.rectTransform, x, 84, 1080 - x, 40);
+            Position(helper.rectTransform, x, 531, width, 32);
+            for (int i = 0; i < Choices.Length; i++)
+            {
+                Position((RectTransform)Choices[i].transform, x, 136 + i * 48, width, 42);
+                LabelOf(Choices[i]).rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 24);
+            }
+            var field = (RectTransform)Input.transform;
+            field.anchoredPosition = new Vector2(x, field.anchoredPosition.y);
+            field.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            Input.textComponent.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 32);
+            Input.placeholder.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 32);
+            panel.Find("Shell").GetComponent<Text>().text = wide ? "C#" : ">_";
+            Input.ForceLabelUpdate();
         }
 
         public void Present(CodingQuestionSO q)

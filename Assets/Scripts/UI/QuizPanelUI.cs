@@ -14,6 +14,8 @@ namespace OopLab
         [SerializeField] private InputField codeInput;
         [SerializeField] private Button runButton;
         private TerminalEditorLayout editor;
+        private LabDesktop desktop;
+        private int caret, anchor;
         private ProfessorSpeechUI dialogue;
         private LabAudio effects;
         private Chalkboard board;
@@ -28,6 +30,7 @@ namespace OopLab
         private string draft;
         private CodingQuestionSO shown;
         public bool IsOpen => panel != null && panel.activeSelf;
+        public bool IsSolving => IsOpen && (desktop == null || desktop.InWorkspace);
         public bool InMenu => dialogue != null && dialogue.InMenu;
         public bool IsTyping => IsOpen && codeInput != null && codeInput.isFocused;
 
@@ -97,6 +100,7 @@ namespace OopLab
                 SetVisibility(reveal);
                 if (combat.IsShowingAttack || reveal < 1) return;
             }
+            if (!IsSolving) return;
             if (reviewing && combat.CanContinue && !runButton.interactable)
             {
                 runButton.interactable = true;
@@ -113,6 +117,28 @@ namespace OopLab
 #endif
         }
 
+        private void LateUpdate()
+        {
+            // A taskbar click can deselect the input before Button.onClick runs.
+            if (IsSolving && !reviewing && focus == null && codeInput != null && codeInput.isFocused)
+            {
+                caret = codeInput.selectionFocusPosition;
+                anchor = codeInput.selectionAnchorPosition;
+            }
+        }
+
+        private void OpenApp(LabApp app)
+        {
+            if (combat.IsShowingAttack || reveal < 1) return;
+            CancelFocus();
+            codeInput.DeactivateInputField();
+            desktop.Show(app);
+            codeInput.interactable = desktop.InWorkspace;
+            if (!desktop.InWorkspace) return;
+            editor.SetEditorMode(app == LabApp.Editor);
+            RequestFocus();
+        }
+
         private void SetVisibility(float fraction)
         {
             float opacity = Mathf.SmoothStep(0, 1, fraction);
@@ -121,11 +147,20 @@ namespace OopLab
             window.anchoredPosition = new Vector2(0, Mathf.Lerp(-110, 18, opacity));
         }
 
+        private void EnsureDesktop()
+        {
+            if (desktop != null) return;
+            desktop = new LabDesktop(window, OpenApp, Hide, () => effects?.WindowClick());
+            if (shown != null) desktop.Present(shown);
+            codeInput.interactable = false;
+        }
+
         public void Show()
         {
             if (InMenu || combat == null || panel == null || combat.IsFinished || combat.IsTransitioning || combat.IsShowingAttack) return;
             if (!IsOpen && effects != null) effects.OpenTerminal();
             EnsureEditor();
+            if (Application.isPlaying) EnsureDesktop();
             reveal = 1; SetVisibility(1);
             if (openButton != null) openButton.gameObject.SetActive(false);
             panel.SetActive(true);
@@ -157,8 +192,14 @@ namespace OopLab
             if (dialogue != null) dialogue.NewQuestion();
             EnsureEditor();
             shown = q; reviewing = false; hintVisible = false; draft = null; selection = -1;
+            caret = anchor = 0;
             codeInput.SetTextWithoutNotify("");
             editor.Present(q);
+            if (desktop != null)
+            {
+                desktop.Present(q);
+                editor.SetEditorMode(desktop.Active == LabApp.Editor);
+            }
             if (q.Kind == QuestionKind.Debug)
             {
                 for (int i = 2; i > 0; i--)
@@ -195,6 +236,7 @@ namespace OopLab
         {
             if (!combat.AcceptingAnswers) return;
             codeInput.SetTextWithoutNotify(""); selection = -1;
+            caret = anchor = 0;
             if (shown.Kind == QuestionKind.Debug) PaintCauses();
             ShowGuide(); RequestFocus();
         }
@@ -226,7 +268,7 @@ namespace OopLab
         }
         public void SubmitCode()
         {
-            if (!IsOpen || codeInput == null || combat == null || shown == null || combat.IsShowingAttack || reveal < 1) return;
+            if (!IsSolving || codeInput == null || combat == null || shown == null || combat.IsShowingAttack || reveal < 1) return;
             if (reviewing) { combat.ContinueAfterAnswer(); return; }
             if (!combat.AcceptingAnswers) return;
             if (shown.Kind == QuestionKind.Debug && selection < 0)
@@ -263,15 +305,23 @@ namespace OopLab
         }
         private void RequestFocus()
         {
-            if (!IsOpen || reviewing || !Application.isPlaying || !isActiveAndEnabled) return;
+            if (!IsSolving || reviewing || !Application.isPlaying || !isActiveAndEnabled) return;
             CancelFocus(); focus = StartCoroutine(FocusNextFrame());
         }
         private IEnumerator FocusNextFrame()
         {
             yield return null;
-            if (IsOpen && !reviewing && codeInput != null && !codeInput.isFocused)
+            if (IsSolving && !reviewing && codeInput != null && !codeInput.isFocused)
             {
                 codeInput.Select(); codeInput.ActivateInputField();
+                // Unity selects the whole field on activation in LateUpdate.
+                yield return null;
+                if (IsSolving && !reviewing && codeInput.isFocused)
+                {
+                    codeInput.selectionAnchorPosition = Mathf.Min(anchor, codeInput.text.Length);
+                    codeInput.selectionFocusPosition = Mathf.Min(caret, codeInput.text.Length);
+                    codeInput.ForceLabelUpdate();
+                }
             }
             focus = null;
         }

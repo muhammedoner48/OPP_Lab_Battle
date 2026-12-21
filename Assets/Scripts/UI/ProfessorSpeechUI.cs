@@ -136,7 +136,7 @@ namespace OopLab
             }
             if (terminal == null) return;
             // Only time spent looking at an unanswered question counts. Esc preserves the draft and clock.
-            if (!terminal.IsOpen || !combat.AcceptingAnswers || combat.IsShowingAttack)
+            if (!terminal.IsSolving || !combat.AcceptingAnswers || combat.IsShowingAttack)
             {
                 bubble.gameObject.SetActive(false);
                 return;

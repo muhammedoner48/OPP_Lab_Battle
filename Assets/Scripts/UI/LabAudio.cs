@@ -12,7 +12,7 @@ namespace OopLab
         private const string MuteKey = "OopLab.EffectsMuted";
         private AudioSource source;
         private CodingCombatController combat;
-        private AudioClip start, terminal, correct, retry, pear, ouch, stage, win, loss, chalk;
+        private AudioClip start, terminal, correct, retry, pear, ouch, stage, win, loss, chalk, click;
 
         public bool Muted => source.mute;
         public event System.Action<bool> MuteChanged;
@@ -29,6 +29,7 @@ namespace OopLab
             pear = Load("Pear"); ouch = Load("Ouch");
             stage = Load("Stage"); win = Load("Win"); loss = Load("Loss");
             chalk = Load("Chalk");
+            click = Load("Click");
         }
 
         private static AudioClip Load(string name) => Resources.Load<AudioClip>("Lab/Sounds/" + name);
@@ -79,6 +80,7 @@ namespace OopLab
 
         internal void BeginGame() => Play(start);
         internal void OpenTerminal() => Play(terminal, .55f);
+        internal void WindowClick() => Play(click, .45f);
         internal void WriteChalk() => Play(chalk, .52f);
         private void Answer(bool ok, int damage, string message) => Play(ok ? correct : retry);
         private void StudentHit(int damage) => Play(ouch);

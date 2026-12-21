@@ -8,7 +8,7 @@ namespace OopLab
         [SerializeField] private QuizPanelUI quiz;
         [SerializeField] private StudentPlayer owner;
         [SerializeField] private Transform muzzle;
-        public string InteractionPrompt => "E / TERMİNALE TIKLA: KOD DÜZENLEYİCİYİ AÇ";
+        public string InteractionPrompt => "BİLGİSAYARI AÇ  [E]";
         public Transform Muzzle => muzzle != null ? muzzle : transform;
         public void Interact(StudentPlayer student)
         {

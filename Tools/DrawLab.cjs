@@ -404,3 +404,102 @@ for(let i=0;i<4;i++){
   person(x,232,6,{turn:i})
 }
 save('LabDetails')
+
+// Lab desktop. The left shore stays dark behind the shortcuts.
+seed=821
+canvas(680,337)
+const skyColors=[0x101733,0x172550,0x27376b,0x3f5287,0x6966a0,0xb979a3,0xee929c,0xffbd91]
+function blend(a,b,t){
+  let c=0
+  for(let k=0;k<=16;k+=8)c|=Math.round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k
+  return c
+}
+for(let y=0;y<222;y++){
+  const h=Math.floor(y/3)*3/32,i=h|0
+  box(0,y,W,1,blend(skyColors[i],skyColors[i+1],h-i))
+}
+for(let i=0;i<260;i++){
+  const x=roll(W),y=roll(144)
+  if(i%30===0)star(x,y,0xffdeb5)
+  else box(x,y,1,1,pick([0xc7bedd,0x8eadcc,0x5f6e9c]))
+}
+light(414,138,137,122,0xffada0,.38)
+oval(414,138,39,39,0xffcc91)
+oval(414,136,38,37,0xffeac0)
+for(let i=0;i<38;i++){
+  const x=roll(W),y=104+roll(86)
+  const c=blend(0x65609b,0xffac98,(y-104)/90)
+  for(let j=0;j<5;j++)box(x+roll(42),y+roll(4)*2,8+roll(46),2,c)
+}
+function peak(x,y,w,c,shade){
+  for(let i=-w;i<=w;i++){
+    const top=y+Math.floor(Math.abs(i)*.63+Math.sin(i/5)*2+Math.sin(i/12)*5+roll(3))
+    box(x+i,top,1,222-top,i<0?c:shade)
+    if(Math.abs(i)<w*.25)box(x+i,top,1,roll(4)+2,i<0?0xe6a0ac:0x9f80a6)
+  }
+}
+for(const [x,y,w] of [[80,96,170],[208,141,132],[318,119,150],[494,143,134],[602,88,158]])
+  peak(x,y,w,0x77679a,0x57538a)
+for(let x=0;x<W;x++){
+  const y=183+Math.floor(15*Math.sin(x/51)-12*Math.cos(x/29))+roll(4)
+  box(x,y,1,222-y,0x343d6a)
+}
+for(let y=222;y<H;y++){
+  box(0,y,W,1,blend(0x766799,0x152748,(y-222)/115))
+  for(let i=0;i<22;i++)box(roll(W),y,roll(21),1,pick([0x474f83,0x364975,0x293d66]))
+  if(y%3!==0)box(414-roll(26),y,roll(38)+4,1,blend(0xffc095,0x37446d,(y-222)/115))
+}
+function pine(x,y,h,c){
+  box(x-1,y-h,3,h,c)
+  for(let d=0;d<4;d++)for(let j=0;j<h*.29;j++){
+    const r=Math.floor(j*(.32+.065*d))
+    box(x-r,y-h+Math.floor(.185*d*h)+j,r*2+1,1,c)
+  }
+}
+for(let side of [0,1]){
+  for(let u=0;u<340;u++){
+    const x=side?W-1-u:u,y=188+Math.floor(u*.16+7*Math.sin(u/32))
+    const shore=236+Math.floor(u/40)
+    box(x,y,1,shore-y,0x1b2e56)
+    if(roll(7)===0)pine(x,Math.min(y+2,shore),12+roll(38),0x1b2e56)
+  }
+}
+// Lit cabin above the eastern shore.
+box(523,202,43,24,0x482f50);box(523,202,43,3,0x111e38)
+for(let i=0;i<17;i++)box(540-i,186+i,10+2*i,1,0x172440)
+for(let x of [528,542,555]){box(x,208,7,9,0xffb873);box(x+3,208,1,9,0x633d59)}
+light(545,213,44,29,0xffb067,.26)
+for(let side of [0,1])for(let u=0;u<285;u++){
+  const x=side?W-u-1:u, y=235+Math.floor(u*.35+9*Math.cos(u/25))
+  box(x,y,1,H-y,0x0c1830)
+  if(roll(10)===0)pine(x,y+5,26+roll(Math.max(5,138-u*.56)),0x0c1830)
+}
+for(let x=0;x<308;x++)for(let y=0;y<H;y++){
+  const k=4*(y*W+x),a=.73*Math.min(1,(308-x)/140)
+  for(let i=0;i<3;i++)pixels[k+i]=Math.round(pixels[k+i]*(1-a)+[7,14,37][i]*a)
+}
+save('Desktop')
+
+canvas(160,32)
+for(let i=0;i<2;i++){
+  origin(i*32,0)
+  box(1,4,30,25,dark);box(2,5,28,22,i?0xb1a0ff:aqua)
+  box(4,10,24,15,i?0x392b69:0x153344)
+  for(let j=0;j<3;j++)box(5+j*4,7,2,1,dark)
+  if(!i){line(7,13,11,17,aqua,2);line(11,17,7,21,aqua,2);box(15,21,8,2,aqua)}
+  else {
+    for(let d of [-1,1]){line(15+d*5,14,15+d*8,17,0xffd3de,2);line(15+d*8,17,15+d*5,20,0xffd3de,2)}
+    line(17,12,13,22,0xf4f6ff,2)
+  }
+}
+origin(64,0)
+box(4,2,24,29,dark);box(5,3,22,26,0xe5944f);box(8,3,18,24,0xffd489)
+box(11,8,13,9,0xfff3cd);box(13,10,9,2,0x896070);box(13,14,6,1,0x896070)
+for(let y=6;y<28;y+=5)box(3,y,5,2,0xe5e8fb)
+origin(96,0)
+box(5,7,22,23,dark);box(7,8,18,20,0x91a8cc);box(8,10,14,17,0xd5edff)
+for(let x=10;x<23;x+=5)box(x,13,2,11,0x5c7397)
+box(12,2,8,4,0xc9ddf4);box(3,5,26,5,dark);box(4,6,24,2,0xebf8ff)
+origin(128,0)
+for(let x of [3,17])for(let y of [3,17])box(x,y,11,11,x===y?aqua:0x93caff)
+save('DesktopIcons')

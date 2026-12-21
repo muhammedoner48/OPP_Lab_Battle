@@ -57,6 +57,25 @@ namespace OopLab
             return Clickable(face);
         }
 
+        public static RectTransform ClassmateBubble(RectTransform canvas, out Text speaker, out Text message)
+        {
+            var group = Center(canvas, "Classmate bubble", 336, 102);
+            var card = Frame(group, "Message", 336, 86);
+            speaker = Label(card, "Speaker", 14, 7, 302, 26, 18);
+            speaker.fontStyle = FontStyle.Bold;
+            message = Label(card, "Line", 14, 35, 302, 37, 21);
+            message.resizeTextForBestFit = true;
+            message.resizeTextMinSize = 16;
+            message.resizeTextMaxSize = 21;
+            for (int i = 0; i < 3; i++)
+            {
+                Box(group, "Tail edge", 153 + i * 5, 85 + i * 5, 30 - i * 10, 5, Rim);
+                Box(group, "Tail", 156 + i * 5, 82 + i * 5, 24 - i * 10, 5, Navy);
+            }
+            group.gameObject.SetActive(false);
+            return group;
+        }
+
         public static RectTransform Reminder(RectTransform canvas, Texture2D sheet, out Text message)
         {
             var group = Center(canvas, "Alper reminder", 660, 130);

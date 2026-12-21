@@ -24,6 +24,7 @@ namespace OopLab
         public static Sprite Shadow => Tile(152, 63, 40, 16);
         public static Sprite Marker => Tile(198, 58, 20, 20);
         public static Sprite Player => Tile(0, 112, 40, 40);
+        internal static Sprite ClassmateFrame(int column, int row) => Tile(column * 48, 160 + 48 * row, 48, 48);
 
         private static Sprite Tile(int x, int y, int width, int height)
         {

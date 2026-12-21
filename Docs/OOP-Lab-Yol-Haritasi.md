@@ -20,8 +20,8 @@ Görselleri yeniden üretmek için `node Tools/DrawLab.cjs`, sesler için `node 
 
 ## 2. Sınıf arkadaşları · Kolay–orta
 
-- [ ] İlk sürümde mevcut öğrencilerden üçüne farklı davranışlar verelim. Biri uyuklasın, biri not alsın, biri ara sıra oyuncuya dönsün.
-- [ ] Her öğrenciye kısa bir tepki verelim. Örneğin oyuncu seriyi bozunca arka sıradan “Ben de orada takıldım.” gelsin. Hoca konuşurken öğrenci balonları beklesin.
+- [x] Mert kulaklıkla uyuklar. Ece defterine not alır. Deniz yan sıradan oyuncuya döner. Her öğrencinin dört pozdan oluşan bir animasyonu var.
+- [x] İki doğru üst üste gelince Ece, seri bozulunca Deniz, kritik isabette Mert tepki verir. Terminal açıkken yalnızca en son tepki bekler. Sınıfa dönünce tek balon gösterilir. Menü, saldırı ve bölüm geçişinde balonlar kapanır.
 - **Kontrol** — Öğretmenin modeli ve yürüyüş rotası, masa düzeni, kapı ve armutların isabeti değişmeden kaldı mı?
 
 ## 3. Alper Hoca'nın tahtası · Orta

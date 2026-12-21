@@ -23,6 +23,7 @@ namespace OopLab
             var sprite = LabArt.Campus(period);
             if (sprite == null) return;
             LabArt.Dress(transform);
+            if (combat != null) gameObject.AddComponent<Classmates>().Initialize(combat);
             campus = LabArt.Layer(transform, "Campus", sprite, -21, Vector3.zero);
         }
 

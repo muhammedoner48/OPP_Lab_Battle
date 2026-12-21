@@ -298,7 +298,7 @@ function desk(x,y,n,faculty=false) {
     plant(x+48,y+7)
   }
 }
-function person(x,y,n){
+function person(x,y,n,pose={}){
   const hero=n===0
   const coats=[0x1bcabf,0x527cb1,0xb95a5b,0x725daf,0x388a89,0xd18b4e,0x506085,0x468964]
   const hair=[0x443048,0x242237,0x582f39,0x382f48,0x935442,0x25223b,0x503541,0x282336]
@@ -318,6 +318,18 @@ function person(x,y,n){
   box(x-7,y+3,14,7,jacket)
   for(let i=0;i<4;i++)box(x-6+i,y+3+i,12-i*2,1,hero?0x71ffe3:0x354869)
   box(x-4,y-2,8,5,skin)
+  const chairX=x,chairY=y
+  if(pose.pen){
+    // Cream notebook, blue ruled lines and a hand moving across the page.
+    box(x+9,y-17,14,18,dark);box(x+10,y-16,12,16,0xffedbd)
+    for(let row=0;row<4;row++)box(x+12,y-13+3*row,8,1,0x80adb8)
+    const u=x+12+pose.pen, v=y-10+((pose.pen>>1)%2)
+    box(x+11,y-14,8,1,steel);box(x+11,y-11,pose.pen,1,steel)
+    line(x+9,y+3,u,y-5,dark,5);line(x+10,y+3,u+1,y-5,jacket,3)
+    box(u-1,v+2,5,5,skin);line(u,v,u+3,v+4,dark,2);line(u+1,v,u+4,v+3,gold)
+  }
+  x-=pose.turn||0
+  y-=pose.nod||0
   // Dark outline and layered locks of hair. Students face the monitors.
   oval(x,y-7,9,8,dark);box(x-9,y-9,18,8,dark)
   box(x-9,y-6,18,4,skin)
@@ -338,6 +350,14 @@ function person(x,y,n){
     }
     box(x-6,y-15,13,2,dark);box(x-4,y-15,8,1,0x899ab3)
   }
+  if(pose.turn){
+    const w=pose.turn*2
+    box(x-9,y-8,w+1,8,dark);box(x-8,y-8,w,7,skin)
+    box(x-9,y-6,2,3,skin);box(x-8,y-7,2,3,dark)
+    box(x-8,y-8,w,1,shine[n]);box(x-8,y-2,3,1,0x873949)
+    if(w>4){box(x-9,y-7,6,4,dark);box(x-8,y-6,3,2,0xb0f5fc);box(x-3,y-6,3,1,dark)}
+  }
+  x=chairX;y=chairY
   box(x-10,y+8,20,7,dark);box(x-9,y+8,18,5,0x314669)
   box(x-8,y+8,16,1,hero?aqua:0x577289);box(x-4,y+13,8,2,0x1a293f)
   if(hero){box(x-3,y+10,6,2,0xfbde77);box(x-1,y+9,2,4,0xfbde77)}
@@ -370,4 +390,17 @@ for(const s of [-1,1]){
   box(s*13-1,-15,2,8,dark);box(s*10-1,-18,4,4,dark)
 }
 box(-9,-20,19,2,dark);box(-6,-20,12,1,0x7487a4)
+
+// Four 48px frames per classmate. Keep the chair fixed in every pose.
+origin(0,0)
+for(let i=0;i<4;i++){
+  const x=24+i*48
+  person(x,184,3,{nod:[0,2,4,5][i]})
+  if(i>=2){
+    const u=x+12,v=174-i*3
+    box(u,v,9,2,aqua);line(u+7,v+1,u,v+7,aqua,2);box(u,v+8,9,2,aqua)
+  }
+  person(192+x,184,4,{pen:[1,3,5,7][i]})
+  person(x,232,6,{turn:i})
+}
 save('LabDetails')

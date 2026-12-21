@@ -23,6 +23,9 @@ public sealed class HocaVolta : MonoBehaviour
     private bool hurting;
     private bool released;
     private bool impacted;
+    private bool boardRequested;
+    private Vector3 boardTarget;
+    public bool AtBoard { get; private set; }
     private StudentPlayer victim;
     private int attackDamage;
     private readonly Queue<(StudentPlayer target, int damage)> pending = new Queue<(StudentPlayer, int)>();
@@ -52,14 +55,73 @@ public sealed class HocaVolta : MonoBehaviour
         if (koseler == null || !patrolEnabled || (boss != null && !boss.IsAlive) || IsBusy) return;
         if (pending.Count > 0)
         { var next = pending.Dequeue(); RequestAttack(next.target, next.damage); return; }
+        if (boardRequested)
+        {
+            if (AtBoard) return;
+            transform.position = Vector3.MoveTowards(transform.position, boardTarget, hiz * 1.65f * Time.deltaTime);
+            if (transform.position == boardTarget) NextBoardLeg();
+            return;
+        }
         transform.position = Vector3.MoveTowards(transform.position, koseler[hedef], hiz * Time.deltaTime);
         if (Vector2.Distance(transform.position, koseler[hedef]) > 0.001f) return;
         if (hedef == 0) CompletedLaps++;
         hedef = (hedef + 1) % koseler.Length; PlayWalk();
     }
+    public bool VisitBoard()
+    {
+        if (koseler == null || !patrolEnabled || IsBusy || !isActiveAndEnabled) return false;
+        if (boardRequested) return true;
+        boardRequested = true;
+        NextBoardLeg();
+        return true;
+    }
+
+    // Stay on the patrol rectangle. Keep the clockwise destination valid even if
+    // an answer interrupts a leg that runs in the opposite direction.
+    private void NextBoardLeg()
+    {
+        var position = transform.position;
+        var front = (koseler[0] + koseler[1]) * .5f;
+        bool left = position.x <= front.x;
+        if (position == front)
+        {
+            AtBoard = true;
+            sprite.flipX = false;
+            animator.Play("Volta_Yukari", 0, 0);
+            animator.speed = 0;
+            return;
+        }
+        if (Mathf.Approximately(position.y, front.y))
+        {
+            boardTarget = front;
+            hedef = 1;
+        }
+        else if (Mathf.Approximately(position.y, koseler[2].y) && position != koseler[2] && position != koseler[3])
+        {
+            boardTarget = koseler[left ? 3 : 2];
+            hedef = 3;
+        }
+        else
+        {
+            boardTarget = koseler[left ? 0 : 1];
+            hedef = left ? 0 : 2;
+        }
+        PlayWalk();
+    }
+
+    public void LeaveBoard()
+    {
+        if (!boardRequested) return;
+        boardRequested = AtBoard = false;
+        if (!patrolEnabled || IsBusy) return;
+        animator.speed = 1;
+        PlayWalk();
+    }
+
     public void SetPatrolEnabled(bool value)
     {
         patrolEnabled = value;
+        boardRequested = AtBoard = false;
         if (animator == null) return;
         animator.ResetTrigger("Saldir"); animator.ResetTrigger("Hasar");
         animator.speed = value ? 1f : 0f;
@@ -71,6 +133,7 @@ public sealed class HocaVolta : MonoBehaviour
         if (target == null || !target.IsAlive || armutPrefab == null || damage <= 0 ||
             (boss != null && !boss.IsAlive) || !patrolEnabled) return false;
         if (IsBusy) { pending.Enqueue((target, damage)); return true; }
+        LeaveBoard();
         victim = target; attackDamage = damage; attacking = true; hurting = false; released = false;
         sprite.flipX = target.transform.position.x < transform.position.x;
         animator.speed = 1; animator.ResetTrigger("Hasar"); animator.SetTrigger("Saldir");
@@ -94,6 +157,7 @@ public sealed class HocaVolta : MonoBehaviour
     }
     private void ReactToDamage(int amount)
     {
+        LeaveBoard();
         // A hit cancels any unreleased throw. No old event may release a cancelled projectile.
         attacking = false; hurting = true; released = true; impacted = false;
         animator.speed = 1; animator.ResetTrigger("Saldir"); animator.SetTrigger("Hasar");
@@ -110,7 +174,7 @@ public sealed class HocaVolta : MonoBehaviour
     private void PlayWalk()
     {
         if (koseler == null || IsBusy) return;
-        Vector3 direction = koseler[hedef] - transform.position;
+        Vector3 direction = (boardRequested ? boardTarget : koseler[hedef]) - transform.position;
         if (Mathf.Abs(direction.x) > 0.01f) sprite.flipX = direction.x < 0;
         else sprite.flipX = false;
         string clip = Mathf.Abs(direction.x) > 0.01f ? "Volta_Yatay" : direction.y < 0 ? "Volta_Asagi" : "Volta_Yukari";

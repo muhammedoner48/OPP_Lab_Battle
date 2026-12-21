@@ -60,3 +60,18 @@ impact('Ouch',70,.31)
 phrase('Stage',[392,523,659,784,1047],.115,.5)
 phrase('Win',[523,659,784,1047,988,1175,1568],.116,.57)
 phrase('Loss',[392,330,294,247,196],.15,.6)
+
+// Short, uneven chalk strokes with a soft band of grain.
+const chalk = new Float32Array(rate)
+let seed = 137, slow = 0, fast = 0
+for (const [start,duration] of [[0,.17],[.22,.09],[.36,.2],[.64,.12],[.81,.14]]) {
+  for (let i=0; i<rate*duration; i++) {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0
+    const noise = seed/2147483648-1
+    fast += .55*(noise-fast)
+    slow += .14*(noise-slow)
+    const t = i/rate
+    chalk[Math.round(rate*start)+i] = (fast-slow)*Math.sin(Math.PI*t/duration)*(.65+.2*Math.sin(120*t))
+  }
+}
+write('Chalk',chalk)

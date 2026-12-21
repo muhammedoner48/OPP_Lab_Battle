@@ -20,6 +20,8 @@ namespace OopLab
         [TextArea(2, 5)] public string QuestionPrompt;
         [TextArea(2, 6)] public string CodeSnippet;
         [TextArea] public string CompilerHint;
+        [Tooltip("Kısa, farklı bir örnek. Boşsa tahtada mevcut ipucu gösterilir.")]
+        public string BoardExample;
         public string[] ValidationPatterns;
         public string[] AcceptedExamples;
         [Min(1)] public int BaseDamage = 23;

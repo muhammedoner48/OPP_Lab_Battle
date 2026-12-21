@@ -20,7 +20,7 @@ namespace OopLab
         {
             var bank = new List<CodingQuestionSO>();
             string topic = "";
-            void Add(int level, QuestionKind kind, string title, string prompt, string snippet,
+            void Add(int level, QuestionKind kind, string title, string boardExample, string prompt, string snippet,
                 string hint, string explanation, string[] causes, params string[] answers)
             {
                 var question = ScriptableObject.CreateInstance<CodingQuestionSO>();
@@ -29,6 +29,7 @@ namespace OopLab
                 question.DifficultyLevel = level;
                 question.Kind = kind;
                 question.Title = title;
+                question.BoardExample = boardExample;
                 question.Topic = topic;
                 question.QuestionPrompt = prompt;
                 question.CodeSnippet = snippet;
@@ -44,26 +45,26 @@ namespace OopLab
 
             // 1. Konsol ve metin
             topic = "Konsol ve metin";
-            Add(1, QuestionKind.Output, "Turnike",
+            Add(1, QuestionKind.Output, "Turnike", "Write(\"A\"); Write(\"B\");  // AB",
                 "Ali, kartını okuttu. Konsolda tam olarak ne görünür?",
                 "Console.Write(\"Lab\");\nConsole.Write(2);\nConsole.WriteLine(\" açık\");",
                 "Write ile WriteLine arasındaki satır sonu farkına dikkat et.",
                 "Write satır atlamaz. Son metnin başında bir boşluk var.", null,
                 "Lab2 açık");
-            Add(1, QuestionKind.Complete, "İsim kartı",
+            Add(1, QuestionKind.Complete, "İsim kartı", "Read tek karakter okur. Ya satır?",
                 "Öğrencinin yazdığı satırı ad değişkenine almak için boşluğa hangi metot adı gelmeli?",
                 "string ad = Console.___();\nConsole.WriteLine(\"Hoş geldin \" + ad);",
                 "Tek karakter yerine satırın tamamını oku.",
                 "ReadLine, Enter tuşuna kadar girilen satırı metin olarak okur.", null,
                 "ReadLine");
-            Add(1, QuestionKind.Debug, "Yoklama",
+            Add(1, QuestionKind.Debug, "Yoklama", "\"renk\" -> metin    renk -> değer",
                 "Ekranda Duru yazması beklenirken ad görünüyor. Neden? İkinci satırı düzelt.",
                 "string ad = \"Duru\";\nConsole.WriteLine(\"ad\");",
                 "Tırnak içinde yazılan şeyin değerini düşün.",
                 "Tırnaklar içindeki ad sabit bir metindir. Değişkenin değerini göstermek için tırnakları kaldır.",
                 new[] { "Değişken adı metin olarak yazılmış.", "İlk satırda değer atanmamış.", "WriteLine metin kabul etmiyor." },
                 "Console.WriteLine(ad);");
-            Add(1, QuestionKind.Write, "Laboratuvar açıldı",
+            Add(1, QuestionKind.Write, "Laboratuvar açıldı", "WriteLine(\"A\") -> alt satıra geç",
                 "İlk satıra OOP 1, ikinci satıra Hazır yazdır. İki Console.WriteLine çağrısı kullan.",
                 "// Beklenen çıktı\nOOP 1\nHazır",
                 "Her satır için ayrı bir çağrı kullan.",
@@ -72,19 +73,19 @@ namespace OopLab
 
             // 2. Değişkenler ve işlemler
             topic = "Değişkenler ve işlemler";
-            Add(2, QuestionKind.Output, "Paylaşım",
+            Add(2, QuestionKind.Output, "Paylaşım", "11 / 3 -> 3      11 % 3 -> 2",
                 "Yedi armut iki gruba eşit paylaştırılıyor. Ekranda ne görünür?",
                 "int armut = 7;\nConsole.Write(armut / 2);\nConsole.Write(\" + \");\nConsole.Write(armut % 2);",
                 "Bölüm ile kalanı sırayla hesapla.",
                 "İki int bölündüğünde bölüm 3 olur. % işleci kalan 1 armudu verir.", null,
                 "3 + 1");
-            Add(2, QuestionKind.Complete, "Kontenjan",
+            Add(2, QuestionKind.Complete, "Kontenjan", "a = 5;  // Atama mı, eşitlik mi?",
                 "Dolu masa sayısı kapasiteye eşitse labDoldu doğru olmalı. Boşluğa eşitlik işlecini yaz.",
                 "int dolu = 8;\nint kapasite = 8;\nbool labDoldu = dolu ___ kapasite;",
                 "Atama ve karşılaştırma işleçlerini ayır.",
                 "== iki değeri karşılaştırır ve bool üretir.", null,
                 "==");
-            Add(2, QuestionKind.Debug, "Yarım puan",
+            Add(2, QuestionKind.Debug, "Yarım puan", "5 / 2 -> 2      5.0 / 2 -> 2.5",
                 "Ortalama 4,5 olmalı ama değişkende 4 var. Neden? Yalnızca ikinci satırı düzelt.",
                 "int toplam = 9;\ndouble ortalama = toplam / 2;",
                 "İşlemin sonucu hangi anda double oluyor?",
@@ -95,7 +96,7 @@ namespace OopLab
                 "double ortalama = toplam / 2d;",
                 "double ortalama = toplam / (double)2;",
                 "double ortalama = toplam / 2.0d;");
-            Add(2, QuestionKind.Write, "Kalan süre",
+            Add(2, QuestionKind.Write, "Kalan süre", "26 / 10 -> 2     26 % 10 -> 6",
                 "Bir oturum 125 saniye sürüyor. sure değişkeninin tam dakika kısmını dakika, artan saniyeyi saniye adlı iki int değişkene ata.",
                 "int sure = 125;",
                 "Bir dakika 60 saniyedir. Bölümü ve kalanı ayrı hesapla.",
@@ -106,26 +107,26 @@ namespace OopLab
 
             // 3. Koşullar ve sınırlar
             topic = "Koşullar ve sınırlar";
-            Add(3, QuestionKind.Output, "Son şans",
+            Add(3, QuestionKind.Output, "Son şans", "x = 2; x--;   // Şimdi x kaç?",
                 "Bu iki koşulun ardından ekrana ne yazılır?",
                 "int can = 1;\nif (can > 0) can--;\nif (can == 0) Console.Write(\"Bitti\");\nConsole.Write(\"!\");",
                 "İki if de sırayla çalışıyor.",
                 "İlk koşul canı sıfıra indirir. İkinci if güncel değeri kontrol eder. Ünlem her durumda yazılır.", null,
                 "Bitti!");
-            Add(3, QuestionKind.Complete, "Geçiş notu",
+            Add(3, QuestionKind.Complete, "Geçiş notu", "49: hayır    50: evet    51: evet",
                 "50 puan da geçer sayılıyor. Tek bir karşılaştırma işleciyle koşulu tamamla.",
                 "if (puan ___ 50)\n{\n    Console.WriteLine(\"Geçti\");\n}",
                 "Geçme sınırının kendisi de kabul edilmeli.",
                 "Eşitlik sınırını dahil etmek için büyük veya eşit kullanılır.", null,
                 ">=");
-            Add(3, QuestionKind.Debug, "Boş sınıf",
+            Add(3, QuestionKind.Debug, "Boş sınıf", "if (acik) { Baslat(); }",
                 "Hiç öğrenci yokken bile Ders başladı yazıyor. Neden? Koşul satırını düzelt.",
                 "int mevcut = 0;\nif (mevcut > 0);\n{\n    Console.WriteLine(\"Ders başladı\");\n}",
                 "Koşulun hemen sonrasına bak.",
                 "Koşuldan sonraki noktalı virgül boş bir komut oluşturur. Alttaki blok koşuldan bağımsız çalışır.",
                 new[] { "Noktalı virgül if gövdesini bitiriyor.", "Koşul sıfır için doğru oluyor.", "Süslü parantezler koşulu tersine çeviriyor." },
                 "if (mevcut > 0)");
-            Add(3, QuestionKind.Write, "Bonus hakkı",
+            Add(3, QuestionKind.Write, "Bonus hakkı", "if (tur >= 4) yildiz += 2;",
                 "int türünde seri ve puan hazır. Seri 3 veya daha fazlaysa puana 5 ekleyen bir if bloğu yaz.",
                 "// Başlangıç puanı 20 ise\n// seri = 2     puan = 20\n// seri = 3     puan = 25",
                 "Önce seri için alt sınırı kontrol et.",
@@ -138,20 +139,20 @@ namespace OopLab
 
             // 4. Karar dalları
             topic = "Karar dalları";
-            Add(4, QuestionKind.Output, "Çıkış izni",
+            Add(4, QuestionKind.Output, "Çıkış izni", "!false -> true",
                 "Terminal hangi mesajı gösterir?",
                 "bool kartVar = true;\nbool dersBitti = false;\nif (!kartVar) Console.Write(\"Kart yok\");\nelse if (dersBitti) Console.Write(\"Çık\");\nelse Console.Write(\"Bekle\");",
                 "İlk koşul kartVar değerini tersine çeviriyor.",
                 "Kart olduğu için ilk koşul, ders bitmediği için ikinci koşul yanlıştır. Son dal çalışır.", null,
                 "Bekle");
-            Add(4, QuestionKind.Complete, "Telafi grubu",
+            Add(4, QuestionKind.Complete, "Telafi grubu", "İki koşul da doğru olmalı.",
                 "Yalnızca 40 ile 49 arasındaki tam sayılar telafiye girsin. Boşluğa gereken mantıksal işleci yaz.",
                 "if (puan >= 40 ___ puan < 50)\n    Console.WriteLine(\"Telafi\");",
                 "İki sınır da aynı anda sağlanmalı.",
                 "Alt ve üst sınır aynı anda sağlanmalıdır. || kullanılsaydı her tam sayı koşulu sağlardı.", null,
                 "&&",
                 "&");
-            Add(4, QuestionKind.Debug, "Kaybolan yıldız",
+            Add(4, QuestionKind.Debug, "Kaybolan yıldız", "Önce özel durum, sonra genel",
                 "95 alan öğrenciye Geçti yazıyor. Neden? 90 ve üstü için Yıldız, 50–89 için Geçti yazacak şekilde dalları düzelt.",
                 "if (puan >= 50) Console.Write(\"Geçti\");\nelse if (puan >= 90) Console.Write(\"Yıldız\");",
                 "95 için hangi dal önce doğru oluyor?",
@@ -162,7 +163,7 @@ namespace OopLab
                 "if(puan>=90){Console.WriteLine(\"Yıldız\");}else if(puan>=50){Console.WriteLine(\"Geçti\");}",
                 "if(puan>=90)Console.Write(\"Yıldız\");else if(puan>=50)Console.Write(\"Geçti\");",
                 "if(puan>=90)Console.WriteLine(\"Yıldız\");else if(puan>=50)Console.WriteLine(\"Geçti\");");
-            Add(4, QuestionKind.Write, "Tek mi çift mi?",
+            Add(4, QuestionKind.Write, "Tek mi çift mi?", "8 % 2 -> 0     9 % 2 -> 1",
                 "int türünde masa hazır. Çift numaralı masalar için Sol, diğerleri için Sağ yazdıran bir if-else bloğu yaz.",
                 "// Örnek ekran çıktıları\n// masa = 2     Sol\n// masa = 7     Sağ",
                 "İkiye bölümden kalanı kontrol et.",
@@ -179,13 +180,13 @@ namespace OopLab
 
             // 5. Döngüler
             topic = "Döngüler";
-            Add(5, QuestionKind.Output, "Atlanan sıra",
+            Add(5, QuestionKind.Output, "Atlanan sıra", "continue -> sonraki tur",
                 "Döngü sona erdiğinde ekranda yan yana hangi rakamlar görünür?",
                 "for (int i = 1; i <= 5; i++)\n{\n    if (i == 3) continue;\n    Console.Write(i);\n}",
                 "continue o turdaki yazdırmayı atlar.",
                 "continue yalnızca o turdaki kalan komutları atlar. 3 yazılmaz ve döngü 4 ile devam eder.", null,
                 "1245");
-            Add(5, QuestionKind.Complete, "Geri sayım",
+            Add(5, QuestionKind.Complete, "Geri sayım", "int pil = 5; pil--;",
                 "Çıktı 321 olsun ve döngü dursun. Boşluğa sayıyı bir azaltan ifadeyi yaz.",
                 "int kalan = 3;\nwhile (kalan > 0)\n{\n    Console.Write(kalan);\n    ___;\n}",
                 "Her turda sıfıra biraz daha yaklaş.",
@@ -194,7 +195,7 @@ namespace OopLab
                 "--kalan",
                 "kalan -= 1",
                 "kalan = kalan - 1");
-            Add(5, QuestionKind.Debug, "Bitmeyen yoklama",
+            Add(5, QuestionKind.Debug, "Bitmeyen yoklama", "i++ -> sayaç bir artar",
                 "Amaç 1, 2 ve 3 numaralı sıraları yazdırmak. Sayaç neden hedefi geçemiyor? Döngüdeki son komutu düzelt.",
                 "int sira = 1;\nwhile (sira <= 3)\n{\n    Console.WriteLine(sira);\n    sira--;\n}",
                 "İkinci turda sira kaç olur?",
@@ -204,7 +205,7 @@ namespace OopLab
                 "++sira;",
                 "sira += 1;",
                 "sira = sira + 1;");
-            Add(5, QuestionKind.Write, "Çift sıralar",
+            Add(5, QuestionKind.Write, "Çift sıralar", "i += 3 -> 0, 3, 6, 9",
                 "Bir for döngüsüyle 2, 4, 6 ve 8 sayılarını ayrı satırlarda yazdır. Sayaç her turda iki artsın. Sayaç için int i kullan.",
                 "// Beklenen çıktı\n2\n4\n6\n8",
                 "Sayaç 2 ile başlayıp ikişer artmalı.",
@@ -225,19 +226,19 @@ namespace OopLab
 
             // 6. Diziler ve listeler
             topic = "Diziler ve listeler";
-            Add(6, QuestionKind.Output, "Bekleme listesi",
+            Add(6, QuestionKind.Output, "Bekleme listesi", "[A, B, C] -> RemoveAt(0) -> [B, C]",
                 "İlk kayıt silinip yeni biri eklenince ekranda ne görünür?",
                 "var sira = new List<string> { \"Ece\", \"Ali\", \"Nil\" };\nsira.RemoveAt(0);\nsira.Add(\"Can\");\nConsole.Write(sira[1] + \" \" + sira.Count);",
                 "Silmeden sonra indeksleri yeniden yaz.",
                 "Ece silinince Ali ve Nil sola kayar. Can sona eklenir. 1 numaralı indekste Nil vardır.", null,
                 "Nil 3");
-            Add(6, QuestionKind.Complete, "Son masa",
+            Add(6, QuestionKind.Complete, "Son masa", "4 eleman -> indeksler 0, 1, 2, 3",
                 "Dizi boş değil. Uzunluğu değişse de son elemanı seçmek için boşluğu Length kullanarak tamamla.",
                 "int[] masalar = { 4, 8, 12 };\nConsole.Write(masalar[___]);",
                 "İlk indeks sıfır.",
                 "İlk indeks 0 olduğu için son indeks eleman sayısından bir eksiktir.", null,
                 "masalar.Length - 1");
-            Add(6, QuestionKind.Debug, "Fazladan tur",
+            Add(6, QuestionKind.Debug, "Fazladan tur", "i < 3 -> 0, 1, 2",
                 "Kod iki notu yazdırıyor, ardından hata veriyor. Neden? for satırını düzelt.",
                 "int[] notlar = { 80, 95 };\nfor (int i = 0; i <= notlar.Length; i++)\n    Console.WriteLine(notlar[i]);",
                 "Son turdaki i değerini eleman sayısıyla karşılaştır.",
@@ -246,7 +247,7 @@ namespace OopLab
                 "for (int i = 0; i < notlar.Length; i++)",
                 "for (int i = 0; i < notlar.Length; i++) Console.WriteLine(notlar[i]);",
                 "for (int i = 0; i < notlar.Length; i++) { Console.WriteLine(notlar[i]); }");
-            Add(6, QuestionKind.Write, "Geçenleri say",
+            Add(6, QuestionKind.Write, "Geçenleri say", "if (yas >= 18) yetiskin++;",
                 "Aşağıdaki dizide 50 ve üzeri kaç not olduğunu foreach ile bul. Sonucu gecen adlı int değişkende tut. Döngüdeki elemanın adı not olsun.",
                 "int[] notlar = { 32, 50, 81, 49, 70 };",
                 "Sayacı döngüden önce sıfırla. Eleman adı olarak not kullanabilirsin.",
@@ -268,13 +269,13 @@ namespace OopLab
 
             // 7. Sınıflar ve nesneler
             topic = "Sınıflar ve nesneler";
-            Add(7, QuestionKind.Output, "İki kart, tek kayıt",
+            Add(7, QuestionKind.Output, "İki kart, tek kayıt", "a = b;  // Aynı nesneye bakarlar",
                 "Kart bir sınıftır. Son satır ne yazdırır?",
                 "var a = new Kart();\na.Puan = 10;\nvar b = a;\nb.Puan += 5;\nConsole.Write(a.Puan);\n\nclass Kart { public int Puan; }",
                 "Yeni bir Kart nesnesi kaç kez oluşturulmuş?",
                 "a ve b aynı nesneyi gösterir. b üzerinden yapılan değişiklik a üzerinden de görülür.", null,
                 "15");
-            Add(7, QuestionKind.Complete, "Yeni kayıt",
+            Add(7, QuestionKind.Complete, "Yeni kayıt", "var kitap = new Kitap();",
                 "Ogrenci sınıfında parametresiz bir kurucu ve public int No alanı var. Yeni bir örnek oluşturmak için boşluğu doldur.",
                 "Ogrenci kisi = ___;\nkisi.No = 42;",
                 "Nesne oluşturma anahtar sözcüğünü hatırla.",
@@ -283,14 +284,14 @@ namespace OopLab
                 "new Ogrenci {}",
                 "new Ogrenci() {}",
                 "new()");
-            Add(7, QuestionKind.Debug, "Sınıf mı nesne mi?",
+            Add(7, QuestionKind.Debug, "Sınıf mı nesne mi?", "kalem.Renk = \"Mavi\";",
                 "Masa sınıfında No, static olmayan public bir int alanıdır. Atama neden derlenmiyor? İkinci satırı düzelt.",
                 "Masa secilen = new Masa();\nMasa.No = 7;",
                 "No değeri hangi masaya ait?",
                 "No her masaya ait bir örnek alanıdır. Erişim için oluşturulan nesneyi kullanmak gerekir.",
                 new[] { "Örnek alanına sınıf adıyla erişiliyor.", "No alanı dışarıya kapalı.", "Kurucuya 7 vermek zorunlu." },
                 "secilen.No = 7;");
-            Add(7, QuestionKind.Write, "Etiket tasarımı",
+            Add(7, QuestionKind.Write, "Etiket tasarımı", "class Ev { public int Kat; }",
                 "Etiket adlı bir sınıf yaz. Ad adlı public string ve Sira adlı public int otomatik özellikleri dışarıdan okunup değiştirilebilsin.",
                 "// Sınıfın örnek kullanımı\nvar kart = new Etiket();\nkart.Ad = \"Deniz\";\nkart.Sira = 4;",
                 "Her özellik hem get hem set içermeli.",
@@ -300,20 +301,20 @@ namespace OopLab
 
             // 8. Metotlar ve kurucular
             topic = "Metotlar ve kurucular";
-            Add(8, QuestionKind.Output, "Kalan hak",
+            Add(8, QuestionKind.Output, "Kalan hak", "Azalt(5) -> 4   Azalt(4) -> 3",
                 "Arka arkaya iki çağrı yapılıyor. Ekrana hangi sayı gelir?",
                 "var kart = new Kart(5);\nkart.Kullan(2);\nkart.Kullan(1);\nConsole.Write(kart.Hak);\n\nclass Kart\n{\n    public int Hak;\n    public Kart(int adet) { Hak = adet; }\n    public void Kullan(int n) { Hak -= n; }\n}",
                 "İlk değer kurucudan gelir. Sonra iki çıkarma işlemi var.",
                 "Kurucu Hak değerini 5 yapar. İki çağrıdan sonra önce 3, ardından 2 hak kalır.", null,
                 "2");
-            Add(8, QuestionKind.Complete, "İlk değer",
+            Add(8, QuestionKind.Complete, "İlk değer", "Kutu(int n) { Boy = n; }",
                 "Kurucuya gelen numara değerini nesnenin No alanına kaydet. Boşluğa tek bir atama yaz.",
                 "class Masa\n{\n    public int No;\n    public Masa(int numara) { ___; }\n}",
                 "Atamanın soluna saklanacak alanı koy.",
                 "Sol tarafta nesneye ait alan, sağ tarafta kurucunun parametresi yer alır. this.No = numara da geçerli.", null,
                 "No = numara",
                 "this.No = numara");
-            Add(8, QuestionKind.Debug, "Sonuç nerede?",
+            Add(8, QuestionKind.Debug, "Sonuç nerede?", "int Kare(int x) => x * x;",
                 "Bu metot neden derlenmiyor? Toplamı çağırana iletmek için gövdeyi tek satırla düzelt.",
                 "int Topla(int a, int b)\n{\n    Console.WriteLine(a + b);\n}",
                 "Metodun dönüş türünü kontrol et.",
@@ -321,7 +322,7 @@ namespace OopLab
                 new[] { "Metot bir değer döndürmüyor.", "İki parametrenin türü aynı.", "int değerler toplanamıyor." },
                 "return a + b;",
                 "return b + a;");
-            Add(8, QuestionKind.Write, "İndirim hesabı",
+            Add(8, QuestionKind.Write, "İndirim hesabı", "int Topla(int a, int b) => a + b;",
                 "Bir sınıfın içine public int Kalan(int ucret, int indirim) metodunu yaz. İndirimi ücretten çıkar ve negatif sonuç yerine sıfır döndür. Ara değişken kullanırsan adını fark koy.",
                 "// Beklenen sonuçlar\nKalan(50, 20);   // 30\nKalan(30, 30);   // 0\nKalan(30, 40);   // 0",
                 "Ücret ile indirimin farkını sıfırla karşılaştır.",
@@ -339,26 +340,26 @@ namespace OopLab
 
             // 9. Kapsülleme ve kalıtım
             topic = "Kapsülleme ve kalıtım";
-            Add(9, QuestionKind.Output, "Geçersiz yükleme",
+            Add(9, QuestionKind.Output, "Geçersiz yükleme", "if (adet > 0) stok += adet;",
                 "İki işlemden sonra kaç kredi görünür?",
                 "var kart = new Kart();\nkart.Yukle(8);\nkart.Yukle(-3);\nConsole.Write(kart.Kredi);\n\nclass Kart\n{\n    public int Kredi { get; private set; }\n    public void Yukle(int n)\n    {\n        if (n > 0) Kredi += n;\n    }\n}",
                 "İkinci yükleme koşulu sağlıyor mu?",
                 "Kredi sıfırdan başlar. Metot yalnızca pozitif yüklemeleri kabul ettiği için ikinci çağrı değeri değiştirmez.", null,
                 "8");
-            Add(9, QuestionKind.Complete, "Asistan kartı",
+            Add(9, QuestionKind.Complete, "Asistan kartı", "class Kedi : Hayvan { }",
                 "Asistan sınıfı Personel sınıfındaki Ad özelliğini devralsın. Boşluğu kalıtım bildirimiyle tamamla.",
                 "class Personel\n{\n    public string Ad { get; set; }\n}\nclass Asistan ___ { }",
                 "Taban sınıfın adından önce bir noktalama işareti gerekiyor.",
                 "C# sınıf bildiriminde iki noktadan sonra taban sınıfın adı gelir.", null,
                 ": Personel");
-            Add(9, QuestionKind.Debug, "Kilitli puan",
+            Add(9, QuestionKind.Debug, "Kilitli puan", "depo.Doldur(3);",
                 "İkinci satır neden derlenmez? Sınıfı değiştirmeden puanı 10 artıran çağrıyı yaz.",
                 "var k = new Karne();\nk.Puan += 10;\n\nclass Karne\n{\n    public int Puan { get; private set; }\n    public void Ekle(int n) { Puan += n; }\n}",
                 "Puan özelliğinin yazma iznini incele.",
                 "Puan dışarıdan okunabilir. private set yüzünden dışarıdan atanamaz. Ekle metodu sınıfın içinden atama yapabilir.",
                 new[] { "Puan dışarıdan yazmaya kapalı.", "Puan dışarıdan okunamıyor.", "Ekle metodu değer döndürmüyor." },
                 "k.Ekle(10);", "k.Ekle(n: 10);");
-            Add(9, QuestionKind.Write, "Kontrollü harcama",
+            Add(9, QuestionKind.Write, "Kontrollü harcama", "if (adet > stok) return false;",
                 "Kart sınıfında private int bakiye alanı hazır. public bool Harca(int tutar) metodunu yaz. Tutar pozitifse ve bakiye yetiyorsa düşüp true döndür. Diğer durumlarda bakiyeyi koruyup false döndür.",
                 "// Her örnekte başlangıç bakiyesi 10\nHarca(4);    // true, kalan 6\nHarca(10);   // true, kalan 0\nHarca(12);   // false, kalan 10\nHarca(-2);   // false, kalan 10",
                 "Geçersiz tutarları bakiyeyi değiştirmeden önce ele.",
@@ -370,19 +371,19 @@ namespace OopLab
 
             // 10. Çok biçimlilik ve arayüzler
             topic = "Çok biçimlilik ve arayüzler";
-            Add(10, QuestionKind.Output, "Kimin sesi?",
+            Add(10, QuestionKind.Output, "Kimin sesi?", "Hayvan h = new Kedi(); h.Ses();",
                 "Değişkenin türü Hoca. Çağrı ekrana ne yazdırır?",
                 "Hoca kisi = new Asistan();\nConsole.Write(kisi.Rol());\n\nclass Hoca\n{\n    public virtual string Rol() => \"Hoca\";\n}\nclass Asistan : Hoca\n{\n    public override string Rol() => \"Asistan\";\n}",
                 "Sanal metotlarda oluşturulan nesnenin türüne bak.",
                 "Rol sanal bir metottur. Çalışma anındaki nesne Asistan olduğu için onun override ettiği sürüm çalışır.", null,
                 "Asistan");
-            Add(10, QuestionKind.Complete, "Alan hesabı",
+            Add(10, QuestionKind.Complete, "Alan hesabı", "Soyut metot -> alt sınıfta gövde",
                 "Kare sınıfı soyut Alan metodunu gerçekleştiriyor. Eksik anahtar sözcüğü yaz.",
                 "abstract class Sekil\n{\n    public abstract int Alan();\n}\nclass Kare : Sekil\n{\n    public ___ int Alan() => 16;\n}",
                 "Soyut metodu alt sınıfta yeniden tanımlıyorsun.",
                 "Türetilmiş sınıf, taban sınıftaki soyut metodu override ederek uygular.", null,
                 "override");
-            Add(10, QuestionKind.Debug, "Görünmeyen metot",
+            Add(10, QuestionKind.Debug, "Görünmeyen metot", "public void Cal() { }",
                 "Yazici sınıfı IYaz arayüzünü neden karşılamıyor? Metodu dışarıdan da çağrılabilecek şekilde düzelt.",
                 "interface IYaz { void Yaz(); }\nclass Yazici : IYaz\n{\n    void Yaz() { Console.Write(\"OK\"); }\n}",
                 "Sınıf üyelerinin varsayılan erişim düzeyini düşün.",
@@ -390,7 +391,7 @@ namespace OopLab
                 new[] { "Yaz metodu herkese açık değil.", "Arayüzde gövde bulunmuyor.", "Metot bir metin döndürmeli." },
                 "public void Yaz() { Console.Write(\"OK\"); }",
                 "public void Yaz() => Console.Write(\"OK\");");
-            Add(10, QuestionKind.Write, "Kapı sensörü",
+            Add(10, QuestionKind.Write, "Kapı sensörü", "class Lamba : IIsik { ... }",
                 "Verilen arayüzü uygulayan Kapi adlı bir sınıf yaz. AcikMi metodu her çağrıda true döndürsün.",
                 "interface ISensor\n{\n    bool AcikMi();\n}",
                 "Arayüzdeki imzayı koru ve metodu herkese açık yap.",
@@ -400,20 +401,20 @@ namespace OopLab
 
             // 11. Hata yönetimi
             topic = "Hata yönetimi";
-            Add(11, QuestionKind.Output, "Hatalı giriş",
+            Add(11, QuestionKind.Output, "Hatalı giriş", "try -> hata -> catch -> finally",
                 "Ekrana gelen harfleri sırasıyla yaz.",
                 "try\n{\n    Console.Write(\"A\");\n    int.Parse(\"iki\");\n    Console.Write(\"B\");\n}\ncatch (FormatException) { Console.Write(\"C\"); }\nfinally { Console.Write(\"D\"); }",
                 "Dönüşüm başarısız olduğunda try içindeki kalan komutlar atlanır.",
                 "A yazıldıktan sonra dönüşüm başarısız olur. B atlanır, catch C yazar ve finally D ile tamamlar.", null,
                 "ACD");
-            Add(11, QuestionKind.Complete, "Boş grup",
+            Add(11, QuestionKind.Complete, "Boş grup", "int n = 0; int pay = 10 / n;",
                 "kisiSayisi bir int ve değeri sıfır. Yalnızca sıfıra bölme hatasını yakalayan tür adını yaz.",
                 "try\n{\n    int pay = 10 / kisiSayisi;\n}\ncatch (___)\n{\n    Console.Write(\"Grup boş\");\n}",
                 "İşlemin iki tarafı da tam sayı.",
                 "Tam sayı sıfıra bölündüğünde DivideByZeroException oluşur.", null,
                 "DivideByZeroException",
                 "System.DivideByZeroException");
-            Add(11, QuestionKind.Debug, "Yanlış yakalama",
+            Add(11, QuestionKind.Debug, "Yanlış yakalama", "int.Parse(\"x\") -> biçim hatası",
                 "abc girişi neden bu catch bloğuna düşmüyor? Yalnızca biçim hatasını yakalayacak şekilde catch satırını düzelt.",
                 "try { int.Parse(\"abc\"); }\ncatch (OverflowException)\n{\n    Console.Write(\"Geçersiz sayı\");\n}",
                 "Sayı çok büyük mü, yoksa metin sayı biçiminde mi?",
@@ -422,7 +423,7 @@ namespace OopLab
                 "catch (FormatException)",
                 "catch (FormatException ex)",
                 "catch (System.FormatException)");
-            Add(11, QuestionKind.Write, "Oturumu kapat",
+            Add(11, QuestionKind.Write, "Oturumu kapat", "finally -> her iki yolda çalışır",
                 "Kaydet() çağrısını try içine al. InvalidOperationException oluşursa Hata yazdır. Her iki durumda da sonunda Kapat() çağrılsın. İki metot da hazır.",
                 "// Başarılı akış\n// Kaydet, sonra Kapat\n\n// InvalidOperationException oluşursa\n// Hata yazdır, sonra Kapat",
                 "Kapat çağrısını her iki yolda da çalışan bloğa koy.",
@@ -432,19 +433,19 @@ namespace OopLab
 
             // 12. Enum, record ve struct
             topic = "Enum, record ve struct";
-            Add(12, QuestionKind.Output, "İkinci koordinat",
+            Add(12, QuestionKind.Output, "İkinci koordinat", "struct -> kopya bağımsızdır",
                 "Bu kez Nokta bir struct. Çıktı ne olur?",
                 "var a = new Nokta { X = 4 };\nvar b = a;\nb.X++;\nConsole.Write(a.X + \" \" + b.X);\n\nstruct Nokta { public int X; }",
                 "Bir struct atandığında değeri kopyalanır.",
                 "struct değer türüdür. Atamada kopya oluşur. b.X artar, a.X aynı kalır.", null,
                 "4 5");
-            Add(12, QuestionKind.Complete, "Teslim durumu",
+            Add(12, QuestionKind.Complete, "Teslim durumu", "Renk secim = Renk.Mavi;",
                 "Durum enum türünün Bekliyor ve TeslimEdildi üyeleri var. Boşluğa teslim edilen durumu gösteren tam ifadeyi yaz.",
                 "Durum durum = ___;\nif (durum == Durum.TeslimEdildi)\n    Console.Write(\"Kaydedildi\");",
                 "Üyeyi türün adı üzerinden seç.",
                 "Üyeye enum türünün adı üzerinden erişilir. Metin olarak yazılan bir değer bu türe doğrudan atanamaz.", null,
                 "Durum.TeslimEdildi");
-            Add(12, QuestionKind.Debug, "Kopya kimlik",
+            Add(12, QuestionKind.Debug, "Kopya kimlik", "var b = a with { Yas = 7 };",
                 "İkinci satır neden derlenmiyor? ilk değişmeden kalsın. Ad değeri Bora olan ikinci adlı yeni bir kayıt oluştur.",
                 "var ilk = new Kisi(\"Ada\");\nilk.Ad = \"Bora\";\n\nrecord Kisi(string Ad);",
                 "Bu özellik nesne oluşturulurken atanabilir.",
@@ -454,7 +455,7 @@ namespace OopLab
                 "var ikinci = new Kisi(\"Bora\");",
                 "Kisi ikinci = new Kisi(\"Bora\");",
                 "Kisi ikinci = ilk with {Ad=\"Bora\"};");
-            Add(12, QuestionKind.Write, "Son teslim",
+            Add(12, QuestionKind.Write, "Son teslim", "record Urun(string Ad, Renk Ton);",
                 "TeslimDurumu adlı bir enum tanımla. Üyeler Bekliyor ve Tamam olsun. Ardından string Ad ve TeslimDurumu Durum değerlerini konumsal parametre olarak alan Odev adlı bir record bildir.",
                 "// Örnek kullanım\nvar odev = new Odev(\"Lab\", TeslimDurumu.Tamam);\nConsole.Write(odev.Ad);   // Lab",
                 "Önce enum üyelerini, ardından record parametrelerini bildir.",
@@ -494,6 +495,8 @@ namespace OopLab
             q.name = "ML_OOP2_" + tier.ToString("00") + "_" + id;
             q.CourseLevel = CourseLevel.OOP2;
             q.Title = "OOP 2";
+            q.BoardExample = tier == 1 ? "class Kedi : Hayvan { }" :
+                tier == 2 ? "public abstract int Alan();" : "public override int Alan() => 9;";
             q.DifficultyLevel = tier;
             q.QuestionPrompt = prompt;
             q.CompilerHint = "Sınıf bildirimini ve metot gövdesini eksiksiz yaz.";

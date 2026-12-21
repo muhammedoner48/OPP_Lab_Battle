@@ -241,6 +241,12 @@ namespace OopLab.Editor
                         EditorUtility.CopySerialized(sample, existing);
                         EditorUtility.SetDirty(existing);
                     }
+                    else if (string.IsNullOrWhiteSpace(existing.BoardExample) && existing.Title == sample.Title &&
+                             existing.QuestionPrompt == sample.QuestionPrompt && existing.CodeSnippet == sample.CodeSnippet)
+                    {
+                        existing.BoardExample = sample.BoardExample;
+                        EditorUtility.SetDirty(existing);
+                    }
                     result.Add(existing); UnityEngine.Object.DestroyImmediate(sample);
                 }
                 else { AssetDatabase.CreateAsset(sample, path); result.Add(sample); }

@@ -71,7 +71,7 @@ public static class LabSceneSetupRegressionTests
                 "Campus must stay aligned with the room at " + level);
             UnityEngine.Object.DestroyImmediate(background);
         }
-        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss" })
+        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss", "Chalk" })
         {
             var clip = Resources.Load<AudioClip>("Lab/Sounds/" + name);
             Require(clip != null && clip.length > 0 && clip.length < 2, "Missing or invalid sound " + name);
@@ -83,6 +83,9 @@ public static class LabSceneSetupRegressionTests
         try
         {
             Require(bank.Count == 51 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            foreach (var question in bank)
+                Require(!string.IsNullOrWhiteSpace(question.BoardExample) &&
+                    !CodeValidator.Validate(question, question.BoardExample), "Check board example for " + question.Title);
             void Test(string title, string answer, bool expected = true)
             {
                 var question = bank.Single(q => q.Title == title);
@@ -220,8 +223,17 @@ public static class LabSceneSetupRegressionTests
     {
         var combat = PrepareCombat(); var quiz = Find<QuizPanelUI>();
         Require(combat.BossName == "Alper Gülbe (OOP 1)", "Initial boss name.");
+        quiz.Show();
+        var editor = (TerminalEditorLayout)Get(quiz, "editor");
+        var preview = editor.Hint.transform.parent.Find("Board preview");
+        editor.Hint.onClick.Invoke();
+        var question = combat.CurrentQuestion;
+        string expected = string.IsNullOrWhiteSpace(question.BoardExample) ? question.CompilerHint : question.BoardExample;
+        Require(preview.gameObject.activeSelf && preview.Find("Example").GetComponent<Text>().text == expected,
+            "The terminal must show the board example for the current exercise.");
         int hp = combat.Student.CurrentHealth;
         Require(combat.SubmitCode("wrong", 0), "Consume invalid submission.");
+        Require(!preview.gameObject.activeSelf, "Remove the example during feedback.");
         Require(combat.Student.CurrentHealth == hp - 18 && combat.DifficultyLevel == 1, "Mistake damage and same-tier retry.");
         Require(!combat.SubmitCode("wrong", 0) && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
         Invoke(combat, "Tick", 3f);
@@ -312,7 +324,12 @@ public static class LabSceneSetupRegressionTests
     {
         var bank = LabSceneSetup.GenerateQuestions(); bank[0].AcceptedExamples = Array.Empty<string>();
         bank[1].QuestionPrompt = "Geçerli düzenlemeyi koru";
+        bank[1].BoardExample = "";
+        bank[2].BoardExample = "";
+        bank[3].BoardExample = "Özel örnek";
         var repaired = LabSceneSetup.GenerateQuestions();
+        Require(string.IsNullOrEmpty(repaired[1].BoardExample) && !string.IsNullOrEmpty(repaired[2].BoardExample) &&
+            repaired[3].BoardExample == "Özel örnek", "Backfill only missing examples on unchanged questions.");
         Require(repaired.All(q => q.IsValid) && repaired[1].QuestionPrompt == "Geçerli düzenlemeyi koru", "Repair invalid data, preserve valid edits.");
     }
     private static T Find<T>() where T : UnityEngine.Object => UnityEngine.Object.FindAnyObjectByType<T>();

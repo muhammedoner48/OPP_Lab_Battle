@@ -16,6 +16,7 @@ namespace OopLab
         private TerminalEditorLayout editor;
         private ProfessorSpeechUI dialogue;
         private LabAudio effects;
+        private Chalkboard board;
         private Transform openButton;
         private CanvasGroup visibility;
         private RectTransform window;
@@ -37,6 +38,7 @@ namespace OopLab
             // Older saved classrooms have the terminal, but no dialogue component.
             if (!TryGetComponent(out dialogue)) dialogue = gameObject.AddComponent<ProfessorSpeechUI>();
             if (!TryGetComponent(out effects)) effects = gameObject.AddComponent<LabAudio>();
+            if (!TryGetComponent(out board)) board = gameObject.AddComponent<Chalkboard>();
             dialogue.Initialize(combat, this, window, effects);
         }
         private void OnRectTransformDimensionsChange() => editor?.Fit();
@@ -77,6 +79,7 @@ namespace OopLab
         }
         private void OnDisable()
         {
+            ClearBoard();
             CancelFocus();
             if (effects != null) effects.Disconnect();
             if (combat == null) return;
@@ -149,6 +152,7 @@ namespace OopLab
         }
         private void Display(CodingQuestionSO q)
         {
+            ClearBoard();
             if (q == null || !q.IsValid) return;
             if (dialogue != null) dialogue.NewQuestion();
             EnsureEditor();
@@ -198,7 +202,21 @@ namespace OopLab
         {
             if (reviewing) { editor.ToggleSolution(); return; }
             if (!combat.AcceptingAnswers) return;
-            hintVisible = !hintVisible; ShowGuide(); RequestFocus();
+            hintVisible = !hintVisible;
+            if (hintVisible)
+            {
+                string example = string.IsNullOrWhiteSpace(shown.BoardExample) ? shown.CompilerHint : shown.BoardExample;
+                editor.ShowBoard(example);
+                if (board != null) board.Write(example, combat.Professor.VisualController, effects);
+            }
+            else ClearBoard();
+            ShowGuide(); RequestFocus();
+        }
+        private void ClearBoard()
+        {
+            hintVisible = false;
+            if (board != null) board.Erase();
+            editor?.ShowBoard(null);
         }
         private void ShowGuide()
         {
@@ -227,6 +245,7 @@ namespace OopLab
         }
         private void Resolved(bool correct, int damage, string message)
         {
+            ClearBoard();
             CancelFocus();
             reviewing = true; draft = null;
             codeInput.DeactivateInputField();

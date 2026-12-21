@@ -24,6 +24,8 @@ namespace OopLab
         private bool showingSample;
         public readonly InputField Input;
         public readonly Text Feedback;
+        private readonly Image board;
+        private readonly Text boardLine;
         public readonly Button Run, Close, Hint, Reset;
         public readonly Button[] Choices = new Button[3];
 
@@ -94,9 +96,23 @@ namespace OopLab
             helper = Label("Editor Help", "", 710, 531, 624, 32, 17, Soft);
             Box("Status bar", 0, 582, Width, 92, Hex(0x0D1A29));
             Feedback = Label("Compiler Output", "", 26, 590, 961, 76, 19, Soft);
+            board = Box("Board preview", 22, 590, 464, 76, Hex(0x164747));
+            Box("Chalk rail", 0, 73, 464, 3, Hex(0xDCAF79), board.transform);
+            Label("Heading", "TAHTA", 14, 5, 105, 22, 15, Mint, true, TextAnchor.MiddleLeft, board.transform);
+            Label("View class", "Sınıfı izle   [Esc]", 134, 5, 315, 22, 15, Soft, false, TextAnchor.MiddleRight, board.transform);
+            boardLine = Label("Example", "", 14, 26, 435, 42, 21, White, false, TextAnchor.MiddleLeft, board.transform);
+            ShowBoard(null);
             Run = ActionButton("Run Code", "Gönder    Ctrl + Enter", 1010, 601, 324, 54);
             Run.image.color = Mint; LabelOf(Run).color = Ink;
             Fit();
+        }
+
+        public void ShowBoard(string example)
+        {
+            bool visible = !string.IsNullOrWhiteSpace(example);
+            board.gameObject.SetActive(visible);
+            boardLine.text = example ?? "";
+            Position(Feedback.rectTransform, visible ? 506 : 26, 590, visible ? 481 : 961, 76);
         }
 
         public void Fit()
@@ -198,9 +214,9 @@ namespace OopLab
             }
             r.SetAsLastSibling(); Position(r, x, y, w, h); return r;
         }
-        private Image Box(string name, float x, float y, float w, float h, Color color)
+        private Image Box(string name, float x, float y, float w, float h, Color color, Transform parent = null)
         {
-            var img = Get<Image>(Rect(name, x, y, w, h)); img.color = color; img.raycastTarget = false;
+            var img = Get<Image>(Rect(name, x, y, w, h, parent)); img.color = color; img.raycastTarget = false;
             return img;
         }
         private Text Label(string name, string value, float x, float y, float w, float h, int size, Color color,

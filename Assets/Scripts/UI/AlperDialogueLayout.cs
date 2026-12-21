@@ -48,6 +48,15 @@ namespace OopLab
             return overlay;
         }
 
+        public static Button SoundButton(RectTransform group, out Text label)
+        {
+            var face = Box(group, "Sound", 1172, 336, 244, 54, Navy);
+            Box(face.transform, "Base", 0, 50, 244, 4, Rim);
+            label = Label(face.transform, "Label", 0, 0, 244, 50, 21);
+            label.alignment = TextAnchor.MiddleCenter;
+            return Clickable(face);
+        }
+
         public static RectTransform Reminder(RectTransform canvas, Texture2D sheet, out Text message)
         {
             var group = Center(canvas, "Alper reminder", 660, 130);

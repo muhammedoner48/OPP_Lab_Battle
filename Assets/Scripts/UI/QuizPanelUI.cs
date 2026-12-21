@@ -15,6 +15,7 @@ namespace OopLab
         [SerializeField] private Button runButton;
         private TerminalEditorLayout editor;
         private ProfessorSpeechUI dialogue;
+        private LabAudio effects;
         private Transform openButton;
         private CanvasGroup visibility;
         private RectTransform window;
@@ -35,7 +36,8 @@ namespace OopLab
             if (!Application.isPlaying || combat == null || panel == null) return;
             // Older saved classrooms have the terminal, but no dialogue component.
             if (!TryGetComponent(out dialogue)) dialogue = gameObject.AddComponent<ProfessorSpeechUI>();
-            dialogue.Initialize(combat, this, window);
+            if (!TryGetComponent(out effects)) effects = gameObject.AddComponent<LabAudio>();
+            dialogue.Initialize(combat, this, window, effects);
         }
         private void OnRectTransformDimensionsChange() => editor?.Fit();
 
@@ -71,10 +73,12 @@ namespace OopLab
             combat.QuestionChanged += Display; combat.AnswerResolved += Resolved;
             combat.GameEnded += Ended; combat.TransitionStarted += Transition;
             combat.StageChanged += StageChanged;
+            if (effects != null) effects.Connect(combat);
         }
         private void OnDisable()
         {
             CancelFocus();
+            if (effects != null) effects.Disconnect();
             if (combat == null) return;
             combat.QuestionChanged -= Display; combat.AnswerResolved -= Resolved;
             combat.GameEnded -= Ended; combat.TransitionStarted -= Transition;
@@ -117,6 +121,7 @@ namespace OopLab
         public void Show()
         {
             if (InMenu || combat == null || panel == null || combat.IsFinished || combat.IsTransitioning || combat.IsShowingAttack) return;
+            if (!IsOpen && effects != null) effects.OpenTerminal();
             EnsureEditor();
             reveal = 1; SetVisibility(1);
             if (openButton != null) openButton.gameObject.SetActive(false);

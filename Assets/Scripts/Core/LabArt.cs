@@ -10,7 +10,6 @@ namespace OopLab
         private const int Ppu = 24;
         private static readonly Dictionary<RectInt, Sprite> tiles = new Dictionary<RectInt, Sprite>();
         private static Texture2D atlas;
-        private static Sprite campus;
         private static Sprite pixel;
         public static Sprite Pixel
         {
@@ -48,19 +47,23 @@ namespace OopLab
             return layer;
         }
 
+        public static Sprite Campus(CourseLevel stage)
+        {
+            string path = stage == CourseLevel.OOP1 ? "Lab/MorningCampus" :
+                stage == CourseLevel.OOP2 ? "Lab/SunsetCampus" : "Lab/NightCampus";
+            var texture = Resources.Load<Texture2D>(path);
+            if (texture == null) return null;
+            var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(.5f, .5f), Ppu, 0, SpriteMeshType.FullRect);
+            sprite.name = texture.name;
+            return sprite;
+        }
+
         public static void Dress(Transform room)
         {
-            if (campus == null)
-            {
-                var texture = Resources.Load<Texture2D>("Lab/NightCampus");
-                if (texture == null) return;
-                campus = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                    new Vector2(.5f, .5f), Ppu, 0, SpriteMeshType.FullRect);
-            }
             if (Player == null) return;
             // Replace only the generated graphics. The seats, hinge, transforms and colliders stay in place.
             var parts = room.GetComponentsInChildren<SpriteRenderer>();
-            Layer(room, "Night campus", campus, -21, Vector3.zero);
             foreach (var part in parts)
             {
                 var t = part.transform;

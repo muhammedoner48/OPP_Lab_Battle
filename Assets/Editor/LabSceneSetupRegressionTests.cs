@@ -19,7 +19,7 @@ public static class LabSceneSetupRegressionTests
             throw new InvalidOperationException("Run only in the isolated verification project.");
         try
         {
-            CheckPixels(); CheckValidation();
+            CheckPixels(); CheckPresentationAssets(); CheckValidation();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var sentinel = new GameObject("Keep User Content");
             var camera = new GameObject("Main Camera", typeof(Camera)); camera.tag = "MainCamera";
@@ -61,6 +61,21 @@ public static class LabSceneSetupRegressionTests
         Require(LabSceneSetup.ReadPixel(ragged, 0, 15) == 'W', "Pixel alignment.");
         Require(LabSceneSetup.ReadPixel(ragged, 15, 15) == '.', "Short pixel row.");
         for (int y = -1; y <= 16; y++) for (int x = -1; x <= 16; x++) LabSceneSetup.ReadPixel(ragged, x, y);
+    }
+    private static void CheckPresentationAssets()
+    {
+        foreach (CourseLevel level in Enum.GetValues(typeof(CourseLevel)))
+        {
+            var background = LabArt.Campus(level);
+            Require(background != null && (Vector2)background.bounds.size == new Vector2(80, 36),
+                "Campus must stay aligned with the room at " + level);
+            UnityEngine.Object.DestroyImmediate(background);
+        }
+        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss" })
+        {
+            var clip = Resources.Load<AudioClip>("Lab/Sounds/" + name);
+            Require(clip != null && clip.length > 0 && clip.length < 2, "Missing or invalid sound " + name);
+        }
     }
     private static void CheckValidation()
     {

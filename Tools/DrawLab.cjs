@@ -1,4 +1,4 @@
-// Rebuild the two original pixel-art textures with node Tools/DrawLab.cjs.
+// Rebuild the campus backgrounds and pixel-art atlas with node Tools/DrawLab.cjs.
 // Canvas coordinates run downwards. Room and sprite atlas use 24 pixels per Unity unit.
 const fs = require('node:fs'), path = require('node:path'), { deflateSync } = require('node:zlib')
 const dir = path.join(__dirname,'../Assets/Resources/Lab')
@@ -51,8 +51,11 @@ function save(name){
 }
 const dark=0x0c1529, shade=0x132138, steel=0x344964, aqua=0x68f7df, gold=0xffc674
 function star(x,y,c){box(x-2,y,5,1,c);box(x,y-2,1,5,c)}
-function skyline(){
-  const sky=[0x081024,0x111834,0x1b224a,0x282e5a,0x383b70,0x524776,0x76597d,0x95667d]
+function skyline(period){
+  const day=period==='Morning', dusk=period==='Sunset'
+  const sky=day ? [0x3f80b5,0x599dcc,0x88c8e3,0xb5e4ec,0xffedc2,0xffdaa0,0xf8ca9f,0xeab693] :
+    dusk ? [0x292852,0x54407a,0x92578c,0xd47283,0xff9873,0xffbe70,0xffdb87,0xf2af72] :
+    [0x081024,0x111834,0x1b224a,0x282e5a,0x383b70,0x524776,0x76597d,0x95667d]
   for(let y=0;y<H;y++){
     const f=Math.min(6.99,Math.floor(y/4)*4/63), a=sky[f|0],b=sky[1+(f|0)]
     let c=0
@@ -61,22 +64,33 @@ function skyline(){
   }
   for(let i=0;i<860;i++){
     const x=roll(W),y=roll(386)
-    if(i%21===0) star(x,y,0x98c9ed)
-    else box(x,y,1,1,pick([0x8389b7,0xaac7e6,0x425383,0xffe3ac]))
+    // Consume the same random sequence to keep buildings aligned during the fade.
+    const color=i%21===0 ? 0 : pick([0x8389b7,0xaac7e6,0x425383,0xffe3ac])
+    if(day||dusk)continue
+    if(!color) star(x,y,0x98c9ed)
+    else box(x,y,1,1,color)
   }
-  light(516,235,178,168,0x79a5ef,.34)
-  oval(516,235,36,36,0xffebbc)
-  oval(518,232,33,33,0xfff5d7)
-  oval(506,218,6,4,0xfcedc7);oval(527,241,5,5,0xfcedc7);oval(499,237,3,3,0xfcedc7)
+  if(day||dusk){
+    const x=day?514:1456, y=day?196:249
+    light(x,y,225,200,0xffdd89,.52)
+    oval(x,y,42,42,0xffdf97)
+    oval(x,y-1,40,40,day?0xfffce0:0xfff1bb)
+  }else{
+    light(516,235,178,168,0x79a5ef,.34)
+    oval(516,235,36,36,0xffebbc)
+    oval(518,232,33,33,0xfff5d7)
+    oval(506,218,6,4,0xfcedc7);oval(527,241,5,5,0xfcedc7);oval(499,237,3,3,0xfcedc7)
+  }
+  const clouds=day?[0xfffbda,0xe6f5ef,0xffedc9]:dusk?[0xffb77a,0xf68b7e,0xffda92]:[0x3a4372,0x4a4a79,0x64608c]
   for(let i=0;i<68;i++){
     const x=roll(W), y=roll(200)+211
-    for(let j=0;j<4;j++)box(x+roll(55),y+roll(5)*2,12+roll(70),2,pick([0x3a4372,0x4a4a79,0x64608c]))
+    for(let j=0;j<4;j++)box(x+roll(55),y+roll(5)*2,12+roll(70),2,pick(clouds))
   }
   // Distant campus, towers, roof aerials and scattered lit windows.
   for(let layer=0;layer<4;layer++){
-    const body=[0x39365f,0x252a50,0x161f3b,0x0b1428][layer]
-    const side=[0x2e315a,0x1a2446,0x101a32,0x081123][layer]
-    const rim=[0x60517a,0x38426b,0x2a395a,0x192942][layer]
+    const body=(day?[0x92b6c5,0x698ca9,0x486882,0x253d58]:dusk?[0xb16273,0x794963,0x473857,0x222744]:[0x39365f,0x252a50,0x161f3b,0x0b1428])[layer]
+    const side=(day?[0x789db8,0x527693,0x375572,0x1a304e]:dusk?[0x9d546e,0x603d62,0x362d51,0x161d38]:[0x2e315a,0x1a2446,0x101a32,0x081123])[layer]
+    const rim=(day?[0xc0d6da,0x96b1bd,0x668aa5,0x42617a]:dusk?[0xf09477,0xb05f6c,0x794962,0x423855]:[0x60517a,0x38426b,0x2a395a,0x192942])[layer]
     for(let x=-40;x<W;){
       const w=26+layer*17+roll(38+layer*11), y=314+layer*121+roll(157)-roll(56)
       box(x,y,w,H-y,body);box(x,y,Math.floor(w*.24),H-y,side)
@@ -209,6 +223,29 @@ canvas(1920,864)
 skyline()
 room()
 save('NightCampus')
+
+// Bake the two light directions into the floor, below all actors and UI.
+const atlasSeed=seed
+for(const period of ['Morning','Sunset']){
+  seed=907
+  canvas(1920,864)
+  skyline(period)
+  room()
+  const morning=period==='Morning'
+  const ambient=morning?[13,22,24]:[22,4,12]
+  const beam=morning?[255,232,158]:[255,124,50]
+  for(let y=-257;y<302;y++)for(let x=-279;x<280;x++){
+    const k=((y+H/2)*W+x+W/2)*4
+    const distance=morning?x+279:279-x
+    const offset=y+196-Math.floor(distance*(morning ? .32 : .48))
+    const throughWindow=offset>=0 && offset<488 && offset%112<38 && Math.abs(offset%112-19)>2
+    const strength=Math.max(0,1-distance/(morning?282:392))
+    const glow=strength*(throughWindow ? .23 : .055)
+    for(let i=0;i<3;i++)pixels[k+i]=Math.min(255,pixels[k+i]+ambient[i]+glow*beam[i])
+  }
+  save(period+'Campus')
+}
+seed=atlasSeed
 
 // Atlas. Desk centers coincide with the existing box colliders.
 function desk(x,y,n,faculty=false) {

@@ -12,7 +12,74 @@ namespace OopLab
         public readonly List<Transform> Route = new List<Transform>();
         public const int PlayerSeatIndex = 4;
 
-        private void Start() => LabArt.Dress(transform);
+        private CodingCombatController combat;
+        private SpriteRenderer campus, incoming;
+        private CourseLevel period;
+
+        private void Awake()
+        {
+            combat = FindAnyObjectByType<CodingCombatController>();
+            period = combat != null ? combat.Stage : CourseLevel.OOP1;
+            var sprite = LabArt.Campus(period);
+            if (sprite == null) return;
+            LabArt.Dress(transform);
+            campus = LabArt.Layer(transform, "Campus", sprite, -21, Vector3.zero);
+        }
+
+        private void OnEnable()
+        {
+            if (combat == null || campus == null) return;
+            combat.TransitionStarted += OnTransition;
+            combat.StageChanged += ChangePeriod;
+            if (combat.IsTransitioning) OnTransition(null);
+            else ChangePeriod(combat.Stage);
+        }
+
+        // Begin the sunset under the transition banner, before the next terminal opens.
+        private void OnTransition(string message)
+        {
+            if (combat.Stage == CourseLevel.OOP1) ChangePeriod(CourseLevel.OOP2);
+        }
+
+        private void ChangePeriod(CourseLevel next)
+        {
+            if (period == next) return;
+            var sprite = LabArt.Campus(next);
+            if (sprite == null) return;
+            period = next;
+            if (incoming != null) FinishFade();
+            incoming = LabArt.Layer(transform, "Campus fade", sprite, -20, Vector3.zero);
+            incoming.color = new Color(1, 1, 1, 0);
+        }
+
+        private void Update()
+        {
+            if (incoming == null) return;
+            float alpha = Mathf.MoveTowards(incoming.color.a, 1f, Time.deltaTime / 2.4f);
+            incoming.color = new Color(1, 1, 1, alpha);
+            if (alpha >= 1f) FinishFade();
+        }
+
+        private void FinishFade()
+        {
+            Destroy(campus.sprite);
+            campus.sprite = incoming.sprite;
+            Destroy(incoming.gameObject);
+            incoming = null;
+        }
+
+        private void OnDisable()
+        {
+            if (combat == null) return;
+            combat.TransitionStarted -= OnTransition;
+            combat.StageChanged -= ChangePeriod;
+        }
+
+        private void OnDestroy()
+        {
+            if (campus != null) Destroy(campus.sprite);
+            if (incoming != null) Destroy(incoming.sprite);
+        }
 
         public void Build()
         {

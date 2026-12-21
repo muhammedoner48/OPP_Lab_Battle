@@ -20,6 +20,9 @@ namespace OopLab
         private const float ReadingTime = 4.5f;
         private CodingCombatController combat;
         private QuizPanelUI terminal;
+        private LabAudio effects;
+        private Button soundButton;
+        private Text soundLabel;
         private RectTransform canvas, window, menu, welcome, bubble;
         private Transform status, open;
         private Text introText, reminderText;
@@ -31,9 +34,9 @@ namespace OopLab
 
         public bool InMenu { get; private set; }
 
-        internal void Initialize(CodingCombatController controller, QuizPanelUI quiz, RectTransform editor)
+        internal void Initialize(CodingCombatController controller, QuizPanelUI quiz, RectTransform editor, LabAudio audio)
         {
-            combat = controller; terminal = quiz; window = editor;
+            combat = controller; terminal = quiz; window = editor; effects = audio;
             InMenu = true;
         }
 
@@ -54,6 +57,7 @@ namespace OopLab
             }
 
             menu = AlperDialogueLayout.Menu(canvas, sheet, out welcome, out introText, out finishText, out play);
+            soundButton = AlperDialogueLayout.SoundButton(welcome, out soundLabel);
             bubble = AlperDialogueLayout.Reminder(canvas, sheet, out reminderText);
             bubble.gameObject.SetActive(false);
             play.gameObject.SetActive(false);
@@ -73,6 +77,14 @@ namespace OopLab
             Time.timeScale = 0;
             finishText.onClick.AddListener(FinishIntroduction);
             play.onClick.AddListener(StartGame);
+            soundButton.onClick.AddListener(effects.Toggle);
+            effects.MuteChanged += ShowMute;
+            ShowMute(effects.Muted);
+        }
+        private void ShowMute(bool muted)
+        {
+            soundLabel.text = muted ? "Ses kapalı   [F8]" : "Ses açık   [F8]";
+            soundLabel.color = muted ? TerminalEditorLayout.Soft : TerminalEditorLayout.Mint;
         }
         private void OnDisable()
         {
@@ -83,6 +95,8 @@ namespace OopLab
             Time.timeScale = originalSpeed;
             finishText.onClick.RemoveListener(FinishIntroduction);
             play.onClick.RemoveListener(StartGame);
+            soundButton.onClick.RemoveListener(effects.Toggle);
+            effects.MuteChanged -= ShowMute;
         }
 
         private void FinishIntroduction()
@@ -99,6 +113,7 @@ namespace OopLab
             LeaveMenu();
             InMenu = false;
             menu.gameObject.SetActive(false);
+            effects.BeginGame();
             if (status != null) status.gameObject.SetActive(true);
             if (open != null) open.gameObject.SetActive(true);
             NewQuestion();

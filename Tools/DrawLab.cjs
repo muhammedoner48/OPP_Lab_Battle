@@ -480,7 +480,7 @@ for(let x=0;x<308;x++)for(let y=0;y<H;y++){
 }
 save('Desktop')
 
-canvas(160,32)
+canvas(288,32)
 for(let i=0;i<2;i++){
   origin(i*32,0)
   box(1,4,30,25,dark);box(2,5,28,22,i?0xb1a0ff:aqua)
@@ -502,4 +502,27 @@ for(let x=10;x<23;x+=5)box(x,13,2,11,0x5c7397)
 box(12,2,8,4,0xc9ddf4);box(3,5,26,5,dark);box(4,6,24,2,0xebf8ff)
 origin(128,0)
 for(let x of [3,17])for(let y of [3,17])box(x,y,11,11,x===y?aqua:0x93caff)
+// Chat shortcut and matching headshots for the three animated seats.
+origin(160,0)
+oval(16,15,14,13,0xe6fff7);box(3,22,8,7,0xe6fff7)
+oval(16,15,12,11,0x1abe86);box(5,21,7,5,0x1abe86)
+for(let x of [9,15,21])box(x,14,3,3,0xffffff)
+for(let i=0;i<3;i++){
+  origin(192+32*i,0)
+  const hair=[0x382f48,0x935442,0x503541][i], coat=[0x8364d0,0x36b6a1,0x507dc4][i]
+  const skin=i===2?0xc07b5c:0xf3ae77
+  box(0,0,32,32,[0x483971,0x316568,0x344b77][i])
+  if(i===1)oval(21,6,5,5,hair)
+  oval(16,14,11,11,hair)
+  if(i===2)box(5,13,23,16,hair)
+  oval(16,32,13,8,coat);box(13,21,6,6,skin)
+  box(8,10,16,11,skin);box(10,21,12,3,skin)
+  for(let x of [11,19]){
+    box(x,14,2,3,dark);box(x,14,1,1,0xffffff)
+    if(i===2){box(x-2,12,7,1,dark);box(x-2,13,1,5,dark);box(x+4,13,1,5,dark);box(x-2,18,7,1,dark)}
+  }
+  box(14,20,4,1,0x7b3840);box(8,9,5,3,hair);box(19,9,5,2,hair)
+  box(11,6,10,2,[0x716197,0xe19255,0x815652][i])
+  if(i===0){box(7,4,18,2,dark);for(let x of [4,24]){box(x,12,4,8,dark);box(x+1,13,2,6,0xf48794)}}
+}
 save('DesktopIcons')

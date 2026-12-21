@@ -5,17 +5,17 @@ using static OopLab.TerminalEditorLayout;
 
 namespace OopLab
 {
-    internal enum LabApp { Terminal, Editor, Notes, Trash, Home }
+    internal enum LabApp { Terminal, Editor, Notes, Trash, Home, Chat }
 
     /// <summary>One desktop per terminal, with a shared workspace for the two C# views.</summary>
-    internal sealed class LabDesktop
+    internal sealed partial class LabDesktop
     {
-        private static readonly string[] Titles = { "Terminal", "Kod Editörü", "Ders Notları", "Çöp Kutusu", "Masaüstü" };
+        private static readonly string[] Titles = { "Terminal", "Kod Editörü", "Ders Notları", "Çöp Kutusu", "Masaüstü", "WhatsApp" };
         private static readonly Color[] Accents = { Mint, new Color32(191, 165, 255, 255),
-            new Color32(255, 205, 127, 255), new Color32(159, 206, 255, 255), Mint };
+            new Color32(255, 205, 127, 255), new Color32(159, 206, 255, 255), Mint, Mint };
         private const string Filename = "final_kesin_cikacaklar.txt";
         private readonly RectTransform home, notes, trash;
-        private readonly Button[] tabs = new Button[5];
+        private readonly Button[] tabs = new Button[Titles.Length];
         private readonly Text task, course, heading, content, example, trashStatus, restoredStatus;
         private readonly Button restore, recoveredFile, currentLesson;
         private readonly Action<LabApp> open;
@@ -32,7 +32,7 @@ namespace OopLab
             open = switchTo;
             notify = click;
             // The editor can reload scripts while keeping the runtime UI hierarchy.
-            foreach (var name in new[] { "Desktop", "Notes", "Trash", "Taskbar" })
+            foreach (var name in new[] { "Desktop", "Notes", "Trash", "Chat", "Taskbar" })
             {
                 var previous = panel.Find(name);
                 if (previous == null) continue;
@@ -45,13 +45,13 @@ namespace OopLab
             var picture = Rect(home, "Lake", 0, 0, 1360, 674).gameObject.AddComponent<RawImage>();
             picture.texture = Resources.Load<Texture2D>("Lab/Desktop");
             picture.raycastTarget = false;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
-                var app = (LabApp)i;
-                var shortcut = Control(home, app.ToString(), 28, 22 + i * 153, 174, 139, () => open(app));
+                var app = i == 4 ? LabApp.Chat : (LabApp)i;
+                var shortcut = Control(home, app.ToString(), 28, 12 + i * 131, 174, 122, () => open(app));
                 shortcut.image.color = new Color32(8, 17, 38, 45);
-                Icon(shortcut.transform, app, 49, 10, 76);
-                var caption = Label(shortcut.transform, "Caption", Titles[i], 0, 94, 174, 32, 21, White, true);
+                Icon(shortcut.transform, app, 52, 7, 70);
+                var caption = Label(shortcut.transform, "Caption", Titles[(int)app], 0, 81, 174, 32, 21, White, true);
                 caption.alignment = TextAnchor.MiddleCenter;
                 caption.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1, -2);
             }
@@ -85,23 +85,26 @@ namespace OopLab
 
             var bar = Box(panel, "Taskbar", 0, 674, 1360, 62, new Color32(9, 17, 34, 255));
             bar.raycastTarget = true;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < tabs.Length; i++)
             {
                 var app = (LabApp)i;
-                var tab = tabs[i] = Control(bar.transform, app.ToString(), i == 4 ? 10 : 210 + 204 * i, 6, 194, 50,
+                int slot = app == LabApp.Home ? 0 : app == LabApp.Chat ? 5 : i + 1;
+                var tab = tabs[i] = Control(bar.transform, app.ToString(), 8 + 191 * slot, 6, 185, 50,
                     () => open(Active == app ? LabApp.Home : app));
-                Icon(tab.transform, app, 12, 8, 34);
-                Label(tab.transform, "Name", Titles[i], 55, 0, 136, 50, 18, White, true);
-                Box(tab.transform, "Underline", 0, 47, 194, 3, Accents[i]);
+                Icon(tab.transform, app, 8, 8, 34);
+                Label(tab.transform, "Name", Titles[i], 48, 0, app == LabApp.Chat ? 99 : 133, 50, 18, White, true);
+                Box(tab.transform, "Underline", 0, 47, 185, 3, Accents[i]);
             }
-            var minimize = Control(bar.transform, "Minimize", 1080, 6, 266, 50, hide);
-            Label(minimize.transform, "Label", "Sınıfı izle   [Esc]", 0, 0, 266, 50, 18, Mint, true).alignment = TextAnchor.MiddleCenter;
+            var minimize = Control(bar.transform, "Minimize", 1154, 6, 196, 50, hide);
+            Label(minimize.transform, "Label", "Sınıfı izle   [Esc]", 0, 0, 196, 50, 18, Mint, true).alignment = TextAnchor.MiddleCenter;
+            BuildChat(panel);
             Show(LabApp.Home);
         }
 
         public void Present(CodingQuestionSO q)
         {
             question = q;
+            Chat.Course(q.CourseLevel);
             course.text = $"OOP {(int)q.CourseLevel + 1}     /     SEVİYE {q.DifficultyLevel:00}";
             task.text = q.Title;
             Read(false);
@@ -110,6 +113,7 @@ namespace OopLab
         public void Show(LabApp app)
         {
             Active = app;
+            ShowChat(app == LabApp.Chat);
             home.gameObject.SetActive(app == LabApp.Home);
             notes.gameObject.SetActive(app == LabApp.Notes);
             trash.gameObject.SetActive(app == LabApp.Trash);
@@ -165,7 +169,7 @@ namespace OopLab
         {
             var icon = Rect(parent, "Icon", x, y, size, size).gameObject.AddComponent<RawImage>();
             icon.texture = icons;
-            icon.uvRect = new Rect((int)app * .2f, 0, .2f, 1);
+            icon.uvRect = new Rect((int)app / 9f, 0, 1f / 9, 1);
             icon.raycastTarget = false;
         }
 

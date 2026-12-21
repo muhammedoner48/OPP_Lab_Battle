@@ -33,6 +33,7 @@ namespace OopLab
         private bool sideBubble;
 
         public bool InMenu { get; private set; }
+        internal bool IsSpeaking => InMenu || (bubble != null && bubble.gameObject.activeSelf);
 
         internal void Initialize(CodingCombatController controller, QuizPanelUI quiz, RectTransform editor, LabAudio audio)
         {

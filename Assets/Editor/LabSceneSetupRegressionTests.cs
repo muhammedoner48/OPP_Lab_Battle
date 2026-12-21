@@ -74,7 +74,7 @@ public static class LabSceneSetupRegressionTests
         }
         Require(Resources.Load<Texture2D>("Lab/Desktop") != null && Resources.Load<Texture2D>("Lab/DesktopIcons") != null,
             "Missing desktop wallpaper or app icons.");
-        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss", "Chalk", "Click" })
+        foreach (string name in new[] { "Start", "Terminal", "Correct", "Retry", "Pear", "Ouch", "Stage", "Win", "Loss", "Chalk", "Click", "Message" })
         {
             var clip = Resources.Load<AudioClip>("Lab/Sounds/" + name);
             Require(clip != null && clip.length > 0 && clip.length < 2, "Missing or invalid sound " + name);
@@ -219,6 +219,16 @@ public static class LabSceneSetupRegressionTests
         }
         var question = combat.CurrentQuestion;
         Require(!quiz.IsSolving && quiz.IsOpen, "Start at desktop.");
+        Click("Desktop/Chat");
+        var desktop = Get(quiz, "desktop");
+        for (int i = 0; i < 6; i++) Invoke(desktop, "TickChat", 2.5f);
+        Require(panel.Find("Chat/Message 3/Bubble/Body").GetComponent<Text>().text == "Bu mesaj silindi.",
+            "Redact the original message after the teacher joins.");
+        Click("Chat/Ask");
+        Invoke(desktop, "TickChat", 2f);
+        Click("Chat/Older");
+        Click("Chat/Newer");
+        Click("Taskbar/Home");
         Click("Desktop/Terminal");
         input.text = "taslak";
         float originalWidth = ((RectTransform)input.transform).rect.width;

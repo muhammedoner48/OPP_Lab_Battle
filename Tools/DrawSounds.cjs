@@ -54,6 +54,7 @@ function impact(name, hz, duration) {
 phrase('Start',[392,494,587,784],.077,.38)
 phrase('Terminal',[659,988],.045,.16)
 phrase('Click',[880,1175],.023,.064)
+phrase('Message',[659,988,880],.069,.24)
 phrase('Correct',[523,659,784],.056,.25)
 phrase('Retry',[330,247],.085,.24)
 impact('Pear',105,.25)

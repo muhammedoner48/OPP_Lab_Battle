@@ -119,6 +119,11 @@ namespace OopLab
 
         private void LateUpdate()
         {
+            if (desktop != null && IsOpen && reveal >= 1 && !combat.IsShowingAttack &&
+                !combat.IsTransitioning && !combat.IsFinished && (dialogue == null || !dialogue.IsSpeaking) &&
+                desktop.TickChat(Time.deltaTime) && effects != null)
+                effects.Message();
+
             // A taskbar click can deselect the input before Button.onClick runs.
             if (IsSolving && !reviewing && focus == null && codeInput != null && codeInput.isFocused)
             {
@@ -247,6 +252,7 @@ namespace OopLab
             hintVisible = !hintVisible;
             if (hintVisible)
             {
+                desktop?.Chat.Hint();
                 string example = string.IsNullOrWhiteSpace(shown.BoardExample) ? shown.CompilerHint : shown.BoardExample;
                 editor.ShowBoard(example);
                 if (board != null) board.Write(example, combat.Professor.VisualController, effects);
@@ -287,6 +293,7 @@ namespace OopLab
         }
         private void Resolved(bool correct, int damage, string message)
         {
+            desktop?.Chat.Answer(correct, combat.ComboMultiplier);
             ClearBoard();
             CancelFocus();
             reviewing = true; draft = null;

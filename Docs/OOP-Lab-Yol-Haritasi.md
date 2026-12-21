@@ -15,7 +15,7 @@
 - [x] **Tahta** — Yazı başladığında kısa bir tebeşir sesi çalar. Menüdeki ses ayarı bu efekti de kapsar.
 - [ ] **Sınıf** — Seyrek klavye seslerini deneyelim. Ders çalışırken rahatsız etmemeleri için soru ekranında azaltalım.
 - [x] **Masaüstü** — Bilgisayar açıldığında ve uygulamalar arasında geçiş yapıldığında kısa sesler çalar.
-- [ ] **Sohbet** — Arka arkaya gelen mesajlarda tek bildirim çalalım.
+- [x] **Sohbet** — Arka arkaya gelen mesajlarda tek bildirim çalar. Sınıf grubu ayrıca sessize alınabilir.
 - [ ] **Oynanış oturduğunda** — Menü müziği ve düşük sesli ders döngülerini deneyelim. Müzik ve efekt seviyeleri ayrı ayarlanabilsin. Son ses dengesini gerçek hoparlör ve kulaklıkla kontrol edelim.
 
 Görselleri yeniden üretmek için `node Tools/DrawLab.cjs`, sesler için `node Tools/DrawSounds.cjs` çalıştırılır.
@@ -43,9 +43,10 @@ Görselleri yeniden üretmek için `node Tools/DrawLab.cjs`, sesler için `node 
 
 ## 5. Sınıfın WhatsApp grubu · Orta–zor
 
-- [ ] Masaüstüne sınıf sohbetini ekleyelim. İkinci adımda tanıştığımız öğrenciler kendi isimleri ve portreleriyle yazsın. Mesajlar oyun içinde hazırlanmış diyaloglardan gelsin.
-- [ ] İlk terminal açılışında “Beyler, hoca sınıfta mı?” mesajı gelsin. Ardından “Sınav başladı.” ve “NE SINAVI” yanıtları görünsün. Alper Hoca katılınca bir mesaj silinsin.
-- [ ] Bildirimleri sessize alma, okunmamış mesaj sayısı ve sohbet geçmişi olsun. Açılış esprisi aynı oyunda bir kez oynasın.
+- [x] Masaüstündeki WhatsApp simgesi oyun içi sınıf grubunu açar. Mert, Deniz, Ece ve Alper Hoca kendi portreleriyle yazışır. Oyun dışına mesaj gönderilmez.
+- [x] Bilgisayar ilk açıldığında Mert sınavı öğrenir. Alper Hoca katılınca Mert’in mesajı silinir. İlk ipucu, ilk hata, üç doğru ve OOP 2 geçişi de sohbeti tetikler.
+- [x] Görev çubuğu okunmamış mesaj sayısını gösterir. Grup ekranında bildirimler sessize alınabilir ve geçmiş sayfalanabilir. Sohbet ve tercih o oyun boyunca korunur.
+- [x] Açılış diyaloğundan sonra “Notlar kimde?” ve “Mert, uyandın mı?” seçenekleriyle konuşmaya katılmak mümkündür.
 - **Kontrol** — Bildirim yazı yazarken klavye odağını alıyor mu? Hocanın konuşması ve isabet anıyla çakışıyor mu?
 
 ## 6. Yazdığın kodun sonucunu sınıfta gör · Zor

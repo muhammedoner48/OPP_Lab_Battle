@@ -506,17 +506,11 @@ for(let x=0;x<308;x++)for(let y=0;y<H;y++){
 save('Desktop')
 
 canvas(288,32)
-for(let i=0;i<2;i++){
-  origin(i*32,0)
-  box(1,4,30,25,dark);box(2,5,28,22,i?0xb1a0ff:aqua)
-  box(4,10,24,15,i?0x392b69:0x153344)
-  for(let j=0;j<3;j++)box(5+j*4,7,2,1,dark)
-  if(!i){line(7,13,11,17,aqua,2);line(11,17,7,21,aqua,2);box(15,21,8,2,aqua)}
-  else {
-    for(let d of [-1,1]){line(15+d*5,14,15+d*8,17,0xffd3de,2);line(15+d*8,17,15+d*5,20,0xffd3de,2)}
-    line(17,12,13,22,0xf4f6ff,2)
-  }
-}
+origin(32,0)
+box(1,4,30,25,dark);box(2,5,28,22,aqua)
+box(4,10,24,15,0x153344)
+for(let j=0;j<3;j++)box(5+j*4,7,2,1,dark)
+line(7,13,11,17,aqua,2);line(11,17,7,21,aqua,2);box(15,21,8,2,aqua)
 origin(64,0)
 box(4,2,24,29,dark);box(5,3,22,26,0xe5944f);box(8,3,18,24,0xffd489)
 box(11,8,13,9,0xfff3cd);box(13,10,9,2,0x896070);box(13,14,6,1,0x896070)
@@ -525,10 +519,10 @@ origin(96,0)
 box(5,7,22,23,dark);box(7,8,18,20,0x91a8cc);box(8,10,14,17,0xd5edff)
 for(let x=10;x<23;x+=5)box(x,13,2,11,0x5c7397)
 box(12,2,8,4,0xc9ddf4);box(3,5,26,5,dark);box(4,6,24,2,0xebf8ff)
-origin(128,0)
+origin(0,0)
 for(let x of [3,17])for(let y of [3,17])box(x,y,11,11,x===y?aqua:0x93caff)
 // Chat shortcut and matching headshots for the three animated seats.
-origin(160,0)
+origin(128,0)
 oval(16,15,14,13,0xe6fff7);box(3,22,8,7,0xe6fff7)
 oval(16,15,12,11,0x1abe86);box(5,21,7,5,0x1abe86)
 for(let x of [9,15,21])box(x,14,3,3,0xffffff)
@@ -550,4 +544,117 @@ for(let i=0;i<3;i++){
   box(11,6,10,2,[0x716197,0xe19255,0x815652][i])
   if(i===0){box(7,4,18,2,dark);for(let x of [4,24]){box(x,12,4,8,dark);box(x+1,13,2,6,0xf48794)}}
 }
+origin(160,0)
+box(4,1,24,30,dark);box(5,3,22,27,0xffecd5);box(5,2,22,25,0xbc4556)
+box(8,2,19,23,0xff806b);box(11,6,13,14,0xfff4db)
+line(14,9,20,16,0xb3374d,2);line(20,9,14,16,0xb3374d,2)
+for(let y=5;y<26;y+=5)box(3,y,5,2,0xdbeaff)
+box(20,24,4,7,aqua)
 save('DesktopIcons')
+
+// One texture for the whole bezel. The transparent opening is exactly 1360 x 736 UI units.
+canvas(708,406)
+function bevel(inset,radius,color){
+  for(let y=inset;y<H-inset;y++){
+    const step=Math.max(0,radius-Math.min(y-inset,H-1-inset-y))
+    const x=inset+step
+    box(x,y,W-2*x,1,color)
+  }
+}
+bevel(0,7,0x080e19)
+bevel(2,6,0x536378)
+bevel(3,5,0x303e51)
+bevel(5,4,0x202c3b)
+box(7,4,694,1,0x64788e)
+box(4,10,1,382,0x45566b);box(702,10,2,386,0x142030)
+box(9,10,690,377,0x0a101d)
+box(12,12,684,372,0x020713)
+box(14,14,680,368,0,0)
+box(12,384,684,1,0x4b5e71)
+box(9,386,690,1,0x344457)
+box(7,400,694,3,0x111b28)
+box(8,403,692,1,0x0b1320)
+// Camera and mic above the screen.
+box(339,3,30,8,0x152131);box(342,4,24,6,0x0a121f)
+oval(354,7,3,3,0x415975);oval(354,7,2,2,0x121c2b)
+box(353,6,2,1,0x95cae1);box(362,6,1,2,0x536e8b)
+for(let start of [33,568])for(let i=0;i<36;i++){
+  box(start+i*3,390,1,7,0x425268);box(start+i*3,390,1,6,0x0a1321)
+}
+// Recessed OPP wordmark and power LED.
+for(let i=0;i<3;i++){
+  let x=338+i*12
+  box(x,389,9,3,0xb0c4d5);box(x,389,3,9,0xb0c4d5)
+  box(x+6,389,3,i?6:9,0xb0c4d5);box(x,i?393:395,9,3,0xb0c4d5)
+}
+box(683,390,11,6,0x0b1421);box(685,392,7,2,aqua)
+light(688,393,10,6,aqua,.43)
+save('Monitor')
+
+// Second course effects, kept on separate layers from the professor's sprite sheet.
+canvas(192,128)
+function prism(cx,cy,r){
+  for(let y=-r;y<=r;y++){
+    const span=Math.round((r-Math.abs(y))*.62)
+    box(cx-span-1,cy+y,span*2+3,1,0x30194c)
+    box(cx-span,cy+y,span+1,1,y<0?0xffdf99:0xf367bc)
+    box(cx+1,cy+y,span,1,y<0?0xed76f7:0x8836de)
+    if(Math.abs(y)<r*.64)box(cx,cy+y,1,1,0xfff8db)
+  }
+}
+for(let y=-63;y<=63;y++)for(let x=-63;x<=63;x++){
+  const d=Math.hypot(x,y), a=Math.atan2(y,x)
+  const glow=Math.max(0,1-d/64)
+  if(glow>0)box(64+x,64+y,1,1,0x521190,Math.round(172*Math.sqrt(glow)))
+  if(d>40&&d<53)box(64+x,64+y,1,1,0x672fbb,Math.round(196*(1-Math.abs(46-d)/7)))
+  if(Math.cos(8*a)<.94 && Math.abs(d-46)<1.4)box(64+x,64+y,1,1,0xc070ff)
+  if(Math.cos(8*a)<.74 && Math.abs(d-48)<.55)box(64+x,64+y,1,1,0xffb6ea)
+  if(Math.cos(8*a)>.11 && Math.abs(d-40)<.8)box(64+x,64+y,1,1,0x9a6aff)
+  if(Math.cos(40*a)>.88 && d>=51 && d<54)box(64+x,64+y,1,1,0xe8a2ff)
+}
+for(let j=0;j<8;j++){
+  const a=j*Math.PI/4
+  prism(64+Math.round(46*Math.cos(a)),64+Math.round(46*Math.sin(a)),j%2?4:6)
+}
+origin(128,0)
+prism(12,12,10)
+for(let y=-10;y<=10;y++)for(let x=-31;x<=31;x++){
+  const d=Math.hypot(x/31,y/10)
+  if(d<1)box(32+x,42+y,1,1,0x41115d,150)
+  if(d<1&&d>.86)box(32+x,42+y,1,1,0xcd75ff)
+  if(d<.71&&d>.61)box(32+x,42+y,1,1,0xff96e0)
+}
+origin(128,64)
+for(let j=0;j<3;j++){
+  const c=[0x241231,0x942ad6,0xdb51fd][j]
+  oval(16,21,11-j,10-j,c);oval(16,14,7-j,8-j,c)
+}
+oval(13,18,3,5,0xffa2dc);box(12,16,2,3,0xfff7da)
+line(16,9,19,2,0x402144,2);line(17,8,20,2,0xffc464)
+line(17,5,10,2,0x9f2cd6,3);line(17,5,10,2,0xff86ff)
+box(21,19,2,6,0xffd68f);box(19,21,6,2,0xffd68f)
+save('BossDusk')
+
+// Two-line arcade wordmark, with a stepped shadow and a bright top edge.
+canvas(310,130)
+const glyphs = {
+  O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16],
+  L:[16,16,16,16,16,16,31], A:[14,17,17,31,17,17,17],
+  B:[30,17,17,30,17,17,30], T:[31,4,4,4,4,4,4], E:[31,16,16,30,16,16,31]
+}
+function wordmark(word,y,scale,top,base){
+  for(const [dx,dy,pad,color] of [[1,6,3,0x070c20],[0,3,2,0x17365a],[0,0,2,0x070c20],[0,0,0,0]]){
+    let x=5
+    for(const ch of word){
+      if(ch===' '){x+=scale*3;continue}
+      glyphs[ch].forEach((bits,row)=>{
+        for(let j=0;j<5;j++)if(bits & (16>>j))
+          box(x+dx+j*scale-pad,y+dy+row*scale-pad,scale+2*pad,scale+2*pad,color||(row<4?top:base))
+      })
+      x+=6*scale
+    }
+  }
+}
+wordmark('OPP LAB',4,7,0xfff8df,0xffd8a0)
+wordmark('BATTLE',63,8,0x86ffdc,0x45d3c6)
+save('LabTitle')

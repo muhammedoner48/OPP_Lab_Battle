@@ -66,8 +66,8 @@ namespace OopLab
             ask = TextButton(chatWindow, "Ask", "Notlar kimde?", 773, 593, 241, () => Reply(true));
             wake = TextButton(chatWindow, "Wake", "Mert, uyandın mı?", 1028, 593, 300, () => Reply(false));
 
-            badge = Box(tabs[(int)LabApp.Chat].transform, "Unread", 148, 10, 32, 30, Mint);
-            count = Label(badge.transform, "Count", "", 0, 0, 32, 30, 16, Ink, true);
+            badge = Box(tabs[(int)LabApp.Chat].transform, "Unread", 150, 10, 27, 30, Mint);
+            count = Label(badge.transform, "Count", "", 0, 0, 27, 30, 16, Ink, true);
             count.alignment = TextAnchor.MiddleCenter;
             toast = Control(home, "Chat notification", 762, 26, 565, 102, () => open(LabApp.Chat));
             toast.image.color = new Color32(16, 42, 51, 249);
@@ -93,7 +93,7 @@ namespace OopLab
                 return;
             }
             image.texture = icons;
-            image.uvRect = new Rect((6 + (int)author) / 9f, 0, 1f / 9, 1);
+            image.uvRect = IconTile(6 + (int)author);
         }
 
         private void ShowChat(bool visible)

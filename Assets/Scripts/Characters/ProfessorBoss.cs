@@ -24,8 +24,10 @@ namespace OopLab
         public int WaypointCount => patrolWaypoints == null ? 0 : patrolWaypoints.Length;
         public bool IsUnderPressure => active && IsAlive && StudentNearby && !(state is StunnedByCodeState);
 
-        public void StartCourse(int health)
+        public bool Empowered { get; private set; }
+        public void StartCourse(int health, bool empowered = false)
         {
+            Empowered = empowered;
             StopPatrol(); WaypointIndex = 0; inspectionCooldown = 0;
             if (VisualController != null) { ResetHealth(health); BeginPatrol(); return; }
             if (WaypointCount > 0 && patrolWaypoints[0] != null) transform.position = patrolWaypoints[0].position;

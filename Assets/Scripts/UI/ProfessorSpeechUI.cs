@@ -4,13 +4,16 @@ using UnityEngine.UI;
 namespace OopLab
 {
     [DisallowMultipleComponent]
-    public sealed class ProfessorSpeechUI : MonoBehaviour
+    public sealed partial class ProfessorSpeechUI : MonoBehaviour
     {
         // Fixed line breaks keep the words already on screen still as the next letters appear.
         private const string Welcome = "Evet arkadaşlar, bu kadar anlatım yeterli.\n" +
             "Şimdi sıra sizde! Bakalım neler anlamışsınız,\n" +
             "neler anlamamışsınız.\n\n" +
             "Bu testi geçebileceğinizi sanmıyorum.\nUmarım beni yanıltırsınız!";
+        private const string Farewell = "Demek ki dersi dinleyenler de varmış...\n\n" +
+            "Açıkçası bu kadarını beklemiyordum,\narkadaşlar. Bakalım bir sonraki derste de\n" +
+            "bu kadar başarılı olabilecek misiniz?";
         private static readonly string[] Messages =
         {
             "Arkadaşlar, yapay zekâ kullanmayalım.",
@@ -31,9 +34,14 @@ namespace OopLab
         private int written, sent, nextMessage;
         private string line;
         private bool sideBubble;
+        private bool closing;
+        private ScreenShake framing;
+        private RectTransform mixer;
+        private Slider musicSlider, effectsSlider;
+        private Text musicLevel, effectsLevel;
 
         public bool InMenu { get; private set; }
-        internal bool IsSpeaking => InMenu || (bubble != null && bubble.gameObject.activeSelf);
+        internal bool IsSpeaking => InMenu || closing || (bubble != null && bubble.gameObject.activeSelf);
 
         internal void Initialize(CodingCombatController controller, QuizPanelUI quiz, RectTransform editor, LabAudio audio)
         {
@@ -58,7 +66,12 @@ namespace OopLab
             }
 
             menu = AlperDialogueLayout.Menu(canvas, sheet, out welcome, out introText, out finishText, out play);
-            soundButton = AlperDialogueLayout.SoundButton(welcome, out soundLabel);
+            BuildMainMenu();
+            soundButton = AlperDialogueLayout.SoundButton(settings, out soundLabel);
+            soundButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(58, -276);
+            mixer = AlperDialogueLayout.VolumeControls(settings, out musicSlider, out effectsSlider,
+                out musicLevel, out effectsLevel);
+            mixer.anchoredPosition = new Vector2(58, -139);
             bubble = AlperDialogueLayout.Reminder(canvas, sheet, out reminderText);
             bubble.gameObject.SetActive(false);
             play.gameObject.SetActive(false);
@@ -72,16 +85,27 @@ namespace OopLab
         private void OnEnable()
         {
             if (InMenu && menu != null) ResumeMenu();
+            else if (combat != null && menu != null) ListenForFarewell();
         }
         private void ResumeMenu()
         {
             Time.timeScale = 0;
+            BindMainMenu(true);
             finishText.onClick.AddListener(FinishIntroduction);
             play.onClick.AddListener(StartGame);
             soundButton.onClick.AddListener(effects.Toggle);
+            musicSlider.SetValueWithoutNotify(effects.MusicVolume);
+            effectsSlider.SetValueWithoutNotify(effects.EffectsVolume);
+            musicLevel.text = Percent(effects.MusicVolume);
+            effectsLevel.text = Percent(effects.EffectsVolume);
+            musicSlider.onValueChanged.AddListener(AdjustMusic);
+            effectsSlider.onValueChanged.AddListener(AdjustEffects);
             effects.MuteChanged += ShowMute;
             ShowMute(effects.Muted);
         }
+        private static string Percent(float volume) => "%" + Mathf.RoundToInt(volume * 100);
+        private void AdjustMusic(float value) { musicLevel.text = Percent(value); effects.SetMusic(value); }
+        private void AdjustEffects(float value) { effectsLevel.text = Percent(value); effects.SetEffects(value); }
         private void ShowMute(bool muted)
         {
             soundLabel.text = muted ? "Ses kapalı   [F8]" : "Ses açık   [F8]";
@@ -90,13 +114,23 @@ namespace OopLab
         private void OnDisable()
         {
             if (InMenu && menu != null) LeaveMenu();
+            if (combat != null)
+            {
+                combat.FarewellStarted -= OpenFarewell;
+                combat.TransitionStarted -= CloseFarewell;
+                combat.StageChanged -= RestoreStatus;
+            }
+            if (closing) CloseFarewell(null);
         }
         private void LeaveMenu()
         {
             Time.timeScale = originalSpeed;
+            BindMainMenu(false);
             finishText.onClick.RemoveListener(FinishIntroduction);
             play.onClick.RemoveListener(StartGame);
             soundButton.onClick.RemoveListener(effects.Toggle);
+            musicSlider.onValueChanged.RemoveListener(AdjustMusic);
+            effectsSlider.onValueChanged.RemoveListener(AdjustEffects);
             effects.MuteChanged -= ShowMute;
         }
 
@@ -115,9 +149,62 @@ namespace OopLab
             InMenu = false;
             menu.gameObject.SetActive(false);
             effects.BeginGame();
+            ListenForFarewell();
             if (status != null) status.gameObject.SetActive(true);
             if (open != null) open.gameObject.SetActive(true);
             NewQuestion();
+        }
+
+        private void ListenForFarewell()
+        {
+            combat.FarewellStarted += OpenFarewell;
+            combat.TransitionStarted += CloseFarewell;
+            combat.StageChanged += RestoreStatus;
+        }
+        private void RestoreStatus(CourseLevel stage)
+        {
+            if (status != null && !InMenu) status.gameObject.SetActive(true);
+        }
+        private void OpenFarewell()
+        {
+            closing = true;
+            terminal.Hide();
+            NewQuestion();
+            if (status != null) status.gameObject.SetActive(false);
+            framing = FindAnyObjectByType<ScreenShake>();
+            if (framing != null) framing.FocusSpeaker(combat.Professor.transform);
+            soundButton.gameObject.SetActive(false);
+            mixer.gameObject.SetActive(false);
+            menu.SetAsLastSibling();
+            menu.GetComponent<Image>().color = new Color32(4, 10, 24, 86);
+            introText.text = "";
+            written = 0; nextLetter = .65f;
+            finishText.interactable = true;
+            finishText.onClick.AddListener(FinishFarewell);
+            play.gameObject.SetActive(false);
+            play.GetComponentInChildren<Text>(true).text = "OOP 2’ye geç";
+            play.onClick.AddListener(combat.ContinueToNextCourse);
+            menu.gameObject.SetActive(true);
+            Fit();
+        }
+        private void FinishFarewell()
+        {
+            introText.text = Farewell;
+            written = Farewell.Length;
+            remaining = 5f;
+            finishText.interactable = false;
+            play.gameObject.SetActive(true);
+            play.Select();
+        }
+        private void CloseFarewell(string message)
+        {
+            if (!closing) return;
+            closing = false;
+            if (framing != null) framing.FocusSpeaker(null);
+            finishText.onClick.RemoveListener(FinishFarewell);
+            if (combat != null) play.onClick.RemoveListener(combat.ContinueToNextCourse);
+            menu.gameObject.SetActive(false);
+            if (message == null && status != null) status.gameObject.SetActive(true);
         }
 
         internal void NewQuestion()
@@ -129,8 +216,18 @@ namespace OopLab
 
         private void LateUpdate()
         {
+            if (closing)
+            {
+                if (written < Farewell.Length)
+                {
+                    if (Type(introText, Farewell, Time.deltaTime)) FinishFarewell();
+                }
+                else if ((remaining -= Time.deltaTime) <= 0) combat.ContinueToNextCourse();
+                return;
+            }
             if (InMenu)
             {
+                if (mainScreen.gameObject.activeSelf) return;
                 if (written < Welcome.Length && Type(introText, Welcome, Mathf.Min(.1f, Time.unscaledDeltaTime)))
                     FinishIntroduction();
                 return;
@@ -181,9 +278,16 @@ namespace OopLab
         {
             if (welcome == null || bubble == null) return;
             var area = canvas.rect;
+            FitMainMenu(area.size);
             float size = Mathf.Min(1, (area.width - 56) / welcome.rect.width, (area.height - 52) / welcome.rect.height);
             welcome.localScale = Vector3.one * Mathf.Max(.1f, size);
-            float free = area.height - window.rect.height * window.localScale.y - window.anchoredPosition.y;
+            if (closing)
+            {
+                float scale = Mathf.Min(size, area.height * .42f / welcome.rect.height);
+                welcome.localScale = Vector3.one * Mathf.Max(.1f, scale);
+                welcome.anchoredPosition = Vector2.down * (area.height * .46f - welcome.rect.height * scale * .5f);
+            }
+            float free = area.height - (window.rect.height + TerminalEditorLayout.Rim) * window.localScale.y - window.anchoredPosition.y;
             const float top = 102;
             bool side = free - top < 104;
             if (side != sideBubble)
@@ -193,7 +297,7 @@ namespace OopLab
             }
             if (side)
             {
-                float gap = (area.width - window.rect.width * window.localScale.x) * .5f;
+                float gap = (area.width - (window.rect.width + 2 * TerminalEditorLayout.Rim) * window.localScale.x) * .5f;
                 float scale = Mathf.Min(1, (gap - 24) / bubble.rect.width, (area.height - top - 24) / bubble.rect.height);
                 bubble.localScale = Vector3.one * Mathf.Max(.1f, scale);
                 bubble.anchoredPosition = new Vector2((gap - area.width) * .5f, (area.height * .5f - free) * .5f);

@@ -77,19 +77,20 @@ namespace OopLab
         private void BossHealth(int hp, int max)
         {
             if (bossFill != null) bossFill.fillAmount = max > 0 ? (float)hp / max : 0;
-            if (bossLabel != null) bossLabel.text = (combat.Stage == CourseLevel.OOP1 ? "Alper Gülbe" : "OOP 2 Hocası") +
+            if (bossLabel != null) bossLabel.text = (combat.Stage == CourseLevel.OOP1 ? "Alper Gülbe" : "Alper Gülbe II") +
                 "     " + hp + " / " + max;
         }
         private static string Multiplier(float value) => "x" + value.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR"));
         private void Combo(float value)
         {
-            if (combat.IsShowingAttack) value = combat.AttackMultiplier;
+            if (combat.IsShowingAttack && combat.LastAnswerCorrect) value = combat.AttackMultiplier;
             if (comboLabel != null) comboLabel.text = "KOMBO  " + Multiplier(value);
             bar?.Combo(value);
         }
         private void Stage(CourseLevel stage)
         {
             if (transitionPanel != null) transitionPanel.SetActive(false);
+            if (bossFill != null) bossFill.color = stage == CourseLevel.OOP2 ? DuskAura.Violet : TerminalEditorLayout.Error;
             BossHealth(combat.Professor.CurrentHealth, combat.Professor.MaxHealth); Difficulty(combat.DifficultyLevel);
         }
         private void Difficulty(int level)
@@ -107,9 +108,9 @@ namespace OopLab
             if (endTitle != null)
             {
                 endTitle.color = won ? TerminalEditorLayout.Mint : TerminalEditorLayout.Error;
-                endTitle.text = won ? "DERSLER GEÇİLDİ!" : "BÜTÜNLEME ZAMANI!";
+                endTitle.text = won ? "OOP 2 GEÇİLDİ!" : "BÜTÜNLEME ZAMANI!";
             }
-            if (endMessage != null) endMessage.text = won ? "OOP 2 ön izlemesi tamamlandı. Yeni dersler yakında!" :
+            if (endMessage != null) endMessage.text = won ? "Alper Hoca’nın ikinci sınavını geçtin. Final dersi OOP 3 henüz açılmadı." :
                 "Motivasyonun tükendi. Biraz çalışıp yeniden dene.";
         }
         public void Restart()

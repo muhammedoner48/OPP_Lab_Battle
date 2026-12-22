@@ -147,7 +147,7 @@ public sealed class HocaVolta : MonoBehaviour
         Vector3 offset = el != null ? el.localPosition : new Vector3(0.45f, 0.65f, 0);
         offset.x = Mathf.Abs(offset.x) * (sprite.flipX ? -1 : 1);
         var pear = Instantiate(armutPrefab, transform.TransformPoint(offset), Quaternion.identity);
-        pear.Initialize(victim, attackDamage);
+        pear.Initialize(victim, attackDamage, empowered: boss != null && boss.Empowered);
     }
     public bool ReceiveCodeAttack(Vector3 origin, int damage, float multiplier, CodeEffect effect = CodeEffect.Normal)
     {

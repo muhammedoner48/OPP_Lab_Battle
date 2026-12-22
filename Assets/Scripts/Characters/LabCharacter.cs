@@ -22,6 +22,15 @@ namespace OopLab
             HealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        public int RestoreHealth(int amount)
+        {
+            if (!IsAlive || amount <= 0) return 0;
+            int restored = Mathf.Min(maxHealth - CurrentHealth, amount);
+            CurrentHealth += restored;
+            if (restored > 0) HealthChanged?.Invoke(CurrentHealth, maxHealth);
+            return restored;
+        }
+
         public virtual void TakeDamage(int amount)
         {
             if (!IsAlive || amount <= 0) return;

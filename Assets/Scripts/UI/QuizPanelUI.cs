@@ -140,7 +140,6 @@ namespace OopLab
             desktop.Show(app);
             codeInput.interactable = desktop.InWorkspace;
             if (!desktop.InWorkspace) return;
-            editor.SetEditorMode(app == LabApp.Editor);
             RequestFocus();
         }
 
@@ -149,7 +148,7 @@ namespace OopLab
             float opacity = Mathf.SmoothStep(0, 1, fraction);
             visibility.alpha = opacity;
             visibility.interactable = visibility.blocksRaycasts = fraction >= 1;
-            window.anchoredPosition = new Vector2(0, Mathf.Lerp(-110, 18, opacity));
+            window.anchoredPosition = new Vector2(0, Mathf.Lerp(-110, editor.BottomOffset, opacity));
         }
 
         private void EnsureDesktop()
@@ -200,11 +199,7 @@ namespace OopLab
             caret = anchor = 0;
             codeInput.SetTextWithoutNotify("");
             editor.Present(q);
-            if (desktop != null)
-            {
-                desktop.Present(q);
-                editor.SetEditorMode(desktop.Active == LabApp.Editor);
-            }
+            desktop?.Present(q);
             if (q.Kind == QuestionKind.Debug)
             {
                 for (int i = 2; i > 0; i--)
@@ -289,7 +284,10 @@ namespace OopLab
                 editor.Feedback.text = "Yanıt alanı boş. Göndermeden önce yanıtını yaz.";
                 RequestFocus(); return;
             }
-            combat.SubmitCode(codeInput.text, selection, true);
+            // Review replaces the input with the example before SubmitCode returns.
+            string submitted = codeInput.text;
+            if (combat.SubmitCode(submitted, selection, true) && !combat.LastAnswerCorrect)
+                desktop?.RecordMistake(shown, submitted, selection);
         }
         private void Resolved(bool correct, int damage, string message)
         {

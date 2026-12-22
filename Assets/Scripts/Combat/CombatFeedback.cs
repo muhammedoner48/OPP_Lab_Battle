@@ -12,6 +12,8 @@ namespace OopLab
         [SerializeField] private Sprite blastSprite;
         [SerializeField] private Font font;
         private Transform marker, shadow;
+        private DuskAura aura;
+        private bool revealing;
         private void Start()
         {
             if (LabArt.Player == null) return;
@@ -27,6 +29,17 @@ namespace OopLab
         }
         private void LateUpdate()
         {
+            bool reveal = combat.IsTransitioning && !combat.IsGivingFarewell;
+            if (reveal != revealing)
+            {
+                revealing = reveal;
+                if (screenShake != null) screenShake.FocusSpeaker(reveal ? combat.Professor.transform : null);
+            }
+            if (reveal || combat.Stage == CourseLevel.OOP2)
+            {
+                aura ??= new DuskAura(transform);
+                aura.Step(combat.Professor.transform.position, combat.DifficultyLevel, reveal);
+            }
             if (marker == null) return;
             marker.gameObject.SetActive(!combat.IsShowingAttack && !combat.IsFinished && !combat.IsTransitioning);
             marker.localPosition = new Vector3(-1.1f + .075f * Mathf.Sin(Time.time * 3.7f), 0, 0);

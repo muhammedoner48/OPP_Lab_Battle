@@ -69,8 +69,8 @@ namespace OopLab
 
             var transition = Card(parent, "Stage change", 0, 0, 920, 122, Mint);
             transition.anchorMin = transition.anchorMax = transition.pivot = new Vector2(.5f, .5f);
-            transition.anchoredPosition = Vector2.zero;
-            result = Label(transition, "Stage title", 24, 10, 872, 102, 26, Mint, TextAnchor.MiddleCenter);
+            transition.anchoredPosition = Vector2.down * 145;
+            result = Label(transition, "Stage title", 24, 10, 872, 102, 26, new Color32(245, 188, 255, 255), TextAnchor.MiddleCenter);
             Transition = transition.gameObject;
             Transition.SetActive(false);
             Resize();

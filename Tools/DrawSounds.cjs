@@ -77,3 +77,56 @@ for (const [start,duration] of [[0,.17],[.22,.09],[.36,.2],[.64,.12],[.81,.14]])
   }
 }
 write('Chalk',chalk)
+
+// Original eight-bar electric piano loops. Wrap note tails around the loop point.
+function score(name, bpm, chords, tune, lesson = false, once = false) {
+  const beat = 60/bpm, data = new Float32Array(Math.round(rate*beat*4*chords.length))
+  function note(key, start, length, gain, bell = false) {
+    const hz = 440*2**((key-69)/12), off = Math.round(start*beat*rate)
+    const duration = length*beat
+    for(let i=0;i<duration*rate;i++){
+      const t = i/rate, p = tau*hz*t, index = off+i
+      if(once && index>=data.length) break
+      const env = Math.min(1,t/.014,(duration-t)/.15)*Math.exp(-(bell?3.4:1.45)*t/duration)
+      data[index%data.length] += gain*env*(Math.sin(p+.38*Math.exp(-6*t)*Math.sin(2*p))
+        + (bell?.27:.09)*Math.sin(2.002*p)+.045*Math.sin(3*p))
+    }
+  }
+  chords.forEach(([bass,...voicing],bar)=>{
+    const b = bar*4
+    note(bass,b,3.8,.21)
+    voicing.forEach((key,i)=>note(key,b+i*.045,4.5,.085))
+    if(!lesson && !once) {
+      note(bass+12,b+2.5,1.35,.12)
+      note(voicing[1],b+1.5,.72,.075,true)
+    }
+    tune[bar].forEach(([at,key,len])=>note(key,b+at,len,.24,true))
+  })
+  if(once) for(let i=0;i<rate*.35;i++) data[data.length-1-i]*=i/(rate*.35)
+  write(name,data)
+}
+const harmony = [[41,57,60,64],[43,55,59,62],[40,55,59,64],[45,55,60,64],
+  [38,53,57,60],[43,53,59,62],[36,52,55,59],[36,52,57,62]]
+score('Welcome',96,harmony,[
+  [[0,69,1.4],[1,72,1],[1.75,76,2.2]],[[.5,74,1.7],[2,71,1],[3,67,1.4]],
+  [[0,64,2],[2,67,1],[2.75,71,1.2]],[[0,72,2.8],[3.5,69,.6]],
+  [[0,65,1.5],[1,69,1.5],[2,72,2.3]],[[.5,71,1.2],[1.5,69,1],[2.5,67,2]],
+  [[0,64,1.5],[1,67,1],[2,72,2.6]],[[1,69,1.5],[2.5,67,1.4]]])
+score('Study',72,harmony,[
+  [[1.5,64,2.6]],[],[[.5,67,2.2],[2.5,64,1.5]],[[1,60,2.5]],
+  [],[[2,62,2.7]],[[1,64,2],[3,67,1.8]],[]],true)
+score('NextCourse',144,[[41,57,60,64],[36,55,60,64]],
+  [[[0,65,1],[1,69,1],[1.5,72,1],[2.5,74,1.5]],[[0,76,2],[1,79,3]]],false,true)
+write("Dusk",require("./Dusk.cjs")(rate))
+
+const keys = new Float32Array(Math.round(rate*.69))
+for(const start of [0,.09,.23,.46,.54]){
+  const pitch=580+start*390
+  for(let j=0;j<rate*.058;j++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const t=j/rate
+    keys[Math.round(start*rate)+j] = Math.min(1,t/.001)*Math.exp(-99*t)*
+      (.36*(seed/2147483648-1)+.45*Math.sin(tau*pitch*t)+.22*Math.sin(tau*213*t))
+  }
+}
+write('Keys',keys)

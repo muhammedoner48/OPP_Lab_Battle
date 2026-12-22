@@ -34,7 +34,7 @@ namespace OopLab
         private static int Slot(CodingQuestionSO q) =>
             q.Effect == CodeEffect.Normal ? ((int)q.CourseLevel * 100 + q.DifficultyLevel) * 4 + (int)q.Kind :
             EffectSlot + (int)q.Effect;
-        private int streak;
+        private int charge;
         private bool started;
         private bool accepting;
         public StudentPlayer Student => student;
@@ -42,13 +42,15 @@ namespace OopLab
         public CodingQuestionSO CurrentQuestion { get; private set; }
         public CourseLevel Stage { get; private set; }
         public int DifficultyLevel { get; private set; } = 1;
-        public string BossName => Stage == CourseLevel.OOP1 ? "Alper Gülbe (OOP 1)" : "OOP 2 Boss (Yakında / Stage 2)";
-        public string SpeakerName => Stage == CourseLevel.OOP1 ? "Alper Hoca" : "OOP 2 Hocası";
+        public string BossName => Stage == CourseLevel.OOP1 ? "Alper Gülbe (OOP 1)" : "Alper Gülbe (OOP 2)";
+        public string SpeakerName => "Alper Hoca";
         public string ProfessorPrompt => SpeakerName + ": " + (CurrentQuestion != null ? CurrentQuestion.QuestionPrompt : "Ders hazırlanıyor...");
-        public float ComboMultiplier => 1f + Mathf.Min(streak, 8) * 0.25f;
+        public float ComboMultiplier => CombatBalance.Multiplier(charge);
         public bool LastHitCritical { get; private set; }
         public bool IsFinished { get; private set; }
         public bool IsTransitioning { get; private set; }
+        public bool IsGivingFarewell { get; private set; }
+        internal event Action FarewellStarted;
         public bool AcceptingAnswers => accepting && !IsFinished && !IsTransitioning;
         public event Action<CodingQuestionSO> QuestionChanged;
         public event Action<float> ComboChanged;
@@ -74,7 +76,7 @@ namespace OopLab
         {
             var valid = new List<CodingQuestionSO>(); var present = new HashSet<int>();
             if (questions != null) foreach (var q in questions)
-                if (q != null && q.IsValid && q.DifficultyLevel <= SampleQuestionFactory.MaxDifficulty(q.CourseLevel))
+                if (q != null && q.IsValid && !(q.CourseLevel == CourseLevel.OOP2 && q.name.StartsWith("ML_OOP2_", StringComparison.Ordinal)))
                 { valid.Add(q); present.Add(Slot(q)); }
             var missing = new HashSet<int>();
             foreach (CodeEffect effect in Enum.GetValues(typeof(CodeEffect)))
@@ -82,7 +84,7 @@ namespace OopLab
                     missing.Add(EffectSlot + (int)effect);
             for (int stage = 0; stage < 2; stage++)
                 for (int level = 1; level <= SampleQuestionFactory.MaxDifficulty((CourseLevel)stage); level++)
-                    for (int kind = 0; kind < (stage == 0 ? 4 : 1); kind++)
+                    for (int kind = 0; kind < 4; kind++)
                     {
                         int slot = (stage * 100 + level) * 4 + kind;
                         if (!present.Contains(slot)) missing.Add(slot);
@@ -115,12 +117,29 @@ namespace OopLab
         }
         private void StartStage(CourseLevel stage)
         {
-            Stage = stage; DifficultyLevel = 1; streak = 0; IsTransitioning = false;
+            Stage = stage; DifficultyLevel = 1; charge = 0; IsTransitioning = false;
             CurrentQuestion = null; lastQuestion = null; reviewing = false;
-            if (stage == CourseLevel.OOP1) route = ShuffleRoute();
-            professor.StartCourse(SampleQuestionFactory.BossHealth(stage));
+            route = stage == CourseLevel.OOP1 ? ShuffleRoute() : SecondCourseRoute();
+            professor.StartCourse(SampleQuestionFactory.BossHealth(stage), stage == CourseLevel.OOP2);
             StageChanged?.Invoke(Stage); DifficultyChanged?.Invoke(DifficultyLevel); ComboChanged?.Invoke(ComboMultiplier);
             NextQuestion();
+        }
+        private static QuestionKind[] SecondCourseRoute()
+        {
+            // Seven written challenges, three outputs, three debugging tasks and one completion.
+            var order = new QuestionKind[SampleQuestionFactory.MaxDifficulty(CourseLevel.OOP2)];
+            var mixed = new[] { QuestionKind.Output, QuestionKind.Debug, QuestionKind.Complete,
+                QuestionKind.Output, QuestionKind.Debug, QuestionKind.Output, QuestionKind.Debug };
+            for (int i = 0; i < mixed.Length; i++)
+            {
+                int pick = UnityEngine.Random.Range(i, mixed.Length);
+                (mixed[i], mixed[pick]) = (mixed[pick], mixed[i]);
+                order[i * 2] = mixed[i];
+                order[i * 2 + 1] = QuestionKind.Write;
+            }
+            // Reserve week three for implementing a queue and week fourteen for the full class.
+            (order[2], order[3]) = (order[3], order[2]);
+            return order;
         }
         private QuestionKind[] ShuffleRoute()
         {
@@ -172,7 +191,15 @@ namespace OopLab
         {
             if (!started || IsFinished) return;
             if (IsTransitioning)
-            { nextQuestionDelay -= dt; if (nextQuestionDelay <= 0) StartStage(CourseLevel.OOP2); return; }
+            {
+                nextQuestionDelay -= dt;
+                if (nextQuestionDelay <= 0)
+                {
+                    if (IsGivingFarewell) ContinueToNextCourse();
+                    else StartStage(CourseLevel.OOP2);
+                }
+                return;
+            }
             if (IsShowingAttack)
             {
                 nextQuestionDelay -= dt;
@@ -216,19 +243,20 @@ namespace OopLab
             LastAnswerCorrect = correct;
             AttackMultiplier = correct ? ComboMultiplier : 1f;
             LastHitCritical = correct && AttackMultiplier >= 2f;
-            int damage = correct ? Mathf.RoundToInt(CurrentQuestion.BaseDamage * AttackMultiplier) : mistakeDamage;
+            int damage = correct ? Mathf.RoundToInt(CurrentQuestion.BaseDamage * AttackMultiplier) :
+                CombatBalance.MistakeCost(Stage, DifficultyLevel, mistakeDamage);
             totalDamage = damage;
             ShotNumber = 0;
             ActiveEffect = correct ? CurrentQuestion.Effect : CodeEffect.Normal;
             IsShowingAttack = Application.isPlaying && professor.VisualController != null;
             struck = false;
             impactTimer = 7f; // Safety if a projectile expires without reaching a target.
+            charge = CombatBalance.NextCharge(charge, correct);
             if (correct)
             {
-                streak++; DifficultyLevel = Mathf.Min(DifficultyLevel + 1, SampleQuestionFactory.MaxDifficulty(Stage));
+                DifficultyLevel = Mathf.Min(DifficultyLevel + 1, SampleQuestionFactory.MaxDifficulty(Stage));
                 DifficultyChanged?.Invoke(DifficultyLevel);
             }
-            else streak = 0;
             ComboChanged?.Invoke(ComboMultiplier);
             AnswerResolved?.Invoke(correct, damage, correct ?
                 (LastHitCritical ? "KRİTİK! " : "DOĞRU! ") + CurrentQuestion.Explanation : failure + CurrentQuestion.Explanation);
@@ -245,9 +273,9 @@ namespace OopLab
             { Debug.LogError("Bu aşama ve zorluk için geçerli soru bulunamadı.", this); enabled = false; return; }
             bool enteringLevel = lastQuestion == null || lastQuestion.DifficultyLevel != DifficultyLevel;
             if (enteringLevel) seenAtLevel.Clear();
-            if (Stage == CourseLevel.OOP1 && enteringLevel)
+            if (enteringLevel)
             {
-                route ??= ShuffleRoute();
+                route ??= Stage == CourseLevel.OOP1 ? ShuffleRoute() : SecondCourseRoute();
                 QuestionKind target = route[DifficultyLevel - 1];
                 if (candidates.Exists(q => q.Effect != CodeEffect.Normal))
                     candidates.RemoveAll(q => q.Effect == CodeEffect.Normal);
@@ -266,8 +294,27 @@ namespace OopLab
         {
             if (IsFinished || IsTransitioning || IsShowingAttack) return;
             if (Stage == CourseLevel.OOP2) { Finish(true); return; }
-            accepting = false; IsTransitioning = true; nextQuestionDelay = transitionDelay;
-            TransitionStarted?.Invoke("Alper Gülbe Dersi Geçildi! OOP 2 Boss'una Geçiliyor...");
+            accepting = false; IsTransitioning = true;
+            IsGivingFarewell = FarewellStarted != null;
+            if (IsGivingFarewell)
+            {
+                nextQuestionDelay = 22f; // Fallback if the dialogue is removed mid-scene.
+                FarewellStarted.Invoke();
+            }
+            else ShowTransition();
+        }
+        internal void ContinueToNextCourse()
+        {
+            if (!IsGivingFarewell) return;
+            IsGivingFarewell = false;
+            ShowTransition();
+        }
+        private void ShowTransition()
+        {
+            nextQuestionDelay = transitionDelay;
+            int recovered = student.RestoreHealth(CombatBalance.CourseRecovery);
+            string bonus = recovered > 0 ? $"    +{recovered} motivasyon" : "";
+            TransitionStarted?.Invoke("Alper Gülbe’nin ilk dersini geçtin!" + bonus + "\nOOP 2   /   İkinci tur başlıyor");
         }
         private void Lose() { if (!IsShowingAttack) Finish(false); }
         private void Finish(bool won)

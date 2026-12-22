@@ -11,7 +11,7 @@ namespace OopLab
         public const int MaxCodeLength = 2000;
         private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(50);
         private static readonly Regex Lexer = new Regex(
-            @"/\*[\s\S]*?\*/|""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%&\-]",
+            @"//[^\r\n]*|/\*[\s\S]*?\*/|""(?:\\.|[^""\\])*""|@?[\p{L}_][\p{L}\p{N}_]*|\d+(?:\.\d+)?[mMdDfF]?|\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|=>|&&|\|\||[{}()\[\];:.,=+*/<>!?%&^\-]",
             RegexOptions.CultureInvariant, Timeout);
         private static readonly Dictionary<string, Regex> Cache = new Dictionary<string, Regex>();
         public static bool TryNormalize(string code, out string normalized)
@@ -27,7 +27,8 @@ namespace OopLab
                     if (match.Value.StartsWith("\"") && (match.Value.IndexOf('\r') >= 0 || match.Value.IndexOf('\n') >= 0)) return false;
                     for (int i = end; i < match.Index; i++) if (!char.IsWhiteSpace(code[i])) return false;
                     end = match.Index + match.Length;
-                    if (!match.Value.StartsWith("/*", StringComparison.Ordinal)) tokens.Add(match.Value);
+                    if (!match.Value.StartsWith("/*", StringComparison.Ordinal) &&
+                        !match.Value.StartsWith("//", StringComparison.Ordinal)) tokens.Add(match.Value);
                 }
                 for (int i = end; i < code.Length; i++) if (!char.IsWhiteSpace(code[i])) return false;
             }
@@ -46,7 +47,7 @@ namespace OopLab
             if (Cache.TryGetValue(pattern, out Regex result)) return result;
             try { result = new Regex(@"\A(?:" + pattern + @")\z", RegexOptions.CultureInvariant, Timeout); }
             catch (ArgumentException) { return null; }
-            if (Cache.Count >= 256) Cache.Clear();
+            if (Cache.Count >= 1024) Cache.Clear();
             Cache[pattern] = result; return result;
         }
         public static bool ArePatternsValid(string[] patterns)
@@ -66,13 +67,24 @@ namespace OopLab
                     if (string.Equals(actual, output, StringComparison.Ordinal)) return true;
                 return false;
             }
-            if (question.Kind == QuestionKind.Complete)
-            {
-                code = code.Trim();
-                if (code.EndsWith(";") && question.CodeSnippet?.Contains("___;") == true)
-                    code = code.Substring(0, code.Length - 1);
-            }
             if (!TryNormalize(code, out string normalized)) return false;
+            if (question.Kind == QuestionKind.Complete && question.CodeSnippet != null)
+            {
+                // Compare the entire filled line or listing, never just a matching substring.
+                string snippet = question.CodeSnippet;
+                foreach (string line in snippet.Split('\n'))
+                {
+                    if (!line.Contains("___")) continue;
+                    foreach (string example in question.AcceptedExamples ?? Array.Empty<string>())
+                    {
+                        if (string.IsNullOrWhiteSpace(example)) continue;
+                        if (TryNormalize(line.Replace("___", example), out string filled) && filled == normalized) return true;
+                        if (TryNormalize(snippet.Replace("___", example), out filled) && filled == normalized) return true;
+                    }
+                }
+                if (normalized.EndsWith(" ;", StringComparison.Ordinal) && snippet.Contains("___;"))
+                    normalized = normalized.Substring(0, normalized.Length - 2);
+            }
             foreach (string pattern in question.ValidationPatterns)
             {
                 var regex = Compile(pattern);

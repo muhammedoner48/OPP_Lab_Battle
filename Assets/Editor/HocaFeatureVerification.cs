@@ -49,6 +49,9 @@ public static class HocaFeatureVerification
                 {
                     var welcome = quiz.transform.Find("Start menu/Welcome");
                     if (welcome == null) return;
+                    var start = quiz.transform.Find("Start menu/Main screen/Navigation/Options/Play");
+                    if (start != null && start.gameObject.activeInHierarchy)
+                        start.GetComponent<Button>().onClick.Invoke();
                     var play = welcome.Find("Start").GetComponent<Button>();
                     if (!play.gameObject.activeSelf) return;
                     student.UseTerminal();
@@ -80,7 +83,7 @@ public static class HocaFeatureVerification
             {
                 if (mover.IsBusy) Require(Vector3.Distance(mover.transform.position, SessionState.GetVector3(Key + "position", Vector3.zero)) < 0.03f, "Saldırırken hoca yürüdü.");
                 if (student.CurrentHealth == SessionState.GetInt(Key + "studentHP", 0)) return;
-                Require(student.CurrentHealth == SessionState.GetInt(Key + "studentHP", 0) - 18, "Armut birden fazla hasar verdi.");
+                Require(student.CurrentHealth == SessionState.GetInt(Key + "studentHP", 0) - 14, "İlk seviyede armut 14 hasar vermeli.");
                 Require(mover.PearsThrown == SessionState.GetInt(Key + "throws", 0) + 1, "Saldırıda birden fazla armut üretildi.");
                 if (mover.IsBusy) return;
                 var combat = UnityEngine.Object.FindAnyObjectByType<CodingCombatController>();

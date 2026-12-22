@@ -5,7 +5,7 @@ using static OopLab.TerminalEditorLayout;
 namespace OopLab
 {
     // Both panels use the same portrait and pixel lettering from the supplied reference.
-    internal static class AlperDialogueLayout
+    internal static partial class AlperDialogueLayout
     {
         private static readonly Color Navy = new Color32(24, 38, 65, 255);
         private static readonly Color Rim = new Color32(77, 107, 146, 255);
@@ -46,6 +46,36 @@ namespace OopLab
             label.color = Ink; label.text = "Başla";
             Box(face.transform, "Base", 0, 61, 280, 5, new Color32(38, 156, 140, 255));
             return overlay;
+        }
+
+        public static RectTransform VolumeControls(RectTransform group, out Slider music, out Slider effects,
+            out Text musicLabel, out Text effectsLabel)
+        {
+            var controls = Place(group, "Volume", 0, 320, 408, 84);
+            music = AddSlider("Müzik", 0, out musicLabel);
+            effects = AddSlider("Efekt", 44, out effectsLabel);
+            return controls;
+
+            Slider AddSlider(string title, int y, out Text value)
+            {
+                var row = Box(controls, title, 0, y, 408, 40, Navy);
+                var caption = Label(row.transform, "Title", 14, 0, 90, 40, 19);
+                caption.text = title;
+                caption.alignment = TextAnchor.MiddleLeft;
+                value = Label(row.transform, "Value", 330, 0, 62, 40, 18);
+                value.alignment = TextAnchor.MiddleRight;
+                var track = Box(row.transform, "Track", 106, 16, 216, 8, Rim);
+                var fill = Box(track.transform, "Level", 0, 0, 0, 0, Mint);
+                var knob = Box(track.transform, "Handle", 0, 0, 12, 14, White);
+                knob.rectTransform.pivot = Vector2.one * .5f;
+                var touch = Box(row.transform, "Slider", 99, 0, 230, 40, Color.clear);
+                touch.raycastTarget = true;
+                var slider = touch.gameObject.AddComponent<Slider>();
+                slider.targetGraphic = knob;
+                slider.fillRect = fill.rectTransform;
+                slider.handleRect = knob.rectTransform;
+                return slider;
+            }
         }
 
         public static Button SoundButton(RectTransform group, out Text label)

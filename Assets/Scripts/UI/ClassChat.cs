@@ -64,6 +64,8 @@ namespace OopLab
             if (course != CourseLevel.OOP2 || secondCourse) return;
             secondCourse = true;
             Queue(Author.Deniz, "OOP 2’ye geldik. Dışarıda güneş batmış bile.");
+            Queue(Author.Mert, "Hocanın etrafındaki mor ışıkları siz de görüyor musunuz?");
+            Queue(Author.Ece, "Koleksiyonlardan başlıyoruz. Kuyrukta ilk gelen, yığında son gelen çıkar.");
         }
 
         public void Read() => Unread = 0;

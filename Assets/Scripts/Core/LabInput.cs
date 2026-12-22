@@ -25,6 +25,7 @@ namespace OopLab
 #else
             bool open = false, close = false;
 #endif
+            if (close && quiz.InMenu) { quiz.GetComponent<ProfessorSpeechUI>()?.BackToMenu(); return; }
             if (close) { quiz.Hide(); return; }
             if (quiz.IsOpen) return;
             if (open) student.UseTerminal();

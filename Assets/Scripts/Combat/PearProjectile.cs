@@ -26,7 +26,8 @@ namespace OopLab
             return multiplier >= 2f ? new Color(1, .82f, .27f) : TerminalEditorLayout.Mint;
         }
 
-        public void Initialize(LabCharacter destination, int amount, float multiplier = 1f, CodeEffect effect = CodeEffect.Normal)
+        public void Initialize(LabCharacter destination, int amount, float multiplier = 1f, CodeEffect effect = CodeEffect.Normal,
+            bool empowered = false)
         {
             target = destination;
             damage = Mathf.Max(0, amount);
@@ -42,16 +43,16 @@ namespace OopLab
             circle.radius *= transform.localScale.x / visualScale;
             transform.localScale = Vector3.one * visualScale;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            var alternate = effect == CodeEffect.IcePear ? LabArt.IcePear :
+            var alternate = empowered ? DuskAura.Pear : effect == CodeEffect.IcePear ? LabArt.IcePear :
                 effect == CodeEffect.FirePear ? LabArt.FirePear : null;
             if (alternate != null) GetComponent<SpriteRenderer>().sprite = alternate;
-            Color tint = target is StudentPlayer ? TerminalEditorLayout.Error : Tint(effect, multiplier);
+            Color tint = empowered ? DuskAura.Violet : target is StudentPlayer ? TerminalEditorLayout.Error : Tint(effect, multiplier);
             for (int i = 0; i < trail.Length; i++)
             {
                 float fraction = 1f - i / (float)trail.Length;
                 var spark = LabArt.Layer(transform, "Pear trail", LabArt.Pixel, 29, Vector3.zero);
                 var color = alternate == null ? tint : Color.Lerp(tint,
-                    effect == CodeEffect.IcePear ? Color.white : Color.yellow, fraction * .8f);
+                    empowered ? new Color32(255, 145, 223, 255) : effect == CodeEffect.IcePear ? Color.white : Color.yellow, fraction * .8f);
                 spark.color = new Color(color.r, color.g, color.b, fraction * .85f);
                 spark.transform.localScale = Vector3.one * (.045f + fraction * (alternate == null ? .13f : .24f));
                 trail[i] = spark.transform;

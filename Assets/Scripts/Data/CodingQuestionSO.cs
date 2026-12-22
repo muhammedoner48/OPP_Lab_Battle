@@ -18,7 +18,7 @@ namespace OopLab
         public string Topic;
         [Tooltip("Hata sorularında ilk neden doğrudur. Terminal seçenekleri karıştırır.")]
         public string[] Causes;
-        [Range(1, 12)] public int DifficultyLevel = 1;
+        [Range(1, 14)] public int DifficultyLevel = 1;
         [TextArea(2, 5)] public string QuestionPrompt;
         [TextArea(2, 6)] public string CodeSnippet;
         [TextArea] public string CompilerHint;
@@ -29,7 +29,8 @@ namespace OopLab
         [Min(1)] public int BaseDamage = 23;
         [TextArea] public string Explanation;
         public bool IsValid => !string.IsNullOrWhiteSpace(QuestionPrompt) && DifficultyLevel >= 1 &&
-            DifficultyLevel <= 12 && (CourseLevel == CourseLevel.OOP1 || CourseLevel == CourseLevel.OOP2) &&
+            (CourseLevel == CourseLevel.OOP1 || CourseLevel == CourseLevel.OOP2) &&
+            DifficultyLevel <= SampleQuestionFactory.MaxDifficulty(CourseLevel) &&
             BaseDamage >= (Effect == CodeEffect.TripleThrow ? 3 : 1) &&
             (Kind != QuestionKind.Debug || (Causes != null && Causes.Length == 3)) &&
             (Kind == QuestionKind.Output

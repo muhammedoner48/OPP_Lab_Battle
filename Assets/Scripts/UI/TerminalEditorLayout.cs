@@ -9,17 +9,19 @@ namespace OopLab
         public const string OpenLabel = "BİLGİSAYARI AÇ  [E]";
         public const string PlaceholderLabel = "C# kodunu yaz…";
         public const float Width = 1360, PanelHeight = 736;
+        public const float Rim = 28, Chin = 48;
+        public float BottomOffset => Chin * panel.localScale.y + 10;
         public static readonly Color Mint = Hex(0x63E6BD), Ink = Hex(0x0C1724), Soft = Hex(0xABC0D4),
             White = Hex(0xEDF5FD), Slate = Hex(0x263B51), Error = Hex(0xFFAC84);
         private static readonly Color[] Accents = { Hex(0xCAB1FF), Hex(0x80CDFF), Mint, Error };
         private static readonly string[] Formats = { "KISA KOD", "ÇIKTIYI BUL", "KODU TAMAMLA", "HATA AYIKLA" };
         private static readonly string[] Placeholders = { PlaceholderLabel, "Ekrandaki çıktıyı tırnaksız yaz…",
-            "Sadece boşluğa gelecek kısmı yaz…", "Düzeltilmiş kodu yaz…" };
+            "Eksik parçayı veya tamamlanmış satırı yaz…", "Düzeltilmiş kodu yaz…" };
         private readonly RectTransform panel;
         private readonly Font font;
         private readonly Text course, topic, level, title, badge, editorTitle, sourceTitle, source, prompt, helper;
         private readonly Image stripe, chip, sourcePanel;
-        private readonly Image[] progress = new Image[12];
+        private readonly Image[] progress = new Image[14];
         private string submitted, sample;
         private bool showingSample;
         public readonly InputField Input;
@@ -33,7 +35,6 @@ namespace OopLab
         {
             panel = root; font = face;
             panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0);
-            panel.anchoredPosition = new Vector2(0, 18);
             panel.sizeDelta = new Vector2(Width, PanelHeight);
             panel.GetComponent<Image>().color = Hex(0x122133);
             foreach (var child in panel.GetComponentsInChildren<RectTransform>(true))
@@ -53,7 +54,7 @@ namespace OopLab
             topic = Label("Topic", "", 185, 12, 478, 44, 20, Soft);
             level = Label("Level", "", 682, 12, 160, 44, 17, White, true);
             for (int i = 0; i < progress.Length; i++)
-                progress[i] = Box("Step " + i, 848 + i * 27, 30, 22, 8, Slate);
+                progress[i] = Box("Step " + i, 848 + i * 24, 30, 19, 8, Slate);
             Close = ActionButton("Close", "Sınıf   [Esc]", 1196, 14, 140, 40);
 
             chip = Box("Type badge", 26, 86, 174, 34, Mint);
@@ -107,6 +108,9 @@ namespace OopLab
             ShowBoard(null);
             Run = ActionButton("Run Code", "Gönder    Ctrl + Enter", 1010, 601, 324, 54);
             Run.image.color = Mint; LabelOf(Run).color = Ink;
+            var frame = Get<RawImage>(Rect("Monitor frame", -Rim, -Rim, Width + 2 * Rim, PanelHeight + Rim + Chin));
+            frame.texture = Resources.Load<Texture2D>("Lab/Monitor");
+            frame.raycastTarget = false;
             Fit();
         }
 
@@ -121,35 +125,10 @@ namespace OopLab
         public void Fit()
         {
             var area = ((RectTransform)panel.parent).rect;
-            float factor = Mathf.Clamp(Mathf.Min((area.width - 32) / Width, (area.height - 152) / PanelHeight), 0.1f, 1f);
+            float factor = Mathf.Clamp(Mathf.Min((area.width - 20) / (Width + 2 * Rim),
+                (area.height - 132) / (PanelHeight + Rim + Chin)), 0.1f, 1f);
             panel.localScale = new Vector3(factor, factor, 1f);
-        }
-
-        public void SetEditorMode(bool wide)
-        {
-            // Both workspaces use the same input, choices and submission button.
-            float split = wide ? 520 : 686;
-            float x = split + 24, width = 1334 - x;
-            ((RectTransform)panel.Find("Divider")).anchoredPosition = new Vector2(split, -85);
-            title.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 236);
-            prompt.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 46);
-            sourcePanel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 46);
-            sourceTitle.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 82);
-            source.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, split - 82);
-            Position(editorTitle.rectTransform, x, 84, 1080 - x, 40);
-            Position(helper.rectTransform, x, 531, width, 32);
-            for (int i = 0; i < Choices.Length; i++)
-            {
-                Position((RectTransform)Choices[i].transform, x, 136 + i * 48, width, 42);
-                LabelOf(Choices[i]).rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 24);
-            }
-            var field = (RectTransform)Input.transform;
-            field.anchoredPosition = new Vector2(x, field.anchoredPosition.y);
-            field.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-            Input.textComponent.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 32);
-            Input.placeholder.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 32);
-            panel.Find("Shell").GetComponent<Text>().text = wide ? "C#" : ">_";
-            Input.ForceLabelUpdate();
+            panel.anchoredPosition = Vector2.up * BottomOffset;
         }
 
         public void Present(CodingQuestionSO q)
@@ -167,7 +146,8 @@ namespace OopLab
             }
             stripe.color = chip.color = editorTitle.color = Input.caretColor = accent;
             Input.GetComponent<Outline>().effectColor = accent;
-            badge.text = Formats[kind]; title.text = q.Title;
+            badge.text = q.Kind == QuestionKind.Write && q.CourseLevel == CourseLevel.OOP2 ? "KOD YAZ" : Formats[kind];
+            title.text = q.Title;
             bool hasSource = !string.IsNullOrWhiteSpace(q.CodeSnippet);
             sourcePanel.gameObject.SetActive(hasSource);
             sourceTitle.gameObject.SetActive(hasSource);
@@ -189,8 +169,8 @@ namespace OopLab
                 new Vector2(592, debug ? 198 : 352);
             ((Text)Input.placeholder).text = Placeholders[kind];
             helper.text = debug ? "2   /   Düzeltmeyi yaz ve iki yanıtı birlikte gönder." :
-                q.Kind == QuestionKind.Output ? "Boşluklara ve büyük harflere dikkat et." :
-                q.Kind == QuestionKind.Complete ? "Altı çizili boşluğa gelecek ifadeyi yaz." :
+                q.Kind == QuestionKind.Output ? "Yalnızca çıktıyı yaz. Boşlukları ve harflerin büyüklüğünü koru." :
+                q.Kind == QuestionKind.Complete ? "___ yerine gelecek parçayı veya tamamlanmış satırı yaz." :
                 "Enter   Yeni satır      /      Ctrl + Enter   Gönder";
             Hint.gameObject.SetActive(true); Reset.gameObject.SetActive(true);
             LabelOf(Hint).text = "İpucu";

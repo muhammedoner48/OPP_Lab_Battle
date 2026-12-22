@@ -3,18 +3,12 @@ using UnityEngine;
 
 namespace OopLab
 {
-    /// <summary>Four formats per tier, three playable code examples and the OOP 2 preview.</summary>
-    public static class SampleQuestionFactory
+    /// <summary>Four formats per tier, three playable code examples and the second course.</summary>
+    public static partial class SampleQuestionFactory
     {
-        public static int MaxDifficulty(CourseLevel stage) => stage == CourseLevel.OOP1 ? 12 : 3;
+        public static int MaxDifficulty(CourseLevel stage) => stage == CourseLevel.OOP1 ? 12 : 14;
         public static int DamageAt(int level) => 20 + level * 3;
-        public static int BossHealth(CourseLevel stage)
-        {
-            int health = 0;
-            for (int i = 1; i <= MaxDifficulty(stage); i++)
-                health += Mathf.RoundToInt(DamageAt(i) * (1f + Mathf.Min(i - 1, 8) * 0.25f));
-            return health;
-        }
+        public static int BossHealth(CourseLevel stage) => CombatBalance.BossHealth(stage);
 
         public static List<CodingQuestionSO> Create()
         {
@@ -52,7 +46,7 @@ namespace OopLab
             // 1. Konsol ve metin
             topic = "Konsol ve metin";
             Add(1, QuestionKind.Output, "Turnike", "Write(\"A\"); Write(\"B\");  // AB",
-                "Ali, kartını okuttu. Konsolda tam olarak ne görünür?",
+                "Üç yazdırma komutu aynı satıra ne yazar? Sözcükler ve sayı arasındaki boşluklara dikkat et.",
                 "Console.Write(\"Lab\");\nConsole.Write(2);\nConsole.WriteLine(\" açık\");",
                 "Write ile WriteLine arasındaki satır sonu farkına dikkat et.",
                 "Write satır atlamaz. Son metnin başında bir boşluk var.", null,
@@ -80,7 +74,7 @@ namespace OopLab
             // 2. Değişkenler ve işlemler
             topic = "Değişkenler ve işlemler";
             Add(2, QuestionKind.Output, "Paylaşım", "11 / 3 -> 3      11 % 3 -> 2",
-                "Yedi armut iki gruba eşit paylaştırılıyor. Ekranda ne görünür?",
+                "7 armudu iki gruba paylaştır. Tam sayı bölümünü ve kalanı, aradaki + işareti ve boşluklarla birlikte yaz.",
                 "int armut = 7;\nConsole.Write(armut / 2);\nConsole.Write(\" + \");\nConsole.Write(armut % 2);",
                 "Bölüm ile kalanı sırayla hesapla.",
                 "İki int bölündüğünde bölüm 3 olur. % işleci kalan 1 armudu verir.", null,
@@ -109,12 +103,14 @@ namespace OopLab
                 "Bölüm 2 dakikayı, kalan 5 saniyeyi verir. Sabit sonuçlar yerine sure üzerinden hesapla.", null,
                 "int dakika = sure / 60;\nint saniye = sure % 60;",
                 "int dakika = sure / 60, saniye = sure % 60;",
-                "int dakika = sure / 60; int saniye = sure - dakika * 60;");
+                "int dakika = sure / 60; int saniye = sure - dakika * 60;",
+                "var dakika = sure / 60; var saniye = sure % 60;",
+                "int saniye = sure % 60; int dakika = sure / 60;");
 
             // 3. Koşullar ve sınırlar
             topic = "Koşullar ve sınırlar";
             Add(3, QuestionKind.Output, "Son şans", "x = 2; x--;   // Şimdi x kaç?",
-                "Bu iki koşulun ardından ekrana ne yazılır?",
+                "İlk if çalıştıktan sonra can değerini tekrar kontrol et. Son satır dâhil ekrana yazılan metnin tamamını yaz.",
                 "int can = 1;\nif (can > 0) can--;\nif (can == 0) Console.Write(\"Bitti\");\nConsole.Write(\"!\");",
                 "İki if de sırayla çalışıyor.",
                 "İlk koşul canı sıfıra indirir. İkinci if güncel değeri kontrol eder. Ünlem her durumda yazılır.", null,
@@ -146,7 +142,7 @@ namespace OopLab
             // 4. Karar dalları
             topic = "Karar dalları";
             Add(4, QuestionKind.Output, "Çıkış izni", "!false -> true",
-                "Terminal hangi mesajı gösterir?",
+                "kartVar ve dersBitti değerlerine göre hangi dal çalışır? Yalnızca o dalın yazdırdığı mesajı yaz.",
                 "bool kartVar = true;\nbool dersBitti = false;\nif (!kartVar) Console.Write(\"Kart yok\");\nelse if (dersBitti) Console.Write(\"Çık\");\nelse Console.Write(\"Bekle\");",
                 "İlk koşul kartVar değerini tersine çeviriyor.",
                 "Kart olduğu için ilk koşul, ders bitmediği için ikinci koşul yanlıştır. Son dal çalışır.", null,
@@ -314,7 +310,7 @@ namespace OopLab
             // 8. Metotlar ve kurucular
             topic = "Metotlar ve kurucular";
             Demonstrate(Add(8, QuestionKind.Complete, "Buz armudu", "var top = new Top(\"Mavi\");",
-                "Kurucuya \"Buz\" değerini vererek bir Armut nesnesi oluştur. Yalnızca boşluğa gelecek ifadeyi yaz.",
+                "Armut kurucusuna \"Buz\" metnini gönder. İlk satırda atis değişkenine yeni nesneyi atayan ifadeyi tamamla.",
                 "Armut atis = ___;\n\nclass Armut\n{\n    public string Tur;\n    public Armut(string tur) { Tur = tur; }\n}",
                 "new ile sınıf adını yaz, türü parantez içinde metin olarak ver.",
                 "Kurucu, Tur alanını Buz olarak ayarladı. Bu yüzden buz armudu oluştu.", null,
@@ -341,7 +337,7 @@ namespace OopLab
                 "return a + b;",
                 "return b + a;");
             Add(8, QuestionKind.Write, "İndirim hesabı", "int Topla(int a, int b) => a + b;",
-                "Bir sınıfın içine public int Kalan(int ucret, int indirim) metodunu yaz. İndirimi ücretten çıkar ve negatif sonuç yerine sıfır döndür. Ara değişken kullanırsan adını fark koy.",
+                "public int Kalan(int ucret, int indirim) metodunu yaz. Ücretten indirimi çıkar. Sonuç negatifse 0 döndür. Ara değişken kullanırsan adı fark olsun.",
                 "// Beklenen sonuçlar\nKalan(50, 20);   // 30\nKalan(30, 30);   // 0\nKalan(30, 40);   // 0",
                 "Ücret ile indirimin farkını sıfırla karşılaştır.",
                 "Örneğin Kalan(30, 40) sıfır verir. if veya Math.Max(0, ucret - indirim) kullanan çözümler de uygundur.", null,
@@ -459,7 +455,7 @@ namespace OopLab
             // 12. Enum, record ve struct
             topic = "Enum, record ve struct";
             Add(12, QuestionKind.Output, "İkinci koordinat", "struct -> kopya bağımsızdır",
-                "Bu kez Nokta bir struct. Çıktı ne olur?",
+                "b.X artırıldıktan sonra önce a.X, sonra b.X değerini aralarına bir boşluk koyarak yaz. Nokta bir struct.",
                 "var a = new Nokta { X = 4 };\nvar b = a;\nb.X++;\nConsole.Write(a.X + \" \" + b.X);\n\nstruct Nokta { public int X; }",
                 "Bir struct atandığında değeri kopyalanır.",
                 "struct değer türüdür. Atamada kopya oluşur. b.X artar, a.X aynı kalır.", null,
@@ -489,10 +485,7 @@ namespace OopLab
                     "enum TeslimDurumu { Bekliyor, Tamam }\n\nrecord Odev(string Ad, TeslimDurumu Durum);",
                     "enum TeslimDurumu { Bekliyor, Tamam } record class Odev(string Ad,TeslimDurumu Durum);"));
 
-            Q2(bank, 1, "Kalitim", "Asistan sınıfını OgretimUyesi sınıfından türeten tam boş sınıfı yazın.", "class Asistan : OgretimUyesi { }");
-            Q2(bank, 2, "Soyut", "abstract Ders sınıfı içine public abstract void Degerlendir(); bildirimini yazın.", "abstract class Ders { public abstract void Degerlendir(); }");
-            Q2(bank, 3, "Override", "Ders sınıfından türeyen OopDersi sınıfında Degerlendir metodunu override edip 'Tamamlandı' yazdırın.",
-                "class OopDersi : Ders\n{\n    public override void Degerlendir()\n    {\n        Console.WriteLine(\"Tamamlandı\");\n    }\n}");
+            AddSecondCourse(bank);
             return bank;
         }
 
@@ -524,24 +517,8 @@ namespace OopLab
                 .Replace("struct\\ ", "(?:public )?struct\\ ")
                 .Replace("enum\\ ", "(?:public )?enum\\ ")
                 .Replace("abstract\\ (?:public )?class", "(?:public )?abstract\\ class")
+                .Replace("sealed\\ (?:public )?class", "(?:public )?sealed\\ class")
                 .Replace("Console", @"(?:System \. )?Console");
-        }
-        private static void Q2(List<CodingQuestionSO> bank, int tier, string id, string prompt, string code)
-        {
-            var q = ScriptableObject.CreateInstance<CodingQuestionSO>();
-            q.name = "ML_OOP2_" + tier.ToString("00") + "_" + id;
-            q.CourseLevel = CourseLevel.OOP2;
-            q.Title = "OOP 2";
-            q.BoardExample = tier == 1 ? "class Kedi : Hayvan { }" :
-                tier == 2 ? "public abstract int Alan();" : "public override int Alan() => 9;";
-            q.DifficultyLevel = tier;
-            q.QuestionPrompt = prompt;
-            q.CompilerHint = "Sınıf bildirimini ve metot gövdesini eksiksiz yaz.";
-            q.Explanation = "Doğru, sıradaki uygulamaya geçebiliriz.";
-            q.AcceptedExamples = new[] { code };
-            q.ValidationPatterns = new[] { Pattern(code) };
-            q.BaseDamage = DamageAt(tier);
-            bank.Add(q);
         }
     }
 }

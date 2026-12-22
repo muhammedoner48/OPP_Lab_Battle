@@ -34,6 +34,7 @@ public static class LabSceneSetupRegressionTests
             Undo.PerformUndo(); CheckScene(sentinel, camera);
             Undo.PerformRedo(); CheckScene(sentinel, camera);
             CheckCombat();
+            LabSceneBuilder.BuildScene(); CheckBalance();
             LabSceneBuilder.BuildScene(); CheckDesktop();
             LabSceneBuilder.BuildScene(); CheckFinalTierRotation();
             LabSceneBuilder.BuildScene(); CheckUnlimitedTimeAndLoss();
@@ -85,7 +86,10 @@ public static class LabSceneSetupRegressionTests
         var bank = SampleQuestionFactory.Create();
         try
         {
-            Require(bank.Count == 54 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            Require(bank.Count == 107 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            for (int week = 1; week <= 14; week++)
+                Require(bank.Where(q => q.CourseLevel == CourseLevel.OOP2 && q.DifficultyLevel == week)
+                    .Select(q => q.Kind).Distinct().Count() == 4, "Missing OOP 2 exercise at week " + week);
             foreach (var question in bank)
                 Require(!string.IsNullOrWhiteSpace(question.BoardExample) &&
                     !CodeValidator.Validate(question, question.BoardExample), "Check board example for " + question.Title);
@@ -101,6 +105,21 @@ public static class LabSceneSetupRegressionTests
             Test("Buz armudu", "new Armut(\"Alev\")", false);
             Test("Alevli armut", "class AlevliArmut : Armut {}");
             Test("Alevli armut", "class AlevliArmut {}", false);
+            Test("İsim kartı", "string ad = Console.ReadLine(); // satır oku");
+            Test("İsim kartı", "string ad = Console.Read();", false);
+            Test("İsim kartı", "string ad = Console.ReadLine(); ad = null;", false);
+            Test("Kalan süre", "var dakika = sure / 60; var saniye = sure % 60;");
+            Test("Güvenli kuyruk", "public int Al(){if(q.Count == 0) return -1; return q.Dequeue();}");
+            Test("Güvenli kuyruk", "public int Al(){if(q.Count == 0) return -1; return q.Peek();}", false);
+            Test("Tek bildirim", "set {if(puan!=value){puan=value; Bildir(nameof(Puan));}}");
+            Test("Türden bağımsız son", "public static T Son<T>(List<T> liste) => liste[^1];");
+            Test("Türden bağımsız son", "public static T Son<T>(List<T> liste) => liste[^2];", false);
+            Test("Güvenli kuyruk", "public int Al() => q.Count == 0 ? -1 : q.Peek();", false);
+            Test("Tek bildirim", "set { puan = value; Bildir(nameof(Puan)); }", false);
+            Test("İki yüz", "38");
+            Test("İki yüz", "33", false);
+            Test("Son savunma", "public sealed class Oop : Ders { public override int Puan(int n)=>n*2; public override string Ad => \"OOP\"; }");
+            Test("Son savunma", "sealed class Oop : Ders { public override int Puan(int n)=>n*2; }", false);
             Test("Bonus hakkı","if (seri > 2) { puan = puan + 5; }");
             Test("Geçenleri say","int gecen = 0; foreach (int not in notlar) { if (not > 49) { gecen++; } }");
             Test("Tek mi çift mi?","if (masa % 2 != 0) { Console.WriteLine(\"Sağ\"); } else { Console.WriteLine(\"Sol\"); }");
@@ -155,7 +174,7 @@ public static class LabSceneSetupRegressionTests
         Require(room.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Student Desk ")) == 32, "32 desks.");
         Require(Find<ProfessorBoss>().WaypointCount == 6, "Six waypoints.");
         var bank = (CodingQuestionSO[])Get(Find<CodingCombatController>(), "questions");
-        Require(bank.Length == 54 && bank.All(q => q.IsValid), "54 valid wired questions.");
+        Require(bank.Length == 107 && bank.All(q => q.IsValid), "107 valid wired questions.");
         for (int level = 1; level <= 12; level++)
             Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.Effect == CodeEffect.Normal && q.DifficultyLevel == level) == 4, "Four exercises at each tier.");
         var quiz = Find<QuizPanelUI>();
@@ -225,6 +244,10 @@ public static class LabSceneSetupRegressionTests
         }
         var question = combat.CurrentQuestion;
         Require(!quiz.IsSolving && quiz.IsOpen, "Start at desktop.");
+        Click("Desktop/Mistakes");
+        var book = panel.Find("Mistakes");
+        Require(book.Find("Page background/Empty").gameObject.activeInHierarchy, "Empty mistake book.");
+        Click("Taskbar/Home");
         Click("Desktop/Chat");
         var desktop = Get(quiz, "desktop");
         for (int i = 0; i < 6; i++) Invoke(desktop, "TickChat", 2.5f);
@@ -237,20 +260,51 @@ public static class LabSceneSetupRegressionTests
         Click("Taskbar/Home");
         Click("Desktop/Terminal");
         input.text = "taslak";
-        float originalWidth = ((RectTransform)input.transform).rect.width;
+        Click("Taskbar/Mistakes");
+        quiz.SubmitCode();
+        Require(combat.AcceptingAnswers && !quiz.IsSolving, "Never submit while reading mistakes.");
+        Click("Taskbar/Terminal");
+        Require(input.text == "taslak", "Keep the draft when leaving the notebook.");
+        Require(panel.Find("Taskbar/Editor") == null && panel.Find("Desktop/Editor") == null, "Only one coding app.");
+        var frame = panel.Find("Monitor frame").GetComponent<RawImage>();
+        Require(frame.texture != null && !frame.raycastTarget && frame.rectTransform.rect.width > 1360,
+            "A decorative monitor must surround the desktop without intercepting clicks.");
         Click("Taskbar/Notes");
         quiz.SubmitCode();
         Require(combat.AcceptingAnswers && !quiz.IsSolving, "Do not submit from lesson notes.");
         Click("Taskbar/Trash");
         Click("Trash/Restore");
         Require(panel.Find("Notes/Recovered file").gameObject.activeInHierarchy, "Recover file into notes.");
-        Click("Taskbar/Editor");
-        Require(quiz.IsSolving && input.text == "taslak" && combat.CurrentQuestion == question &&
-            ((RectTransform)input.transform).rect.width > originalWidth, "Preserve the draft in the wide editor.");
+        Click("Taskbar/Terminal");
+        Require(quiz.IsSolving && input.text == "taslak" && combat.CurrentQuestion == question,
+            "Preserve the draft in the terminal.");
         Click("Taskbar/Minimize");
         Require(!quiz.IsOpen, "Minimize computer.");
         quiz.Show();
         Require(quiz.IsSolving && input.text == "taslak", "Restore the active workspace.");
+        if (question.Kind == QuestionKind.Debug)
+            Invoke(quiz, "SelectCause", Array.IndexOf((int[])Get(quiz, "causeOrder"), 0));
+        input.text = "yanlış <b>kod</b>";
+        quiz.SubmitCode();
+        Click("Taskbar/Mistakes");
+        var detail = book.Find("Page background/Viewport/Detail");
+        var answer = detail.Find("Submitted").GetComponent<Text>();
+        Require(!answer.supportRichText && answer.text.Contains("yanlış <b>kod</b>") &&
+            detail.Find("Solution").GetComponent<Text>().text.Contains(question.AcceptedExamples[0]) &&
+            detail.Find("Explanation").GetComponent<Text>().text == question.Explanation,
+            "Store the original answer before the editor shows a solution.");
+        var debug = ((CodingQuestionSO[])Get(combat, "questions")).First(q => q.Kind == QuestionKind.Debug);
+        for (int i = 0; i < 40; i++) Invoke(desktop, "RecordMistake", debug, "deneme " + i, 0);
+        Invoke(desktop, "RecordMistake", debug, debug.AcceptedExamples[0], 1);
+        Click("Taskbar/Home"); Click("Desktop/Mistakes");
+        Require(answer.text.Contains(debug.Causes[1]) && detail.Find("Reason").GetComponent<Text>().text.Contains("düzeltmen doğru"),
+            "Show the selected reason separately from a correct fix.");
+        Click("Mistakes/Older");
+        Require(answer.text.EndsWith("deneme 35"), "Page through the most recent submissions first.");
+        for (int i = 0; i < 6; i++) Click("Mistakes/Older");
+        Click("Mistakes/Attempt 4");
+        Require(answer.text.EndsWith("deneme 1") && !book.Find("Older").GetComponent<Button>().interactable,
+            "Keep only the last forty attempts.");
     }
     private static void CheckFinalTierRotation()
     {
@@ -286,8 +340,8 @@ public static class LabSceneSetupRegressionTests
         int hp = combat.Student.CurrentHealth;
         Require(combat.SubmitCode("wrong", 0), "Consume invalid submission.");
         Require(!preview.gameObject.activeSelf, "Remove the example during feedback.");
-        Require(combat.Student.CurrentHealth == hp - 18 && combat.DifficultyLevel == 1, "Mistake damage and same-tier retry.");
-        Require(!combat.SubmitCode("wrong", 0) && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
+        Require(combat.Student.CurrentHealth == hp - 14 && combat.DifficultyLevel == 1, "Mistake damage and same-tier retry.");
+        Require(!combat.SubmitCode("wrong", 0) && combat.Student.CurrentHealth == hp - 14, "Prevent duplicate submission.");
         Invoke(combat, "Tick", 3f);
         string banner = null; combat.TransitionStarted += message => banner = message;
         var formats = new HashSet<QuestionKind>();
@@ -322,19 +376,68 @@ public static class LabSceneSetupRegressionTests
             }
         }
         Require(combat.IsTransitioning && !combat.IsFinished && banner != null && banner.Contains("Alper Gülbe"), "Stage 1 transition banner.");
+        Require(combat.Student.CurrentHealth == hp && banner.Contains("+14"), "Recover only missing motivation.");
         Require(!combat.AcceptingAnswers, "Lock answers during transition.");
         Require(((GameObject)Get(Find<LabHud>(), "transitionPanel")).activeSelf, "Transition banner is visible.");
         Invoke(combat, "Tick", 4f);
         Require(combat.Stage == CourseLevel.OOP2 && combat.Professor.IsAlive && combat.DifficultyLevel == 1, "Reset Stage 2 boss health and difficulty.");
         Require(combat.ComboMultiplier == 1f && quiz.IsOpen, "Reset combo and reopen editor.");
-        for (int level = 1; level <= 3; level++)
+        var counts = new int[4];
+        for (int level = 1; level <= 14; level++)
         {
-            combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0]);
-            if (level < 3) Invoke(combat, "Tick", 3f);
+            Require(combat.CurrentQuestion.DifficultyLevel == level && combat.Stage == CourseLevel.OOP2, "Second course order.");
+            counts[(int)combat.CurrentQuestion.Kind]++;
+            if (level == 14) Require(combat.CurrentQuestion.Title == "Son savunma", "Final implementation challenge.");
+            combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0], 0);
+            if (level < 14) Invoke(combat, "Tick", 3f);
         }
+        Require(counts.SequenceEqual(new[] { 7, 3, 1, 3 }), "OOP 2 format mix.");
         Require(combat.IsFinished && !combat.Professor.IsAlive, "Stage 2 victory.");
-        Require(((Text)Get(Find<LabHud>(), "endTitle")).text == "DERSLER GEÇİLDİ!", "Turkish victory screen.");
+        Require(((Text)Get(Find<LabHud>(), "endTitle")).text == "OOP 2 GEÇİLDİ!", "Course win, not the final exam.");
     }
+    private static void CheckBalance()
+    {
+        var combat = PrepareCombat();
+        void Answer(bool correct)
+        {
+            string text = correct ? combat.CurrentQuestion.AcceptedExamples[0] : "gecersiz";
+            Require(combat.SubmitCode(text, 0) && combat.LastAnswerCorrect == correct, "Resolve balance scenario.");
+            if (!combat.IsTransitioning && !combat.IsFinished) Invoke(combat, "Tick", 3f);
+        }
+        Require(combat.Professor.CurrentHealth == 1096, "First course health.");
+        for (int i = 1; i <= 4; i++) Answer(true);
+        Require(combat.ComboMultiplier == 2, "Four successes reach critical charge.");
+        Answer(false);
+        Require(combat.Student.CurrentHealth == 84 && combat.ComboMultiplier == 1.5f &&
+            combat.DifficultyLevel == 5, "Mid-course miss takes two charge steps.");
+        for (int i = 5; i <= 8; i++) Answer(true);
+        Answer(false);
+        Require(combat.Student.CurrentHealth == 66 && combat.DifficultyLevel == 9, "Late mistake costs 18.");
+        int successes = 8;
+        while (!combat.IsTransitioning && successes < 20) { Answer(true); successes++; }
+        Require(combat.IsTransitioning && successes >= 12 && successes <= 15 &&
+            combat.Student.CurrentHealth == 100, "Start the full second course with full motivation.");
+        Invoke(combat, "Tick", 4f);
+        Require(combat.Professor.CurrentHealth == 1453, "Second boss health.");
+        int hp = 100;
+        for (int i = 1; i <= 14; i++)
+        {
+            Require(combat.DifficultyLevel == i && !combat.IsFinished, "Visit every week.");
+            if (i == 2 || i == 8 || i == 12)
+            {
+                var before = combat.CurrentQuestion;
+                Answer(false);
+                hp -= i == 2 ? 16 : i == 8 ? 18 : 20;
+                Require(combat.Student.CurrentHealth == hp && combat.CurrentQuestion != before &&
+                    combat.DifficultyLevel == i, "Retry at the same week with a different exercise.");
+            }
+            Answer(true);
+        }
+        for (int i = 0; !combat.IsFinished && i < 6; i++) Answer(true);
+        Require(combat.IsFinished && combat.Student.IsAlive && !combat.Professor.IsAlive,
+            "Win the second course after recovering from mistakes.");
+    }
+
     private static void CheckUnlimitedTimeAndLoss()
     {
         var combat = PrepareCombat();
@@ -347,9 +450,10 @@ public static class LabSceneSetupRegressionTests
         combat.SubmitCode(combat.CurrentQuestion.AcceptedExamples[0], 0);
         Invoke(combat, "Tick", 3f);
         Require(combat.ComboMultiplier == 1.25f, "A correct answer charges the next throw.");
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
             combat.SubmitCode("wrong", 0);
+            Require(combat.Student.CurrentHealth == Mathf.Max(0, 100 - 14 * (i + 1)), "Early mistake cost.");
             Require(combat.ComboMultiplier == 1f && combat.AttackMultiplier == 1f, "A miss resets the pear and damage.");
             Invoke(combat, "Tick", 3f);
         }
@@ -366,7 +470,7 @@ public static class LabSceneSetupRegressionTests
             Set(combat, "questions", new CodingQuestionSO[] { null, invalid });
             Invoke(combat, "EnsureValidQuestionBank");
             var defaults = (CodingQuestionSO[])Get(combat, "questions");
-            Require(defaults.Length == 54 && defaults.All(q => q.IsValid), "Recover missing question bank.");
+            Require(defaults.Length == 107 && defaults.All(q => q.IsValid), "Recover missing question bank.");
             Set(quiz, "codeInput", null); Set(quiz, "runButton", null);
             Invoke(quiz, "Display", invalid); quiz.SubmitCode(); quiz.Hide();
             var boss = Find<ProfessorBoss>();

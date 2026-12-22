@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace OopLab
 {
-    /// <summary>One exercise per format and tier in OOP 1, plus the OOP 2 preview.</summary>
+    /// <summary>Four formats per tier, three playable code examples and the OOP 2 preview.</summary>
     public static class SampleQuestionFactory
     {
         public static int MaxDifficulty(CourseLevel stage) => stage == CourseLevel.OOP1 ? 12 : 3;
@@ -20,7 +20,7 @@ namespace OopLab
         {
             var bank = new List<CodingQuestionSO>();
             string topic = "";
-            void Add(int level, QuestionKind kind, string title, string boardExample, string prompt, string snippet,
+            CodingQuestionSO Add(int level, QuestionKind kind, string title, string boardExample, string prompt, string snippet,
                 string hint, string explanation, string[] causes, params string[] answers)
             {
                 var question = ScriptableObject.CreateInstance<CodingQuestionSO>();
@@ -41,6 +41,12 @@ namespace OopLab
                     question.ValidationPatterns = System.Array.ConvertAll(answers, Pattern);
                 question.BaseDamage = DamageAt(level);
                 bank.Add(question);
+                return question;
+            }
+            void Demonstrate(CodingQuestionSO question, CodeEffect effect)
+            {
+                question.Effect = effect;
+                question.name += "_" + effect;
             }
 
             // 1. Konsol ve metin
@@ -180,6 +186,12 @@ namespace OopLab
 
             // 5. Döngüler
             topic = "Döngüler";
+            Demonstrate(Add(5, QuestionKind.Write, "Üçlü atış", "0, 1, 2   ->   3 tur",
+                "int i sayacını 0’dan başlat. Her turda bir artır ve ArmutFirlat() metodunu tam üç kez çağıran bir for döngüsü yaz.",
+                "// Her çağrı bir armut fırlatır.\nvoid ArmutFirlat() { /* hazır */ }\n\n// Döngünü yanıt alanına yaz.",
+                "Sayaç 3 olduğunda döngüye tekrar girilmemeli.",
+                "i sırasıyla 0, 1 ve 2 oldu. Her turda bir armut uçtu. Üç isabet tek cevabın hasarını paylaşır.", null,
+                TripleThrowExamples()), CodeEffect.TripleThrow);
             Add(5, QuestionKind.Output, "Atlanan sıra", "continue -> sonraki tur",
                 "Döngü sona erdiğinde ekranda yan yana hangi rakamlar görünür?",
                 "for (int i = 1; i <= 5; i++)\n{\n    if (i == 3) continue;\n    Console.Write(i);\n}",
@@ -301,6 +313,12 @@ namespace OopLab
 
             // 8. Metotlar ve kurucular
             topic = "Metotlar ve kurucular";
+            Demonstrate(Add(8, QuestionKind.Complete, "Buz armudu", "var top = new Top(\"Mavi\");",
+                "Kurucuya \"Buz\" değerini vererek bir Armut nesnesi oluştur. Yalnızca boşluğa gelecek ifadeyi yaz.",
+                "Armut atis = ___;\n\nclass Armut\n{\n    public string Tur;\n    public Armut(string tur) { Tur = tur; }\n}",
+                "new ile sınıf adını yaz, türü parantez içinde metin olarak ver.",
+                "Kurucu, Tur alanını Buz olarak ayarladı. Bu yüzden buz armudu oluştu.", null,
+                "new Armut(\"Buz\")", "new Armut(tur: \"Buz\")", "new(\"Buz\")", "new(tur: \"Buz\")"), CodeEffect.IcePear);
             Add(8, QuestionKind.Output, "Kalan hak", "Azalt(5) -> 4   Azalt(4) -> 3",
                 "Arka arkaya iki çağrı yapılıyor. Ekrana hangi sayı gelir?",
                 "var kart = new Kart(5);\nkart.Kullan(2);\nkart.Kullan(1);\nConsole.Write(kart.Hak);\n\nclass Kart\n{\n    public int Hak;\n    public Kart(int adet) { Hak = adet; }\n    public void Kullan(int n) { Hak -= n; }\n}",
@@ -340,6 +358,13 @@ namespace OopLab
 
             // 9. Kapsülleme ve kalıtım
             topic = "Kapsülleme ve kalıtım";
+            Demonstrate(Add(9, QuestionKind.Debug, "Alevli armut", "class Kedi : Hayvan { }",
+                "Çağrı neden derlenmez? AlevliArmut, Armut sınıfının Firlat metodunu devralsın. Yalnızca düzeltilmiş boş alt sınıfı yaz.",
+                "new AlevliArmut().Firlat();\n\nclass Armut\n{\n    public void Firlat() { }\n}\nclass AlevliArmut { }",
+                "Alt sınıfın adından sonra temel sınıfı belirt.",
+                "AlevliArmut, Armut sınıfının public Firlat metodunu kalıtımla kazandı.",
+                new[] { "AlevliArmut, Armut sınıfından türemiyor.", "Firlat mutlaka static olmalı.", "Boş sınıftan nesne oluşturulamaz." },
+                "class AlevliArmut : Armut { }"), CodeEffect.FirePear);
             Add(9, QuestionKind.Output, "Geçersiz yükleme", "if (adet > 0) stok += adet;",
                 "İki işlemden sonra kaç kredi görünür?",
                 "var kart = new Kart();\nkart.Yukle(8);\nkart.Yukle(-3);\nConsole.Write(kart.Kredi);\n\nclass Kart\n{\n    public int Kredi { get; private set; }\n    public void Yukle(int n)\n    {\n        if (n > 0) Kredi += n;\n    }\n}",
@@ -478,6 +503,18 @@ namespace OopLab
             return result.ToArray();
         }
 
+        private static string[] TripleThrowExamples()
+        {
+            var examples = new List<string>();
+            foreach (string condition in new[] { "i < 3", "i <= 2", "i != 3" })
+            foreach (string step in new[] { "i++", "++i", "i += 1", "i = i + 1" })
+            {
+                string header = $"for (int i = 0; {condition}; {step})";
+                examples.Add(header + "\n{\n    ArmutFirlat();\n}");
+                examples.Add(header + " ArmutFirlat();");
+            }
+            return examples.ToArray();
+        }
         private static string Pattern(string code)
         {
             // Optional public declarations and qualified Console names do not alter the requested behavior.

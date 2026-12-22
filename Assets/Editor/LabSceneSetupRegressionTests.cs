@@ -85,7 +85,7 @@ public static class LabSceneSetupRegressionTests
         var bank = SampleQuestionFactory.Create();
         try
         {
-            Require(bank.Count == 51 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
+            Require(bank.Count == 54 && bank.All(q => q.IsValid), "All sample exercises must be valid.");
             foreach (var question in bank)
                 Require(!string.IsNullOrWhiteSpace(question.BoardExample) &&
                     !CodeValidator.Validate(question, question.BoardExample), "Check board example for " + question.Title);
@@ -95,6 +95,12 @@ public static class LabSceneSetupRegressionTests
                 Require(CodeValidator.Validate(question, answer) == expected, title + " / " + answer);
             }
             Test("Fazladan tur","for (int i = 0; i < notlar.Length; i++)\nConsole.WriteLine(notlar[i]);");
+            Test("Üçlü atış", "for(int i=0;i<3;i++){ArmutFirlat();}");
+            Test("Üçlü atış", "for(int i=0;i<4;i++)ArmutFirlat();", false);
+            Test("Buz armudu", "new Armut(tur: \"Buz\")");
+            Test("Buz armudu", "new Armut(\"Alev\")", false);
+            Test("Alevli armut", "class AlevliArmut : Armut {}");
+            Test("Alevli armut", "class AlevliArmut {}", false);
             Test("Bonus hakkı","if (seri > 2) { puan = puan + 5; }");
             Test("Geçenleri say","int gecen = 0; foreach (int not in notlar) { if (not > 49) { gecen++; } }");
             Test("Tek mi çift mi?","if (masa % 2 != 0) { Console.WriteLine(\"Sağ\"); } else { Console.WriteLine(\"Sol\"); }");
@@ -110,7 +116,7 @@ public static class LabSceneSetupRegressionTests
             Test("Kilitli puan","k.Ekle(x:10);",false);
             Test("Görünmeyen metot","void Yaz() => Console.Write(\"OK\");",false);
             Test("Son teslim","enum TeslimDurumu { Bekliyor=1,Tamam=0 } record Odev(string Ad,TeslimDurumu Durum);",false);
-            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 48, "48 progressive OOP 1 exercises.");
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1) == 51, "51 progressive OOP 1 exercises.");
             foreach (var q in bank) foreach (string example in q.AcceptedExamples)
             {
                 Require(CodeValidator.Validate(q, example), q.name + " rejects its example: " + example);
@@ -149,9 +155,9 @@ public static class LabSceneSetupRegressionTests
         Require(room.GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Student Desk ")) == 32, "32 desks.");
         Require(Find<ProfessorBoss>().WaypointCount == 6, "Six waypoints.");
         var bank = (CodingQuestionSO[])Get(Find<CodingCombatController>(), "questions");
-        Require(bank.Length == 51 && bank.All(q => q.IsValid), "51 valid wired questions.");
+        Require(bank.Length == 54 && bank.All(q => q.IsValid), "54 valid wired questions.");
         for (int level = 1; level <= 12; level++)
-            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.DifficultyLevel == level) == 4, "Four exercises at each tier.");
+            Require(bank.Count(q => q.CourseLevel == CourseLevel.OOP1 && q.Effect == CodeEffect.Normal && q.DifficultyLevel == level) == 4, "Four exercises at each tier.");
         var quiz = Find<QuizPanelUI>();
         var input = (InputField)Get(quiz, "codeInput");
         Require(input != null && input.textComponent != null && !input.textComponent.supportRichText, "Plain-text editor wiring.");
@@ -284,9 +290,17 @@ public static class LabSceneSetupRegressionTests
         Require(!combat.SubmitCode("wrong", 0) && combat.Student.CurrentHealth == hp - 18, "Prevent duplicate submission.");
         Invoke(combat, "Tick", 3f);
         string banner = null; combat.TransitionStarted += message => banner = message;
+        var formats = new HashSet<QuestionKind>();
         for (int level = 1; level <= 12; level++)
         {
             Require(combat.CurrentQuestion.DifficultyLevel == level, "Progressive tier order.");
+            // Level one was retried. Count its original question when checking the route.
+            Require(formats.Add(level == 1 ? question.Kind : combat.CurrentQuestion.Kind),
+                "Each four-level group must cover all four formats.");
+            if (level % 4 == 0) formats.Clear();
+            var effect = level == 5 ? CodeEffect.TripleThrow : level == 8 ? CodeEffect.IcePear :
+                level == 9 ? CodeEffect.FirePear : CodeEffect.Normal;
+            Require(combat.CurrentQuestion.Effect == effect, "Playable code example at tier " + level);
             var input = (InputField)Get(quiz, "codeInput");
             quiz.Show();
             if (combat.CurrentQuestion.Kind == QuestionKind.Debug)
@@ -352,7 +366,7 @@ public static class LabSceneSetupRegressionTests
             Set(combat, "questions", new CodingQuestionSO[] { null, invalid });
             Invoke(combat, "EnsureValidQuestionBank");
             var defaults = (CodingQuestionSO[])Get(combat, "questions");
-            Require(defaults.Length == 51 && defaults.All(q => q.IsValid), "Recover missing question bank.");
+            Require(defaults.Length == 54 && defaults.All(q => q.IsValid), "Recover missing question bank.");
             Set(quiz, "codeInput", null); Set(quiz, "runButton", null);
             Invoke(quiz, "Display", invalid); quiz.SubmitCode(); quiz.Hide();
             var boss = Find<ProfessorBoss>();

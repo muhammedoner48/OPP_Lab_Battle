@@ -21,6 +21,7 @@ namespace OopLab
         [SerializeField] private Text transitionLabel;
         private BattleBar bar;
         private bool showingAttack;
+        private int shotNumber;
         private void Awake()
         {
             if (combat == null) return;
@@ -37,9 +38,11 @@ namespace OopLab
         {
             if (bar == null || combat == null) return;
             bar.Step(Time.deltaTime);
-            if (showingAttack == combat.IsShowingAttack) return;
+            if (showingAttack == combat.IsShowingAttack && shotNumber == combat.ShotNumber) return;
             showingAttack = combat.IsShowingAttack;
-            bar.Action(showingAttack, combat.LastAnswerCorrect, combat.LastHitCritical, Multiplier(combat.AttackMultiplier));
+            shotNumber = combat.ShotNumber;
+            bar.Action(showingAttack, combat.LastAnswerCorrect, combat.LastHitCritical, Multiplier(combat.AttackMultiplier),
+                combat.ActiveEffect, shotNumber);
             Combo(combat.ComboMultiplier);
             Difficulty(combat.DifficultyLevel);
         }

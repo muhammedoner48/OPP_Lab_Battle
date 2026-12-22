@@ -131,12 +131,20 @@ namespace OopLab
             for (int i = 0; i < chain.Length; i++)
                 chain[i].color = i <= (multiplier - 1) * 4 ? gold : edge;
         }
-        public void Action(bool visible, bool correct, bool critical, string multiplier)
+        public void Action(bool visible, bool correct, bool critical, string multiplier, CodeEffect effect, int shot)
         {
             banner.SetActive(visible);
             if (!visible) return;
             status.color = correct ? (critical ? gold : Mint) : Error;
             status.text = correct ? (critical ? "KRİTİK!    " : "DOĞRU!    ") + multiplier : "YANLIŞ YANIT";
+            if (effect == CodeEffect.Normal) return;
+            status.color = PearProjectile.Tint(effect, critical ? 2 : 1);
+            switch (effect)
+            {
+                case CodeEffect.TripleThrow: status.text = $"i = {shot - 1}     ATIŞ {shot}/3     {multiplier}"; break;
+                case CodeEffect.IcePear: status.text = "BUZ ARMUDU    " + multiplier; break;
+                case CodeEffect.FirePear: status.text = "ALEVLİ ARMUT    " + multiplier; break;
+            }
         }
         public void StyleResult(GameObject panel, Text title, Text message)
         {

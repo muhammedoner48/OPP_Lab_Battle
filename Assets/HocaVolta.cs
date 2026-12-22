@@ -149,10 +149,10 @@ public sealed class HocaVolta : MonoBehaviour
         var pear = Instantiate(armutPrefab, transform.TransformPoint(offset), Quaternion.identity);
         pear.Initialize(victim, attackDamage);
     }
-    public bool ReceiveCodeAttack(Vector3 origin, int damage, float multiplier)
+    public bool ReceiveCodeAttack(Vector3 origin, int damage, float multiplier, CodeEffect effect = CodeEffect.Normal)
     {
         if (armutPrefab == null || boss == null || !boss.IsAlive) return false;
-        Instantiate(armutPrefab, origin, Quaternion.identity).Initialize(boss, damage, multiplier);
+        Instantiate(armutPrefab, origin, Quaternion.identity).Initialize(boss, damage, multiplier, effect);
         return true;
     }
     private void ReactToDamage(int amount)

@@ -6,12 +6,14 @@ namespace OopLab
     public enum CourseLevel { OOP1, OOP2, OOP3 }
 
     public enum QuestionKind { Write, Output, Complete, Debug }
+    public enum CodeEffect { Normal, TripleThrow, IcePear, FirePear }
 
     [CreateAssetMenu(menuName = "OOP Lab/Kodlama Sorusu", fileName = "KodSorusu")]
     public sealed class CodingQuestionSO : ScriptableObject
     {
         public CourseLevel CourseLevel;
         public QuestionKind Kind;
+        public CodeEffect Effect;
         public string Title;
         public string Topic;
         [Tooltip("Hata sorularında ilk neden doğrudur. Terminal seçenekleri karıştırır.")]
@@ -28,7 +30,7 @@ namespace OopLab
         [TextArea] public string Explanation;
         public bool IsValid => !string.IsNullOrWhiteSpace(QuestionPrompt) && DifficultyLevel >= 1 &&
             DifficultyLevel <= 12 && (CourseLevel == CourseLevel.OOP1 || CourseLevel == CourseLevel.OOP2) &&
-            BaseDamage > 0 &&
+            BaseDamage >= (Effect == CodeEffect.TripleThrow ? 3 : 1) &&
             (Kind != QuestionKind.Debug || (Causes != null && Causes.Length == 3)) &&
             (Kind == QuestionKind.Output
                 ? AcceptedExamples != null && AcceptedExamples.Length > 0 && !string.IsNullOrWhiteSpace(AcceptedExamples[0])

@@ -35,19 +35,27 @@ namespace OopLab
         private void OnEnable()
         {
             combat.AnswerResolved += Answer;
+            combat.ShotLaunched += FollowStudent;
             combat.Student.Damaged += StudentHit; combat.Professor.Damaged += ProfessorHit;
         }
         private void OnDisable()
         {
             combat.AnswerResolved -= Answer;
+            combat.ShotLaunched -= FollowStudent;
             combat.Student.Damaged -= StudentHit; combat.Professor.Damaged -= ProfessorHit;
         }
         private void Answer(bool correct, int damage, string message)
         {
             if (combat.Professor.VisualController == null) { SpawnLegacyBlast(correct); return; }
-            if (screenShake != null)
-                screenShake.FollowThrow(correct ? combat.Student.transform : combat.Professor.transform,
-                    correct ? combat.Professor.transform : combat.Student.transform);
+            if (!correct && screenShake != null)
+                screenShake.FollowThrow(combat.Professor.transform, combat.Student.transform);
+        }
+        private void FollowStudent()
+        {
+            if (screenShake != null) screenShake.FollowThrow(combat.Student.transform, combat.Professor.transform);
+            if (terminal != null && terminal.Muzzle != null &&
+                (combat.ActiveEffect == CodeEffect.IcePear || combat.ActiveEffect == CodeEffect.FirePear))
+                StartCoroutine(Burst(terminal.Muzzle.position, PearProjectile.Tint(combat.ActiveEffect, combat.AttackMultiplier), 1));
         }
         private void SpawnLegacyBlast(bool correct)
         {
@@ -61,7 +69,7 @@ namespace OopLab
         private void StudentHit(int damage)
         { Hit(combat.Student.transform.position, damage, TerminalEditorLayout.Error); }
         private void ProfessorHit(int damage)
-        { Hit(combat.Professor.transform.position + Vector3.up * .52f, damage, TerminalEditorLayout.Mint); }
+        { Hit(combat.Professor.transform.position + Vector3.up * .52f, damage, PearProjectile.Tint(combat.ActiveEffect, combat.AttackMultiplier)); }
         private void Hit(Vector3 at, int damage, Color color)
         {
             if (screenShake != null) screenShake.Shake(.055f + .025f * combat.AttackMultiplier);

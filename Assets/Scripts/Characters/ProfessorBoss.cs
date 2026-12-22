@@ -68,9 +68,9 @@ namespace OopLab
             if (VisualController != null) { VisualController.RequestAttack(student, damage); return; }
             if (student != null) student.TakeDamage(damage);
         }
-        public void ReceiveCodeDamage(Vector3 origin, int damage, float multiplier)
+        public void ReceiveCodeDamage(Vector3 origin, int damage, float multiplier, CodeEffect effect = CodeEffect.Normal)
         {
-            if (VisualController != null && VisualController.ReceiveCodeAttack(origin, damage, multiplier)) return;
+            if (VisualController != null && VisualController.ReceiveCodeAttack(origin, damage, multiplier, effect)) return;
             TakeDamage(damage);
         }
         public override void TakeDamage(int amount)

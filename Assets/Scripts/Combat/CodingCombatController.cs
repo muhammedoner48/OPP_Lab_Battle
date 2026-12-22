@@ -25,9 +25,15 @@ namespace OopLab
         public bool LastAnswerCorrect { get; private set; }
         private float impactTimer;
         private bool struck;
-        private readonly QuestionKind[] route = new QuestionKind[12];
+        private int totalDamage;
+        public int ShotNumber { get; private set; }
+        public CodeEffect ActiveEffect { get; private set; }
+        public int ShotCount => ActiveEffect == CodeEffect.TripleThrow ? 3 : 1;
+        private QuestionKind[] route;
+        private const int EffectSlot = 1000;
         private static int Slot(CodingQuestionSO q) =>
-            ((int)q.CourseLevel * 100 + q.DifficultyLevel) * 4 + (int)q.Kind;
+            q.Effect == CodeEffect.Normal ? ((int)q.CourseLevel * 100 + q.DifficultyLevel) * 4 + (int)q.Kind :
+            EffectSlot + (int)q.Effect;
         private int streak;
         private bool started;
         private bool accepting;
@@ -50,6 +56,7 @@ namespace OopLab
         public event Action<int> DifficultyChanged;
         public event Action<string> TransitionStarted;
         public event Action<bool, int, string> AnswerResolved;
+        public event Action ShotLaunched;
         public event Action<bool> GameEnded;
 
         private void Awake()
@@ -70,6 +77,9 @@ namespace OopLab
                 if (q != null && q.IsValid && q.DifficultyLevel <= SampleQuestionFactory.MaxDifficulty(q.CourseLevel))
                 { valid.Add(q); present.Add(Slot(q)); }
             var missing = new HashSet<int>();
+            foreach (CodeEffect effect in Enum.GetValues(typeof(CodeEffect)))
+                if (effect != CodeEffect.Normal && !present.Contains(EffectSlot + (int)effect))
+                    missing.Add(EffectSlot + (int)effect);
             for (int stage = 0; stage < 2; stage++)
                 for (int level = 1; level <= SampleQuestionFactory.MaxDifficulty((CourseLevel)stage); level++)
                     for (int kind = 0; kind < (stage == 0 ? 4 : 1); kind++)
@@ -107,13 +117,14 @@ namespace OopLab
         {
             Stage = stage; DifficultyLevel = 1; streak = 0; IsTransitioning = false;
             CurrentQuestion = null; lastQuestion = null; reviewing = false;
-            if (stage == CourseLevel.OOP1) ShuffleRoute();
+            if (stage == CourseLevel.OOP1) route = ShuffleRoute();
             professor.StartCourse(SampleQuestionFactory.BossHealth(stage));
             StageChanged?.Invoke(Stage); DifficultyChanged?.Invoke(DifficultyLevel); ComboChanged?.Invoke(ComboMultiplier);
             NextQuestion();
         }
-        private void ShuffleRoute()
+        private QuestionKind[] ShuffleRoute()
         {
+            var route = new QuestionKind[12];
             // Shuffle each group separately so every four levels cover all formats.
             for (int start = 0; start < route.Length; start += 4)
             {
@@ -123,9 +134,17 @@ namespace OopLab
                     int pick = UnityEngine.Random.Range(start, i + 1);
                     (route[i], route[pick]) = (route[pick], route[i]);
                 }
-                if (start > 0 && route[start] == route[start - 1])
-                    (route[start], route[start + 1]) = (route[start + 1], route[start]);
             }
+            // Keep all four formats in each group while guaranteeing the practical exercises.
+            foreach (var q in questions)
+            {
+                if (q.CourseLevel != CourseLevel.OOP1 || q.Effect == CodeEffect.Normal) continue;
+                int index = q.DifficultyLevel - 1;
+                int other = Array.IndexOf(route, q.Kind, index / 4 * 4, 4);
+                (route[index], route[other]) = (route[other], route[index]);
+            }
+            if (route[3] == route[4]) (route[2], route[3]) = (route[3], route[2]);
+            return route;
         }
         public void ContinueAfterAnswer()
         {
@@ -138,6 +157,17 @@ namespace OopLab
             struck = true;
             impactTimer = 1.05f;
         }
+        private void LaunchShot()
+        {
+            ShotNumber++;
+            struck = false;
+            impactTimer = 7f;
+            int part = totalDamage / ShotCount;
+            if (ShotNumber == ShotCount) part += totalDamage % ShotCount;
+            ShotLaunched?.Invoke();
+            var origin = student.Terminal != null ? student.Terminal.Muzzle.position : student.transform.position;
+            professor.ReceiveCodeDamage(origin, part, AttackMultiplier, ActiveEffect);
+        }
         private void Tick(float dt)
         {
             if (!started || IsFinished) return;
@@ -148,6 +178,12 @@ namespace OopLab
                 nextQuestionDelay -= dt;
                 impactTimer -= dt;
                 if (impactTimer > 0) return;
+                if (struck && ActiveEffect == CodeEffect.TripleThrow && ShotNumber < ShotCount &&
+                    professor.IsAlive && student.IsAlive)
+                {
+                    LaunchShot();
+                    return;
+                }
                 // The last hit deserves the same screen time as a normal hit.
                 IsShowingAttack = false;
                 if (!student.IsAlive) { Lose(); return; }
@@ -181,6 +217,9 @@ namespace OopLab
             AttackMultiplier = correct ? ComboMultiplier : 1f;
             LastHitCritical = correct && AttackMultiplier >= 2f;
             int damage = correct ? Mathf.RoundToInt(CurrentQuestion.BaseDamage * AttackMultiplier) : mistakeDamage;
+            totalDamage = damage;
+            ShotNumber = 0;
+            ActiveEffect = correct ? CurrentQuestion.Effect : CodeEffect.Normal;
             IsShowingAttack = Application.isPlaying && professor.VisualController != null;
             struck = false;
             impactTimer = 7f; // Safety if a projectile expires without reaching a target.
@@ -193,7 +232,8 @@ namespace OopLab
             ComboChanged?.Invoke(ComboMultiplier);
             AnswerResolved?.Invoke(correct, damage, correct ?
                 (LastHitCritical ? "KRİTİK! " : "DOĞRU! ") + CurrentQuestion.Explanation : failure + CurrentQuestion.Explanation);
-            if (correct) professor.ReceiveCodeDamage(student.Terminal != null ? student.Terminal.Muzzle.position : student.transform.position, damage, AttackMultiplier);
+            if (correct && IsShowingAttack) LaunchShot();
+            else if (correct) professor.ReceiveCodeDamage(student.Terminal != null ? student.Terminal.Muzzle.position : student.transform.position, damage, AttackMultiplier);
             else professor.AttackStudent(damage);
         }
         private void NextQuestion()
@@ -207,8 +247,11 @@ namespace OopLab
             if (enteringLevel) seenAtLevel.Clear();
             if (Stage == CourseLevel.OOP1 && enteringLevel)
             {
+                route ??= ShuffleRoute();
                 QuestionKind target = route[DifficultyLevel - 1];
-                if (candidates.Exists(q => q.Kind == target)) candidates.RemoveAll(q => q.Kind != target);
+                if (candidates.Exists(q => q.Effect != CodeEffect.Normal))
+                    candidates.RemoveAll(q => q.Effect == CodeEffect.Normal);
+                else if (candidates.Exists(q => q.Kind == target)) candidates.RemoveAll(q => q.Kind != target);
             }
             // Keep the scheduled first format, then exhaust the level before recycling.
             if (candidates.TrueForAll(seenAtLevel.Contains)) seenAtLevel.Clear();

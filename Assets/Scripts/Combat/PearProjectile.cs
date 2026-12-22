@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OopLab
 {
-    /// <summary>One kinematic pear per answer. Visual growth does not extend the contact radius.</summary>
+    /// <summary>One kinematic pear per shot. Visual growth does not extend the contact radius.</summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(SpriteRenderer))]
     public sealed class PearProjectile : MonoBehaviour
     {
@@ -19,7 +19,14 @@ namespace OopLab
         private readonly Vector3[] history = new Vector3[8];
         public float Multiplier { get; private set; }
 
-        public void Initialize(LabCharacter destination, int amount, float multiplier = 1f)
+        public static Color Tint(CodeEffect effect, float multiplier)
+        {
+            if (effect == CodeEffect.IcePear) return new Color32(115, 226, 255, 255);
+            if (effect == CodeEffect.FirePear) return new Color32(255, 133, 68, 255);
+            return multiplier >= 2f ? new Color(1, .82f, .27f) : TerminalEditorLayout.Mint;
+        }
+
+        public void Initialize(LabCharacter destination, int amount, float multiplier = 1f, CodeEffect effect = CodeEffect.Normal)
         {
             target = destination;
             damage = Mathf.Max(0, amount);
@@ -35,14 +42,18 @@ namespace OopLab
             circle.radius *= transform.localScale.x / visualScale;
             transform.localScale = Vector3.one * visualScale;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            Color tint = target is StudentPlayer ? TerminalEditorLayout.Error :
-                multiplier >= 2f ? new Color(1, .82f, .27f) : TerminalEditorLayout.Mint;
+            var alternate = effect == CodeEffect.IcePear ? LabArt.IcePear :
+                effect == CodeEffect.FirePear ? LabArt.FirePear : null;
+            if (alternate != null) GetComponent<SpriteRenderer>().sprite = alternate;
+            Color tint = target is StudentPlayer ? TerminalEditorLayout.Error : Tint(effect, multiplier);
             for (int i = 0; i < trail.Length; i++)
             {
                 float fraction = 1f - i / (float)trail.Length;
                 var spark = LabArt.Layer(transform, "Pear trail", LabArt.Pixel, 29, Vector3.zero);
-                spark.color = new Color(tint.r, tint.g, tint.b, fraction * .85f);
-                spark.transform.localScale = Vector3.one * (.045f + fraction * .13f);
+                var color = alternate == null ? tint : Color.Lerp(tint,
+                    effect == CodeEffect.IcePear ? Color.white : Color.yellow, fraction * .8f);
+                spark.color = new Color(color.r, color.g, color.b, fraction * .85f);
+                spark.transform.localScale = Vector3.one * (.045f + fraction * (alternate == null ? .13f : .24f));
                 trail[i] = spark.transform;
                 history[i] = origin;
             }

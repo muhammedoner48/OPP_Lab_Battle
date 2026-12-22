@@ -29,7 +29,7 @@ Görselleri yeniden üretmek için `node Tools/DrawLab.cjs`, sesler için `node 
 ## 3. Alper Hoca'nın tahtası · Orta
 
 - [x] İpucu istendiğinde hoca mevcut koridorları kullanarak tahtanın önüne gider. Yazı bitince kısa süre durup yürüyüşüne döner. Oyuncu her an cevap verebilir.
-- [x] 51 sorunun her birinde ayrı bir tahta notu bulunur. Örneğin kalıtım için `class Kedi : Hayvan { }` gösterilir. Özel örnek girilmemişse mevcut ipucu kullanılır.
+- [x] 54 sorunun her birinde bir tahta notu bulunur. Örneğin kalıtım için `class Kedi : Hayvan { }` gösterilir. Özel örnek girilmemişse mevcut ipucu kullanılır.
 - [x] Terminaldeki önizleme hemen açılır. Esc ile sınıf izlenebilir. İpucu gizlendiğinde, cevap gönderildiğinde veya soru değiştiğinde tahta temizlenir.
 - **Kontrol** — İpucu cevabı doğrudan veriyor mu? Saldırı başladığında hoca hareketine ve saldırısına devam edebiliyor mu?
 
@@ -51,10 +51,10 @@ Görselleri yeniden üretmek için `node Tools/DrawLab.cjs`, sesler için `node 
 
 ## 6. Yazdığın kodun sonucunu sınıfta gör · Zor
 
-- [ ] Önce tek bir döngü sorusu hazırlayalım. Oyuncudan üç armut gönderen döngüyü yazmasını isteyelim. Doğru cevapta üç armut sırayla uçsun.
-- [ ] İlk sürümde doğrulanmış cevaba bağlı, önceden tanımlanmış bir oyun etkisi kullanalım. Oyuncunun C# metnini doğrudan çalıştırmayalım.
-- [ ] Toplam hasarı üç isabete paylaştıralım. Kalanı son isabete ekleyelim. Seri bir kez artsın. Son isabetten önce yeni soru açılmasın.
-- [ ] Sonraki örneklerde kurucu metot armudu oluştursun, kalıtım özel bir armut türünü açsın.
+- [x] OOP 1’in 5. seviyesinde üçlü atış döngüsü yazılır. Her atışta sayaç ve atış sırası görünür.
+- [x] Doğrulanmış cevap önceden tanımlanmış bir oyun etkisini tetikler. Oyuncunun C# metni doğrudan çalıştırılmaz.
+- [x] Toplam hasar üç isabete bölünür, kalan son isabete eklenir. Seri bir kez artar. Atışlar bitene kadar yeni soru açılmaz.
+- [x] 8. seviyede kurucuya verilen tür buz armudunu oluşturur. 9. seviyede kalıtım hatası düzeltilince alevli armut fırlatılır. İki tür de aynı hasar kurallarını kullanır.
 - **Kontrol** — 140 hasar 46 + 46 + 48 olarak uygulanıyor mu? Yanlış cevapta öğrenci saldırısı engelleniyor mu? Hoca ilk isabette yenilirse bölüm yalnızca bir kez değişiyor mu?
 
 ## Sonraya ayrılan fikirler

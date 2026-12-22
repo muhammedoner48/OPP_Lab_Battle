@@ -403,6 +403,31 @@ for(let i=0;i<4;i++){
   person(192+x,184,4,{pen:[1,3,5,7][i]})
   person(x,232,6,{turn:i})
 }
+// 24 px/unit like the rest of the atlas. Pear variants share a one-unit frame.
+for(let ice of [true,false]){
+  origin(ice?400:424,176)
+  const rim=ice?0x0c3e76:0x821937, mid=ice?0x339fea:0xf14624
+  const fill=ice?0x70e5ff:0xffa127,shine=ice?0xf6ffff:0xffef71
+  line(12,8,15,2,dark,2);line(12,7,15,2,0xc88449)
+  line(14,5,10,2,rim,2);box(9,2,4,2,fill)
+  for(let j=0;j<15;j++){
+    const r=[2,3,4,4,4,5,6,7,8,8,8,7,7,5,3][j]
+    box(12-r,7+j,2*r+1,1,dark)
+    if(j===0||j===14)continue
+    box(13-r,7+j,2*r-1,1,rim)
+    box(13-r,7+j,2*r-2,1,mid)
+    if(j<12)box(13-r,7+j,r,1,fill)
+  }
+  if(ice){
+    line(12,10,12,18,shine);line(9,12,15,16,shine);line(9,16,15,12,shine)
+    star(6,8,shine);box(16,17,2,1,fill)
+  }else{
+    for(let x of [5,16]){line(x,13,x+1,6,mid,2);line(x,12,x+1,9,fill)}
+    oval(12,17,4,3,fill);line(12,16,13,11,fill,2)
+    oval(12,18,2,1,shine);box(12,15,1,3,shine)
+  }
+}
+origin(0,0)
 save('LabDetails')
 
 // Lab desktop. The left shore stays dark behind the shortcuts.

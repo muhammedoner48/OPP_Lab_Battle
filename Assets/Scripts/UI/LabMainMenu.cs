@@ -69,12 +69,26 @@ namespace OopLab
     public sealed partial class ProfessorSpeechUI
     {
         private RectTransform mainScreen, navigation, options, settings, credits;
+        private Material dusk;
+        private float menuSeconds;
+        private static readonly int MenuTime = Shader.PropertyToID("_MenuTime");
 
         private void BuildMainMenu()
         {
             welcome.gameObject.SetActive(false);
             mainScreen = AlperDialogueLayout.MainScreen(menu, out navigation, out options, out settings, out credits);
+            var shader = Resources.Load<Shader>("Lab/MenuDusk");
+            if (shader != null && shader.isSupported)
+            {
+                dusk = new Material(shader);
+                mainScreen.Find("Backdrop").GetComponent<RawImage>().material = dusk;
+            }
             play.GetComponentInChildren<Text>(true).text = "Derse gir";
+        }
+
+        private void OnDestroy()
+        {
+            if (dusk != null) Destroy(dusk);
         }
 
         private void FitMainMenu(Vector2 area)

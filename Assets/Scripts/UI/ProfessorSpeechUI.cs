@@ -227,7 +227,12 @@ namespace OopLab
             }
             if (InMenu)
             {
-                if (mainScreen.gameObject.activeSelf) return;
+                if (mainScreen.gameObject.activeSelf)
+                {
+                    menuSeconds += Time.unscaledDeltaTime;
+                    if (dusk != null) dusk.SetFloat(MenuTime, menuSeconds);
+                    return;
+                }
                 if (written < Welcome.Length && Type(introText, Welcome, Mathf.Min(.1f, Time.unscaledDeltaTime)))
                     FinishIntroduction();
                 return;

@@ -1,6 +1,6 @@
-# OPP Lab Battle 🍐
+# OPP Lab Battle 
 
-**C# sorularını çöz, armutları fırlat, Alper Hoca’nın iki sınavını da geç.** Türkçe, tek oyunculu bir piksel sanat oyunu. Laboratuvarda her doğru cevap bir saldırı, her yanlış cevap hocaya karşılık verme fırsatı demek.
+**C# sorularını çöz, Alper Hoca’nın iki sınavını da geç.** Türkçe, tek oyunculu bir piksel sanat oyunu. Laboratuvarda her doğru cevap bir saldırı, her yanlış cevap hocaya karşılık verme fırsatı demek.
 
 ## [Windows 64 bit için indir · v1.1 · 53,8 MB](https://github.com/muhammedoner48/OPP_Lab_Battle/releases/download/v1.1/OPP-Lab-Battle-1.1-Windows-x64.zip)
 

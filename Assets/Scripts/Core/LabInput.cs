@@ -19,12 +19,15 @@ namespace OopLab
             if (keyboard == null) return;
             bool open = keyboard.eKey.wasPressedThisFrame;
             bool close = keyboard.escapeKey.wasPressedThisFrame;
+            bool toggleDisplay = keyboard.f11Key.wasPressedThisFrame;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             bool open = Input.GetKeyDown(KeyCode.E);
             bool close = Input.GetKeyDown(KeyCode.Escape);
+            bool toggleDisplay = Input.GetKeyDown(KeyCode.F11);
 #else
-            bool open = false, close = false;
+            bool open = false, close = false, toggleDisplay = false;
 #endif
+            if (toggleDisplay) quiz.GetComponent<ProfessorSpeechUI>()?.ToggleDisplay();
             if (close && quiz.InMenu) { quiz.GetComponent<ProfessorSpeechUI>()?.BackToMenu(); return; }
             if (close) { quiz.Hide(); return; }
             if (quiz.IsOpen) return;

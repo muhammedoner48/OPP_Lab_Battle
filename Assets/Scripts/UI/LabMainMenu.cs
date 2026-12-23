@@ -23,7 +23,7 @@ namespace OopLab
             MenuButton(options, "Credits", "Yapımcılar", 204);
             MenuButton(options, "Exit", "Çıkış", 306);
 
-            settings = MenuPage(navigation, "Settings", "Ayarlar");
+            settings = MenuPage(navigation, "Settings", "Ayarlar", true);
             credits = MenuPage(navigation, "Credits", "Yapımcılar");
             string[] names = { "TURTLE", "ASTRA6.3", "OPUS5.5", "NEON", "MUHAMMED ÖNER" };
             for (int i = 0; i < names.Length; i++)
@@ -36,16 +36,16 @@ namespace OopLab
             return root;
         }
 
-        private static RectTransform MenuPage(RectTransform parent, string name, string heading)
+        private static RectTransform MenuPage(RectTransform parent, string name, string heading, bool tall = false)
         {
-            var page = Box(parent, name, 0, 249, 524, 435, new Color32(12, 23, 43, 248)).rectTransform;
+            var page = Box(parent, name, 0, tall ? 0 : 249, 524, tall ? 694 : 435, new Color32(12, 23, 43, 248)).rectTransform;
             Box(page, "Edge", 0, 0, 524, 5, Mint);
             var title = Label(page, "Heading", 0, 14, 524, 65, 32);
             title.text = heading;
             title.fontStyle = FontStyle.Bold;
             title.alignment = TextAnchor.MiddleCenter;
             title.color = Mint;
-            MenuButton(page, "Back", "Geri", 353);
+            MenuButton(page, "Back", "Geri", tall ? 612 : 353);
             page.gameObject.SetActive(false);
             return page;
         }
@@ -77,6 +77,7 @@ namespace OopLab
         {
             welcome.gameObject.SetActive(false);
             mainScreen = AlperDialogueLayout.MainScreen(menu, out navigation, out options, out settings, out credits);
+            display = new LabDisplaySettings(settings, effects.WindowClick);
             var shader = Resources.Load<Shader>("Lab/MenuDusk");
             if (shader != null && shader.isSupported)
             {
@@ -123,6 +124,9 @@ namespace OopLab
         private void ShowPage(RectTransform page)
         {
             effects.WindowClick();
+            if (page == settings) display.Refresh();
+            else display.CancelPreview();
+            navigation.Find("Wordmark").gameObject.SetActive(page != settings);
             options.gameObject.SetActive(page == options);
             settings.gameObject.SetActive(page == settings);
             credits.gameObject.SetActive(page == credits);

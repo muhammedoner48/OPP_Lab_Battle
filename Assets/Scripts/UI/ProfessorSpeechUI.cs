@@ -68,10 +68,10 @@ namespace OopLab
             menu = AlperDialogueLayout.Menu(canvas, sheet, out welcome, out introText, out finishText, out play);
             BuildMainMenu();
             soundButton = AlperDialogueLayout.SoundButton(settings, out soundLabel);
-            soundButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(58, -276);
+            soundButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(140, -527);
             mixer = AlperDialogueLayout.VolumeControls(settings, out musicSlider, out effectsSlider,
                 out musicLevel, out effectsLevel);
-            mixer.anchoredPosition = new Vector2(58, -139);
+            mixer.anchoredPosition = new Vector2(58, -420);
             bubble = AlperDialogueLayout.Reminder(canvas, sheet, out reminderText);
             bubble.gameObject.SetActive(false);
             play.gameObject.SetActive(false);
@@ -229,6 +229,7 @@ namespace OopLab
             {
                 if (mainScreen.gameObject.activeSelf)
                 {
+                    if (settings.gameObject.activeSelf) display.Tick();
                     menuSeconds += Time.unscaledDeltaTime;
                     if (dusk != null) dusk.SetFloat(MenuTime, menuSeconds);
                     return;
